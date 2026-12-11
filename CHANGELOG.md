@@ -30,6 +30,9 @@ All notable changes to this project are documented here. The format follows
 - Spec validation: out-of-range values and sliders that contradict the code.
 
 ### Fixed
+- Low flight over very high mountains no longer ends up inside the terrain:
+  the near clipping plane follows the clearance above the local ground, and
+  the ground clamp uses the highest point within 3 km of the camera.
 - Sharp height steps at tectonic plate borders and triple junctions when
   zooming in: plate elevation, crust type and convergence are now blended
   continuously over all plates. A GPU test walks random arcs and fails on any
