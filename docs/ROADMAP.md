@@ -1,0 +1,49 @@
+# Roadmap after phase 0
+
+Phase 0 was approved on 2026-12-11 ("very impressive"). Feedback: inverted
+horizontal drag (fixed) and FAB tooltips (added). The geometry-only direction
+holds, so phases 1–10 keep their goals; the order and scope below reflect what
+the demo proved and where it is weak.
+
+## What phase 0 established
+
+- Adaptive quadtree cube sphere, GPU patch generation and camera-relative
+  doubles work from orbit down to ~1 km without detail running out.
+- Measured on M2 Pro at 2560×1600, 4× MSAA, full detail: 62–320 fps in all
+  views except low flight over FAC (~32 fps). The adaptive detail controller
+  keeps the app near 60 fps by coarsening geometry under load.
+- Clouds cached per patch vertex were necessary: evaluating them per draw cost
+  4× the frame time.
+
+## Known gaps carried into the phases
+
+1. Low-flight GPU cost: vertex count, not shading, dominates.
+2. Patch generation stalls (up to ~4 s to converge in low flight).
+3. Tectonics is a Voronoi approximation; no erosion, rivers or real climate.
+4. Atmosphere is a vertex-lit shell; the limb is coarse close up.
+5. Updater feed and EdDSA key do not exist; hardened runtime is off locally.
+
+## Phases
+
+| # | Phase | Scope | Exit criterion |
+| --- | --- | --- | --- |
+| 1 | Project foundation | Release script with Developer ID export and hardened runtime, CI-style `swift test` + app self-test, demo shots as regression images | One command produces a signed, launching Release build |
+| 2 | PlanetCore | Full FAB rules, catalogue tests (Solar System + Koïnon entries), `PlanetSpec` JSON schema with versioning | All catalogue codes validate; invalid combinations rejected with reasons |
+| 3 | Production view 2 renderer | Mesh/object shaders with GPU culling and LOD selection, geomorphing between levels, async generation with priority by screen size, triple-buffered params | Low flight ≥ 60 fps at full detail; no visible popping |
+| 4 | Global layer on GPU | Plate simulation (motion, subduction, orogeny age), hydraulic erosion, flow accumulation, climate bands from tilt and star, biome classification | Coastlines, ranges and biomes look plausible for 10 random seeds per FAB class |
+| 5 | Fractal amplification | Erosion-aware detail, river channels from flow, multi-scale craters with ejecta rays, biome-specific micro colour | Close-up shots read as landscape, not noise |
+| 6 | Atmosphere, weather, giants | Precomputed scattering evaluated per vertex (per-pixel optional, still no textures), storm systems, Q–W giants, ring shadows, star type lighting | Limb and sunsets hold at 1 km altitude; giants distinct per class |
+| 7 | Civilisation | Cities and roads as geometry, night lights by B code and population | Night side shows believable settlement patterns |
+| 8 | Editor | All parameters, presets, JSON import/export, map view (`albedoMap`), undo | A planet can be authored and reloaded identically |
+| 9 | View 1 API | `PlanetSummary` (colour, bands, rings, albedo) and a low-poly orb renderer for the galaxy view, sample integration | 300 000-star galaxy shows orbs without frame drops |
+| 10 | Performance and release | Instruments passes, notarisation, Sparkle EdDSA key in 1Password, first feed | Notarised build updates from an older version |
+
+Phase 3 moves ahead of 4–6 because the performance floor is the only
+measured risk; the visual phases build on its patch pipeline.
+
+## Decisions still needed
+
+- Update feed location and approval to create the EdDSA key (phase 10, can
+  start earlier).
+- Whether per-pixel atmosphere lighting is acceptable if vertex lighting is not
+  enough at the limb (phase 6).
