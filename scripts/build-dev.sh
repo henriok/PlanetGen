@@ -6,11 +6,16 @@ set -euo pipefail
 ROOT="${0:A:h:h}"
 cd "$ROOT"
 xcodegen generate --quiet
-xcodebuild -project PlanGen3.xcodeproj -scheme PlanGen3 -configuration Debug \
+LOG="$(mktemp)"
+if ! xcodebuild -project PlanGen3.xcodeproj -scheme PlanGen3 -configuration Debug \
   -derivedDataPath builds/DerivedData \
   SWIFT_OPTIMIZATION_LEVEL=-O MTL_ENABLE_DEBUG_INFO=NO \
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
-  build | grep -E "error:|BUILD" || true
+  build >"$LOG" 2>&1; then
+  grep -E "error:" "$LOG" >&2 || tail -30 "$LOG" >&2
+  print -u2 "Build failed (full log: $LOG)"; exit 1
+fi
+rm -f "$LOG"
 mkdir -p builds/dev
 rm -rf builds/dev/PlanGen3.app
 ditto builds/DerivedData/Build/Products/Debug/PlanGen3.app builds/dev/PlanGen3.app

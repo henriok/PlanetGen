@@ -1,0 +1,67 @@
+#!/bin/zsh
+# Archive, export with Developer ID (hardened runtime) and verify a release
+# build into builds/releases/<version>/. NOTARIZE=1 also notarises, staples
+# and produces the distribution zip.
+# Usage: [VERSION=0.1.0] [BUILD_NUMBER=1] [NOTARIZE=1] [NOTARY_PROFILE=notary] scripts/build-release.sh
+set -euo pipefail
+ROOT="${0:A:h:h}"
+cd "$ROOT"
+plist_version() { awk -v k="$1:" '$1 == k { gsub(/"/, "", $2); print $2 }' project.yml; }
+VERSION="${VERSION:-$(plist_version MARKETING_VERSION)}"
+MARKETING="${VERSION%%-*}"
+BUILD_NUMBER="${BUILD_NUMBER:-$(plist_version CURRENT_PROJECT_VERSION)}"
+PROFILE="${NOTARY_PROFILE:-notary}"
+TEAM="ZB7365UQBS"
+DEST="$ROOT/builds/releases/$VERSION"
+ARCHIVE="$DEST/PlanGen3.xcarchive"
+APP="$DEST/export/PlanGen3.app"
+
+rm -rf "$DEST"
+mkdir -p "$DEST"
+xcodegen generate --quiet
+xcodebuild -quiet -project PlanGen3.xcodeproj -scheme PlanGen3 \
+  -configuration Release -destination 'generic/platform=macOS' \
+  -derivedDataPath "$DEST/DerivedData" -archivePath "$ARCHIVE" \
+  MARKETING_VERSION="$MARKETING" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+  DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Manual \
+  CODE_SIGN_IDENTITY="Developer ID Application: Stendahls.net AB ($TEAM)" \
+  ENABLE_HARDENED_RUNTIME=YES CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO OTHER_CODE_SIGN_FLAGS='--timestamp' \
+  archive
+xcodebuild -quiet -exportArchive -archivePath "$ARCHIVE" \
+  -exportPath "$DEST/export" -exportOptionsPlist scripts/export-options.plist
+
+# Signature checks: Developer ID on app and every Sparkle helper, hardened
+# runtime, no debug entitlement, expected version.
+codesign --verify --deep --strict "$APP"
+FW="$APP/Contents/Frameworks/Sparkle.framework"
+for item in "$APP" "$FW" "$FW/Versions/B/Autoupdate" "$FW/Versions/B/Updater.app" \
+            "$FW/Versions/B/XPCServices/Downloader.xpc" "$FW/Versions/B/XPCServices/Installer.xpc"; do
+  sig="$(codesign -dv "$item" 2>&1)"
+  [[ "$sig" == *"TeamIdentifier=$TEAM"* ]] || { print -u2 "Wrong team: $item"; exit 1; }
+done
+[[ "$(codesign -dv "$APP" 2>&1)" == *"(runtime)"* ]] || { print -u2 "Hardened runtime missing"; exit 1; }
+if codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q get-task-allow; then
+  print -u2 "get-task-allow present"; exit 1
+fi
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" == "$MARKETING" ]]
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")" == "$BUILD_NUMBER" ]]
+
+# Launch check: the self-test renders through the signed binary, so dyld
+# library validation and runtime shader compilation are exercised.
+zsh scripts/app-selftest.sh "$APP" "$DEST/selftest"
+print "Signed release build: $APP"
+
+[[ "${NOTARIZE:-0}" == 1 ]] || exit 0
+ditto -c -k --norsrc --keepParent "$APP" "$DEST/notarization.zip"
+xcrun notarytool submit "$DEST/notarization.zip" --keychain-profile "$PROFILE" \
+  --wait --output-format json > "$DEST/notarization.json"
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("Notarization:",d.get("status"),"Submission:",d.get("id")); assert d.get("status") == "Accepted", "Rejected; run: xcrun notarytool log <id>"' "$DEST/notarization.json"
+xcrun stapler staple "$APP"
+xcrun stapler validate "$APP"
+spctl --assess --type execute --verbose=2 "$APP"
+# --norsrc keeps AppleDouble (._*) entries out; they break the signature when unpacked with unzip.
+ZIP="$DEST/PlanGen3-$VERSION.zip"
+ditto -c -k --norsrc --keepParent "$APP" "$ZIP"
+zsh ~/.cursor/skills/mac-release-zip/scripts/verify-zip.sh "$ZIP"
+shasum -a 256 "$ZIP"
+print "Notarised release archive: $ZIP"

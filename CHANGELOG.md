@@ -11,6 +11,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - Hover tooltips on the FAB preset buttons and an explanation of the entered code.
+- Release script: Developer ID signing with hardened runtime, signature and
+  version checks, optional notarisation, stapling and verified zip.
+- Headless app self-test with a 30 fps floor, visual regression shots against
+  stored baselines, and `scripts/check.sh` running all checks.
+
+### Fixed
+- Development build script now fails on build errors instead of hiding them.
+- Swift 6 concurrency warnings in the renderer (main-actor isolation).
+
+## [0.1.0] – phase 0 demo
+
 ### Added
 - Phase 0 demo app: SwiftUI + Metal planet view with fps, patch and altitude overlay.
 - PlanetKit package: FAB code parsing and rules, `PlanetSpec` presets per FAB axis.
