@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows
   poles; "North up" in the Camera section resets the orientation.
 
 ### Added
+- Global layer: simulated river erosion, climate (temperature and rain from
+  latitude, axial tilt, star, winds and rain shadow) and 15 biomes now drive
+  terrain colour, snow lines and valleys on Earth-like worlds. Computed in the
+  background after each change, so sliders stay responsive.
 - Optional orientation guides: a subtle equator ring and a spin axis (red
   north, blue south) that follow axial tilt and spin, toggled with
   "Equator and axis" in the Camera section.

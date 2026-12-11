@@ -65,6 +65,32 @@ of parent heights) and prefetching ahead of the motion. GPU culling with a
 single indirect draw is only worth doing if CPU frame time shows up as a
 limit, which has not been measured yet.
 
+## Phase 4 status (2026-12-11)
+
+Global layer in `PlanetGen` (CPU, pure Swift, unit tested) on a gnomonic
+cube grid of 6 × 192² cells (~25 km at Earth size), about 1 s per planet,
+computed in the background in the app:
+
+1. `CubeGrid`: cell lookup in O(1), 8-neighbour adjacency across cube edges.
+2. `Hydrology`: priority-flood depression filling, drainage without cycles,
+   upstream accumulation weighted by rain.
+3. `Erosion`: stream power (sqrt(area) × slope, 5 passes) plus thermal
+   diffusion; never cuts below the downstream cell.
+4. `Climate`: insolation from latitude and tilt, lapse rate, prevailing
+   winds carrying ocean moisture with rain shadow, meandering ITCZ, dry
+   subtropics and storm tracks; mean temperature from star and atmosphere.
+5. `Biome`: Whittaker classification (15 classes), vegetation tinted by the
+   planet's vegetation colour.
+6. Renderer: one structured buffer per planet (32 bytes per cell, no
+   texture), sampled bilinearly and continuously across cube edges when a
+   patch is generated. Height gets the erosion delta; colour, snow line and
+   river corridors come from the fields.
+
+Not yet: plate motion over time and orogeny age (still the analytic plate
+model of phase 0), visible river channels (phase 5), and the
+"10 random seeds per FAB class" review.
+`planet-shots GLOBAL=1 [GLOBAL_BIOME=1]` writes height/river or biome maps.
+
 ## Visual feedback backlog (2026-12-11)
 
 Reported after phase 2; each item is assigned to the phase that owns the

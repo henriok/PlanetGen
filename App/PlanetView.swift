@@ -71,6 +71,8 @@ final class PlanetModel: ObservableObject {
         spec = s
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? PlanetRenderer(device: $0, spec: s) }
         renderer?.showGuides = showGuides
+        // Global layer (rivers, climate, biomes) in the background: sliders stay responsive.
+        renderer?.globalLayerSynchronous = false
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refreshStats() }
         }
