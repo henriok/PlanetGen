@@ -36,6 +36,10 @@ All notable changes to this project are documented here. The format follows
   since they cover fewer pixels: low flight now measures 11–14 ms (72–88 fps)
   at 2560×1600, up from 29 fps.
 
+### Added
+- Geomorphing: each terrain vertex also stores the parent patch's shape and
+  blends towards it near the split distance, so level switches do not pop.
+
 ### Fixed
 - Low flight over very high mountains no longer ends up inside the terrain:
   the near clipping plane follows the clearance above the local ground, and
