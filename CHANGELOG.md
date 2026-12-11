@@ -29,6 +29,10 @@ All notable changes to this project are documented here. The format follows
   in the editor; missing fields take the FAB preset, newer versions are refused.
 - Spec validation: out-of-range values and sliders that contradict the code.
 
+### Performance
+- Clouds use their own, coarser patch set (35 % of ground detail): low flight
+  at 2560×1600 went from 34 to 26 ms GPU time per frame.
+
 ### Fixed
 - Low flight over very high mountains no longer ends up inside the terrain:
   the near clipping plane follows the clearance above the local ground, and
