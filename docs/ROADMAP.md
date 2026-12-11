@@ -42,6 +42,29 @@ the demo proved and where it is weak.
 Phase 3 moves ahead of 4–6 because the performance floor is the only
 measured risk; the visual phases build on its patch pipeline.
 
+## Phase 3 status (2026-12-11)
+
+Exit criterion "low flight ≥ 60 fps at full detail" is met: 86–88 fps at
+12 km, 2560×1600 (was 29). Done:
+
+1. Clouds on their own, coarser patch set (35 % of ground detail): −8 ms.
+2. Less detail for patches seen at a grazing angle (floor 40 %): −12 ms.
+3. Geomorphing: vertices blend to the parent's shape near the merge distance.
+   Zoom sequences showed no pops with or without it, so its benefit is
+   unproven by measurement; kept because it costs nothing measurable.
+
+Measured and rejected: generating patches in order of on-screen size gave
+more coarse stand-ins during fast pans than the existing coarse-first order;
+raising the generation budget from 256 to 512–1024 patches per frame did not
+reduce them reliably and raised p95 frame time.
+
+Open: during a fast pan in low flight, thousands of patches show coarse
+stand-ins every frame. Generation throughput, not order, is the limit. Next
+candidates are cheaper generation (fewer octaves for distant patches, reuse
+of parent heights) and prefetching ahead of the motion. GPU culling with a
+single indirect draw is only worth doing if CPU frame time shows up as a
+limit, which has not been measured yet.
+
 ## Visual feedback backlog (2026-12-11)
 
 Reported after phase 2; each item is assigned to the phase that owns the
