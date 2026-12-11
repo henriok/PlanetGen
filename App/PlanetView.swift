@@ -19,9 +19,8 @@ final class PlanetMTKView: MTKView {
         guard let r = renderer else { return }
         // Slower rotation when close to the surface.
         let k = 0.004 * min(1.0, r.camera.altitude * 2 + 0.002)
-        // Drag moves the planet with the cursor (grab-and-rotate).
-        r.camera.yaw += Double(event.deltaX) * k
-        r.camera.pitch = max(-1.5, min(1.5, r.camera.pitch + Double(event.deltaY) * k))
+        // Drag moves the planet with the cursor (grab-and-rotate), freely over the poles.
+        r.camera.drag(dx: Double(event.deltaX), dy: Double(event.deltaY), k: k)
     }
 
     override func scrollWheel(with event: NSEvent) {
@@ -61,6 +60,9 @@ final class PlanetModel: ObservableObject {
     @Published var altitudeKm: Double = 0
     @Published var horizonTilt: Double = 0 { didSet { renderer?.camera.horizonTilt = horizonTilt } }
     @Published var spin = true { didSet { renderer?.spinSpeed = spin ? 0.01 : 0 } }
+    @Published var showGuides = UserDefaults.standard.bool(forKey: "showGuides") {
+        didSet { renderer?.showGuides = showGuides; UserDefaults.standard.set(showGuides, forKey: "showGuides") }
+    }
     let renderer: PlanetRenderer?
     private var timer: Timer?
 
@@ -68,6 +70,7 @@ final class PlanetModel: ObservableObject {
         let s = PlanetSpec.preset(FABCode(fab)!)
         spec = s
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? PlanetRenderer(device: $0, spec: s) }
+        renderer?.showGuides = showGuides
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refreshStats() }
         }
@@ -94,6 +97,8 @@ final class PlanetModel: ObservableObject {
     }
 
     func setAltitudeKm(_ km: Double) { renderer?.camera.altitude = km / spec.radiusKm }
+
+    func resetOrientation() { renderer?.camera.resetOrientation() }
 
     /// Last open or save error, shown in the editor.
     @Published var fileError: String?

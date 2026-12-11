@@ -148,8 +148,12 @@ struct EditorPanel: View {
                 }
                 slider("Horizon tilt", value: $model.horizonTilt, range: 0...1)
                 Toggle("Rotate planet", isOn: $model.spin)
+                Toggle("Equator and axis", isOn: $model.showGuides)
+                    .help("Subtle equator ring and spin axis (red north, blue south)")
+                Button("North up") { model.resetOrientation() }
+                    .help("Reset the free rotation so north points up again")
                 Button("Save screenshot (2560×1600)") { model.saveScreenshot() }
-                Text("Drag to orbit, scroll or pinch to zoom.").font(.caption).foregroundStyle(.secondary)
+                Text("Drag to rotate freely, also over the poles. Scroll or pinch to zoom.").font(.caption).foregroundStyle(.secondary)
             }
             if case .disabled = updater.state {
                 Text("Updates are not configured in this build.").font(.caption).foregroundStyle(.secondary)
