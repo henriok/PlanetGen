@@ -42,8 +42,23 @@ the demo proved and where it is weak.
 Phase 3 moves ahead of 4–6 because the performance floor is the only
 measured risk; the visual phases build on its patch pipeline.
 
+## Visual feedback backlog (2026-12-11)
+
+Reported after phase 2; each item is assigned to the phase that owns the
+system, with what causes it today.
+
+| Issue | Cause today | Phase | Planned fix |
+| --- | --- | --- | --- |
+| Atmosphere has a hard edge against space | Shell is one mesh at a fixed radius; opacity is driven by view angle only, not by the remaining path through air near the top | 6 | Density falling off exponentially with height, so scattering fades out over the top of the shell; several thin shells or a limb ring of vertices if one shell is too coarse |
+| Airless bodies (Moon, Mercury) look less cratered than they are | Crater depth scales with peak mountain height and per-level amplitude drops fast; small craters only appear at deep LOD | 5 | Crater size–frequency distribution (many small, few large), saturation cratering for A:C bodies, rims and ejecta rays in colour, depth independent of mountain height |
+| Land looks smooth except near the terminator | Relief only lives in vertex normals, which are as coarse as the patch grid; under high sun there is no shading cue, and colour hardly varies with slope or height | 3 and 5 | Phase 3: denser grids where the budget allows. Phase 5: slope, curvature and erosion-based colour so relief shows in albedo, not only in light. Option to decide: normals from analytic noise derivatives per pixel (procedural, still no textures) |
+| Clouds: on the ground or above, and shadows | Clouds already float about 9 km up (plus 20 % of peak mountain height), but cast no shadow | 6 | Cloud shadow on the ground from the same cloud function sampled along the sun direction, per vertex; thickness-dependent opacity and darker undersides |
+| Ocean floor barely visible | The sea surface is drawn at sea level over the seabed; the seabed only tints the water colour by depth | 5 and 6 | Stronger depth-dependent colour with shelves, reefs and turbid coastal water; optional view-dependent transparency in shallow water |
+
 ## Decisions still needed
 
+- Whether per-pixel procedural normals (noise derivatives in the fragment
+  shader, no textures) are acceptable for relief under high sun (phase 5).
 - Update feed location and approval to create the EdDSA key (phase 10, can
   start earlier).
 - Whether per-pixel atmosphere lighting is acceptable if vertex lighting is not
