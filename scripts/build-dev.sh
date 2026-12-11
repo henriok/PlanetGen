@@ -1,0 +1,17 @@
+#!/bin/zsh
+# Development build (Debug, optimised Swift, ad hoc signing) into builds/dev.
+# Debug skips the hardened runtime so the ad hoc app may load Sparkle.
+# Distribution builds use archive + Developer ID export instead.
+set -euo pipefail
+ROOT="${0:A:h:h}"
+cd "$ROOT"
+xcodegen generate --quiet
+xcodebuild -project PlanGen3.xcodeproj -scheme PlanGen3 -configuration Debug \
+  -derivedDataPath builds/DerivedData \
+  SWIFT_OPTIMIZATION_LEVEL=-O MTL_ENABLE_DEBUG_INFO=NO \
+  CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+  build | grep -E "error:|BUILD" || true
+mkdir -p builds/dev
+rm -rf builds/dev/PlanGen3.app
+ditto builds/DerivedData/Build/Products/Debug/PlanGen3.app builds/dev/PlanGen3.app
+echo "Built $ROOT/builds/dev/PlanGen3.app"

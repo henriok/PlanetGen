@@ -1,0 +1,153 @@
+import PlanetCore
+import SwiftUI
+import UpgradeKit
+
+struct ContentView: View {
+    @StateObject private var model = PlanetModel()
+    @State private var fabText = "FAC"
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                if model.renderer != nil {
+                    PlanetView(model: model)
+                } else {
+                    Text("Metal is not available on this Mac.").frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                StatsOverlay(model: model)
+            }
+            Divider()
+            EditorPanel(model: model, fabText: $fabText)
+                .frame(width: 300)
+        }
+    }
+}
+
+struct StatsOverlay: View {
+    @ObservedObject var model: PlanetModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(String(format: "%.0f fps", model.fps))
+                .foregroundStyle(model.fps < 30 ? .red : (model.fps < 60 ? .yellow : .green))
+            Text("\(model.patches) patches")
+            Text(altitudeText)
+        }
+        .font(.system(.caption, design: .monospaced))
+        .padding(8)
+        .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))
+        .foregroundStyle(.white)
+        .padding(10)
+    }
+
+    private var altitudeText: String {
+        let km = model.altitudeKm
+        return km < 10 ? String(format: "altitude %.0f m", km * 1000) : String(format: "altitude %.0f km", km)
+    }
+}
+
+struct EditorPanel: View {
+    @ObservedObject var model: PlanetModel
+    @Binding var fabText: String
+    @EnvironmentObject private var updater: Updater
+
+    var body: some View {
+        Form {
+            Section("Classification") {
+                HStack {
+                    TextField("FAB", text: $fabText)
+                        .font(.system(.body, design: .monospaced))
+                        .onSubmit { model.load(fab: fabText) }
+                    Button("Load") { model.load(fab: fabText) }
+                }
+                if let code = FABCode(fabText) {
+                    if let v = code.violation { Text(v).foregroundStyle(.red).font(.caption) }
+                } else {
+                    Text("Three letters, e.g. FAC, ACA, TFA.").foregroundStyle(.secondary).font(.caption)
+                }
+                HStack {
+                    ForEach(["FAC", "JDC", "EBA", "ACA", "CCA", "SFA", "TFA", "QFA"], id: \.self) { code in
+                        Button(code) { fabText = code; model.load(fab: code) }
+                            .buttonStyle(.borderless).font(.system(.caption, design: .monospaced))
+                    }
+                }
+                HStack {
+                    Text("Seed \(String(model.spec.seed, radix: 16))").font(.system(.caption, design: .monospaced))
+                    Spacer()
+                    Button("New seed") { model.spec.seed = UInt64.random(in: 0...UInt64.max) }
+                }
+            }
+            if !model.spec.fab.isGiant {
+                Section("Surface") {
+                    slider("Water", value: $model.spec.waterCoverage, range: 0...1)
+                    slider("Vegetation", value: $model.spec.vegetation, range: 0...1)
+                    slider("Mountains (km)", value: $model.spec.mountainHeightKm, range: 0...20)
+                    Stepper("Plates: \(model.spec.plateCount)", value: $model.spec.plateCount, in: 0...40)
+                    slider("Craters", value: $model.spec.craterDensity, range: 0...1)
+                    slider("Ice caps", value: $model.spec.iceCoverage, range: 0...1)
+                }
+            }
+            Section("Atmosphere") {
+                slider("Density", value: $model.spec.atmosphereDensity, range: 0...4)
+                if !model.spec.fab.isGiant {
+                    slider("Clouds", value: $model.spec.cloudCoverage, range: 0...1)
+                }
+                slider("Axial tilt (°)", value: $model.spec.axialTiltDeg, range: 0...90)
+                slider("Star temp (K)", value: $model.spec.starTemperatureK, range: 2500...12000)
+            }
+            if model.spec.fab.isGiant {
+                Section("Giant") {
+                    Toggle("Rings", isOn: $model.spec.hasRings)
+                    colorRow("Band A", $model.spec.bandColorA)
+                    colorRow("Band B", $model.spec.bandColorB)
+                }
+            }
+            Section("Colours") {
+                if !model.spec.fab.isGiant {
+                    colorRow("Rock", $model.spec.rockColor)
+                    colorRow("Vegetation", $model.spec.vegetationColor)
+                    colorRow("Ocean", $model.spec.oceanColor)
+                }
+                colorRow("Atmosphere", $model.spec.atmosphereColor)
+            }
+            Section("Camera") {
+                HStack {
+                    Button("Orbit") { model.setAltitudeKm(model.spec.radiusKm * 1.5); model.horizonTilt = 0 }
+                    Button("Region") { model.setAltitudeKm(300); model.horizonTilt = 0 }
+                    Button("Low flight") { model.setAltitudeKm(8); model.horizonTilt = 1 }
+                }
+                slider("Horizon tilt", value: $model.horizonTilt, range: 0...1)
+                Toggle("Rotate planet", isOn: $model.spin)
+                Button("Save screenshot (2560×1600)") { model.saveScreenshot() }
+                Text("Drag to orbit, scroll or pinch to zoom.").font(.caption).foregroundStyle(.secondary)
+            }
+            if case .disabled = updater.state {
+                Text("Updates are not configured in this build.").font(.caption).foregroundStyle(.secondary)
+            } else if case .readOnlyLocation = updater.state {
+                Text(updater.locationRestriction?.localizedMessage ?? "").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func slider<V: BinaryFloatingPoint>(_ title: String, value: Binding<V>, range: ClosedRange<V>) -> some View where V.Stride: BinaryFloatingPoint {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(title)
+                Spacer()
+                Text(String(format: range.upperBound > 100 ? "%.0f" : "%.2f", Double(value.wrappedValue)))
+                    .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
+            }
+            Slider(value: value, in: range)
+        }
+    }
+
+    private func colorRow(_ title: String, _ value: Binding<SIMD3<Float>>) -> some View {
+        ColorPicker(title, selection: Binding(
+            get: { Color(red: Double(value.wrappedValue.x), green: Double(value.wrappedValue.y), blue: Double(value.wrappedValue.z)) },
+            set: { c in
+                let n = NSColor(c).usingColorSpace(.sRGB) ?? .gray
+                value.wrappedValue = SIMD3(Float(n.redComponent), Float(n.greenComponent), Float(n.blueComponent))
+            }), supportsOpacity: false)
+    }
+}
