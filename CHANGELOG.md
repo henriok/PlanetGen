@@ -25,6 +25,10 @@ All notable changes to this project are documented here. The format follows
 - Spec validation: out-of-range values and sliders that contradict the code.
 
 ### Fixed
+- Sharp height steps at tectonic plate borders and triple junctions when
+  zooming in: plate elevation, crust type and convergence are now blended
+  continuously over all plates. A GPU test walks random arcs and fails on any
+  height jump.
 - Development build script now fails on build errors instead of hiding them.
 - Swift 6 concurrency warnings in the renderer (main-actor isolation).
 
