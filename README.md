@@ -5,8 +5,10 @@ Planets are described by the FAB classification (physical type, atmosphere,
 biology) plus a seed, and rendered with **geometry only**: relief, colour,
 clouds, atmosphere and rings all live in vertex data. No textures are used.
 
-Phase 1 (current): project foundation – signed and notarised release builds,
-local checks and visual regression tests. Phase 0 delivered two visual demos:
+Phase 2 (current): PlanetCore – full FAB rules, the named-body catalogue and
+the versioned `.planet` format ([docs/PLANET_FORMAT.md](docs/PLANET_FORMAT.md)).
+Phase 1 added signed and notarised release builds, local checks and visual
+regression tests. Phase 0 delivered two visual demos:
 
 - **Demo A** – Earth-like `FAC`: ~12 tectonic plates with mountain ranges and
   shelves at plate borders, fractal amplification, adaptive quadtree cube

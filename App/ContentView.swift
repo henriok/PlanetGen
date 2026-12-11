@@ -60,15 +60,21 @@ struct EditorPanel: View {
                         .onSubmit { model.load(fab: fabText) }
                     Button("Load") { model.load(fab: fabText) }
                 }
-                if let code = FABCode(fabText) {
-                    if let v = code.violation { Text(v).foregroundStyle(.red).font(.caption) }
-                    else {
+                switch FABCode.parse(fabText) {
+                case .success(let code):
+                    if code.findings.hasErrors {
+                        findingsList(code.findings)
+                    } else {
                         Text(code.explanation.split(separator: "\n").dropFirst().joined(separator: "\n"))
                             .font(.caption).foregroundStyle(.secondary)
+                        findingsList(code.findings)
                     }
-                } else {
-                    Text("Three letters, e.g. FAC, ACA, TFA.").foregroundStyle(.secondary).font(.caption)
+                case .failure(let error):
+                    Text(fabText.isEmpty ? "Three letters, e.g. FAC, ACA, TFA." : error.description)
+                        .foregroundStyle(fabText.isEmpty ? Color.secondary : Color.red).font(.caption)
                 }
+                let specNotes = model.spec.findings.filter { !model.spec.fab.findings.contains($0) }
+                if !specNotes.isEmpty { findingsList(specNotes) }
                 HStack {
                     ForEach(["FAC", "JDC", "EBA", "ACA", "CCA", "SFA", "TFA", "QFA"], id: \.self) { code in
                         Button(code) { fabText = code; model.load(fab: code) }
@@ -76,10 +82,29 @@ struct EditorPanel: View {
                             .help(FABCode(code)?.explanation ?? code)
                     }
                 }
+                Menu("Catalogue: \(model.spec.name)") {
+                    ForEach(Catalogue.systems, id: \.self) { system in
+                        Menu(system) {
+                            ForEach(Catalogue.entries.filter { $0.system == system && $0.code.isGenerated }, id: \.self) { e in
+                                Button("\(e.name) – \(e.code.description)\(e.uncertain ? "*" : "")") {
+                                    fabText = e.code.description; model.load(entry: e)
+                                }
+                            }
+                        }
+                    }
+                }
+                .help("Named bodies from the FAB document. * = atmosphere and biology not locked by the lore.")
                 HStack {
                     Text("Seed \(String(model.spec.seed, radix: 16))").font(.system(.caption, design: .monospaced))
                     Spacer()
                     Button("New seed") { model.spec.seed = UInt64.random(in: 0...UInt64.max) }
+                }
+                HStack {
+                    Button("Open…") { if let code = model.openPlanet() { fabText = code } }
+                    Button("Save…") { model.savePlanet() }
+                }
+                if let error = model.fileError {
+                    Text(error).font(.caption).foregroundStyle(.red)
                 }
             }
             if !model.spec.fab.isGiant {
@@ -133,6 +158,15 @@ struct EditorPanel: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    @ViewBuilder
+    private func findingsList(_ findings: [FABFinding]) -> some View {
+        ForEach(findings, id: \.self) { f in
+            Label(f.message, systemImage: f.severity == .error ? "xmark.octagon" : f.severity == .unlikely ? "exclamationmark.triangle" : "info.circle")
+                .font(.caption)
+                .foregroundStyle(f.severity == .error ? Color.red : f.severity == .unlikely ? Color.orange : Color.secondary)
+        }
     }
 
     private func slider<V: BinaryFloatingPoint>(_ title: String, value: Binding<V>, range: ClosedRange<V>) -> some View where V.Stride: BinaryFloatingPoint {

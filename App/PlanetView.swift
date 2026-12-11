@@ -2,6 +2,12 @@ import MetalKit
 import PlanetCore
 import PlanetRender
 import SwiftUI
+import UniformTypeIdentifiers
+
+extension UTType {
+    /// Declared in Info.plist (UTExportedTypeDeclarations), conforms to JSON.
+    static let planetDocument = UTType(exportedAs: "com.iodigital.plangen3.planet", conformingTo: .json)
+}
 
 /// Hosts the Metal view and translates mouse/trackpad input into orbit camera moves.
 final class PlanetMTKView: MTKView {
@@ -75,13 +81,51 @@ final class PlanetModel: ObservableObject {
     }
 
     func load(fab: String) {
-        guard let code = FABCode(fab) else { return }
+        guard let code = FABCode(fab), !code.findings.hasErrors else { return }
         var s = PlanetSpec.preset(code, seed: spec.seed)
         s.name = spec.name == spec.fab.description ? code.description : spec.name
         spec = s
     }
 
+    func load(entry: CatalogueEntry) {
+        var s = PlanetSpec.preset(entry.code, seed: spec.seed)
+        s.name = entry.name
+        spec = s
+    }
+
     func setAltitudeKm(_ km: Double) { renderer?.camera.altitude = km / spec.radiusKm }
+
+    /// Last open or save error, shown in the editor.
+    @Published var fileError: String?
+
+    func savePlanet() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.planetDocument]
+        panel.nameFieldStringValue = "\(spec.name).\(PlanetDocument.fileExtension)"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do { try PlanetDocument(spec: spec).encoded().write(to: url, options: .atomic); fileError = nil }
+        catch { fileError = "Could not save: \(error.localizedDescription)" }
+    }
+
+    /// Returns the loaded FAB code so the editor can show it.
+    func openPlanet() -> String? {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.planetDocument, .json]
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        do {
+            let doc = try PlanetDocument.decode(try Data(contentsOf: url))
+            if let error = doc.spec.findings.errors.first {
+                fileError = "Not loaded: \(error.message)"
+                return nil
+            }
+            spec = doc.spec
+            fileError = nil
+            return doc.spec.fab.description
+        } catch {
+            fileError = "\(url.lastPathComponent): \(error)"
+            return nil
+        }
+    }
 
     func saveScreenshot() {
         guard let r = renderer else { return }
