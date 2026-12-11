@@ -10,11 +10,11 @@ settings:
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "6.0"
     ARCHS: arm64
-  configs:
-    Release:
-      ENABLE_HARDENED_RUNTIME: YES
-    Debug:
-      ENABLE_HARDENED_RUNTIME: NO
+    # Local builds are signed ad hoc (no Team ID). With the hardened runtime,
+    # library validation then refuses Sparkle.framework (different Team ID) and
+    # dyld aborts at launch. The distribution archive enables the hardened
+    # runtime explicitly and re-signs everything with Developer ID.
+    ENABLE_HARDENED_RUNTIME: NO
 packages:
   PlanetKit:
     path: Packages/PlanetKit
