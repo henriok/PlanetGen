@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Horizontal drag now rotates the planet in the direction of the cursor.
+
+### Added
+- Hover tooltips on the FAB preset buttons and an explanation of the entered code.
 ### Added
 - Phase 0 demo app: SwiftUI + Metal planet view with fps, patch and altitude overlay.
 - PlanetKit package: FAB code parsing and rules, `PlanetSpec` presets per FAB axis.

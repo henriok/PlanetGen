@@ -13,7 +13,8 @@ final class PlanetMTKView: MTKView {
         guard let r = renderer else { return }
         // Slower rotation when close to the surface.
         let k = 0.004 * min(1.0, r.camera.altitude * 2 + 0.002)
-        r.camera.yaw -= Double(event.deltaX) * k
+        // Drag moves the planet with the cursor (grab-and-rotate).
+        r.camera.yaw += Double(event.deltaX) * k
         r.camera.pitch = max(-1.5, min(1.5, r.camera.pitch + Double(event.deltaY) * k))
     }
 

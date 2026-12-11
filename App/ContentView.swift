@@ -62,6 +62,10 @@ struct EditorPanel: View {
                 }
                 if let code = FABCode(fabText) {
                     if let v = code.violation { Text(v).foregroundStyle(.red).font(.caption) }
+                    else {
+                        Text(code.explanation.split(separator: "\n").dropFirst().joined(separator: "\n"))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 } else {
                     Text("Three letters, e.g. FAC, ACA, TFA.").foregroundStyle(.secondary).font(.caption)
                 }
@@ -69,6 +73,7 @@ struct EditorPanel: View {
                     ForEach(["FAC", "JDC", "EBA", "ACA", "CCA", "SFA", "TFA", "QFA"], id: \.self) { code in
                         Button(code) { fabText = code; model.load(fab: code) }
                             .buttonStyle(.borderless).font(.system(.caption, design: .monospaced))
+                            .help(FABCode(code)?.explanation ?? code)
                     }
                 }
                 HStack {
