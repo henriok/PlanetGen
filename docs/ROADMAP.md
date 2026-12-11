@@ -9,16 +9,17 @@ the demo proved and where it is weak.
 
 - Adaptive quadtree cube sphere, GPU patch generation and camera-relative
   doubles work from orbit down to ~1 km without detail running out.
-- Measured on M2 Pro at 2560×1600, 4× MSAA, full detail: 62–320 fps in all
-  views except low flight over FAC (~32 fps). The adaptive detail controller
-  keeps the app near 60 fps by coarsening geometry under load.
-- Clouds cached per patch vertex were necessary: evaluating them per draw cost
-  4× the frame time.
+- Measured on Mac14,10 (M2 Pro) at 2560×1600: 60–85 fps at orbital
+  distances and 48–50 fps in low flight at ~12 km. The adaptive detail
+  controller (GPU-timed, ~14 ms budget) coarsens geometry under load.
+- Clouds cached per patch vertex were necessary: a separate cloud quadtree
+  pushed low-flight frames to 33–128 ms.
 
 ## Known gaps carried into the phases
 
-1. Low-flight GPU cost: vertex count, not shading, dominates.
-2. Patch generation stalls (up to ~4 s to converge in low flight).
+1. Low flight stays below the 60 fps target; vertex count dominates.
+2. Patch generation lags behind fast camera moves (parent patches show
+   meanwhile).
 3. Tectonics is a Voronoi approximation; no erosion, rivers or real climate.
 4. Atmosphere is a vertex-lit shell; the limb is coarse close up.
 5. Updater feed and EdDSA key do not exist; hardened runtime is off locally.
@@ -35,7 +36,7 @@ the demo proved and where it is weak.
 | 6 | Atmosphere, weather, giants | Precomputed scattering evaluated per vertex (per-pixel optional, still no textures), storm systems, Q–W giants, ring shadows, star type lighting | Limb and sunsets hold at 1 km altitude; giants distinct per class |
 | 7 | Civilisation | Cities and roads as geometry, night lights by B code and population | Night side shows believable settlement patterns |
 | 8 | Editor | All parameters, presets, JSON import/export, map view (`albedoMap`), undo | A planet can be authored and reloaded identically |
-| 9 | View 1 API | `PlanetSummary` (colour, bands, rings, albedo) and a low-poly orb renderer for the galaxy view, sample integration | 300 000-star galaxy shows orbs without frame drops |
+| 9 | View 1 API | `PlanetSummary` (colour, bands, rings, albedo) and a low-poly orb renderer for the galaxy view, sample integration | Galaxy view shows orbs for its full star count without frame drops |
 | 10 | Performance and release | Instruments passes, notarisation, Sparkle EdDSA key in 1Password, first feed | Notarised build updates from an older version |
 
 Phase 3 moves ahead of 4–6 because the performance floor is the only
