@@ -15,6 +15,14 @@ All notable changes to this project are documented here. The format follows
   version checks, optional notarisation, stapling and verified zip.
 - Headless app self-test with a 30 fps floor, visual regression shots against
   stored baselines, and `scripts/check.sh` running all checks.
+- Full FAB rule set: parse errors with reasons (reserved letters N–P, X–Z),
+  forbidden combinations as errors, "unlikely but allowed" and conditional
+  cases as warnings, checked exhaustively against all 1 120 codes.
+- Catalogue of the Sol calibration bodies and the Koïnon systems, with a
+  catalogue menu in the editor.
+- Versioned `.planet` file format (`docs/PLANET_FORMAT.md`) with Open and Save
+  in the editor; missing fields take the FAB preset, newer versions are refused.
+- Spec validation: out-of-range values and sliders that contradict the code.
 
 ### Fixed
 - Development build script now fails on build errors instead of hiding them.
