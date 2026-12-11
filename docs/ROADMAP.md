@@ -87,9 +87,19 @@ computed in the background in the app:
    river corridors come from the fields.
 
 Not yet: plate motion over time and orogeny age (still the analytic plate
-model of phase 0), visible river channels (phase 5), and the
-"10 random seeds per FAB class" review.
+model of phase 0), visible river channels (phase 5).
 `planet-shots GLOBAL=1 [GLOBAL_BIOME=1]` writes height/river or biome maps.
+
+Plate history without simulation: continents rise and crumple into young
+cordillera on the leading edge of their plate's motion, thin into shelves
+on the trailing edge, and carry worn suture ranges through their interiors.
+
+Exit review (`REVIEW=FAC,JDC,EBA,CCA,ACA planet-shots <dir>`): 10 seeds per
+class, contact sheet and statistics in [docs/review](review/). Fixed on the
+way: dry worlds classed as 100 % ice sheet (ice now needs water; dry worlds
+use the median surface as datum), and too much desert on Earth-like worlds
+(moisture recycling over vegetated land; desert 12–31 % on FAC, 20–53 % on
+the warmer JDC). Phase 4 exit criterion met on that review.
 
 ## Visual feedback backlog (2026-12-11)
 

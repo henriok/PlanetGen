@@ -16,6 +16,13 @@ All notable changes to this project are documented here. The format follows
   latitude, axial tilt, star, winds and rain shadow) and 15 biomes now drive
   terrain colour, snow lines and valleys on Earth-like worlds. Computed in the
   background after each change, so sliders stay responsive.
+- Continents show their plates' history: young mountain chains on the leading
+  edge, broad lowland shelves on the trailing edge, worn ancient ranges inland.
+
+### Fixed
+- Biome borders no longer show square blocks, and coasts no longer get a
+  blurred or dark-blue band from ocean colour bleeding onto land.
+- Dry rocky worlds are no longer coloured as ice sheets.
 - Optional orientation guides: a subtle equator ring and a spin axis (red
   north, blue south) that follow axial tilt and spin, toggled with
   "Equator and axis" in the Camera section.
