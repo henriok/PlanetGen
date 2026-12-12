@@ -101,6 +101,33 @@ use the median surface as datum), and too much desert on Earth-like worlds
 (moisture recycling over vegetated land; desert 12–31 % on FAC, 20–53 % on
 the warmer JDC). Phase 4 exit criterion met on that review.
 
+## Phase 5 status (2026-12-12)
+
+Done, each approved by eye in the app:
+
+1. Rivers: lakes in deep depressions (spill-level surface, fresh-water
+   colour), rivers end in the sea, a lake or another river (0 dead ends on
+   the test planet), mouths reach the fractal coast, lake outlets connect;
+   rivers reflect the sun. Rivers and lakes water nearby biomes.
+2. Relief under a high sun: per-pixel micro relief (procedural noise, no
+   textures) plus curvature-based albedo, with a character per surface
+   class: forest, plains, dunes, snow, ridged rock.
+3. Craters: power-law sizes down to ~100 m, depth from crater size (not the
+   mountain slider), complex craters with flat floors and central peaks,
+   age (worn old, bright young with rays); few small craters under air.
+4. Maria: flooded basalt basins on dry, airless, dark-rock bodies; amount
+   random per seed, nearside bias, buried old craters.
+5. Seabed: shelves and shelf break, seabed visible in shallow water,
+   abyssal tone, reefs in warm shallows, river sediment plumes.
+
+Review (`REVIEW=FAC,JDC,EBA,CCA,ACA`, sheet in [docs/review](review/)):
+FAC desert fell from 12–31 % to ~8 % on average (river and lake wetness),
+airless relief rose from 0.7 to ~3.5 km (physical crater depth). Frame
+rates 72–190 fps across the A shots on M2 Pro. Exit criterion met.
+
+Carried to phase 6: view-dependent transparency in shallow water; cloud
+shadows; atmosphere edge.
+
 ## Visual feedback backlog (2026-12-11)
 
 Reported after phase 2; each item is assigned to the phase that owns the
