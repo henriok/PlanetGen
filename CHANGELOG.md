@@ -20,7 +20,9 @@ All notable changes to this project are documented here. The format follows
   At night cities, roads and villages glow: dim orange on fire-lit worlds,
   bright on electric ones. Cities read as built-up ground, not grey forest:
   lighter concrete tones, and close up a street grid of mixed roofs and parks
-  whose orientation changes from district to district. New Population and Tech level sliders; defaults
+  whose orientation changes from district to district. At night the air
+  over cities glows, cloud bases above them light up orange, water mirrors
+  the lit shore, and up close the light runs along the streets. New Population and Tech level sliders; defaults
   follow the FAB biology letter (none on sterile or microbial worlds).
 - Gas and ice giants look distinct per class: calm hazy ice giants with dark
   spots, Saturn-like soft bands with a polar hexagon, Jupiter's belts and red

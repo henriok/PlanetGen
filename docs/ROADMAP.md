@@ -169,7 +169,11 @@ Exit criterion met (night side and city fabric approved in review, 2026-12-13).
    reach and weight drive density and city spacing; Zipf exponent ~1.1 with
    scatter and primacy; footprint ~ sqrt(size); hierarchical roads (towns to
    nearest larger city, trunk lines between the top 15 %).
-6. Buildings dropped by decision. Not yet: light pollution
+6. Buildings dropped by decision.
+7. Sky glow (vertex channel, 88-byte vertex): light pollution in the air
+   haze, orange-lit cloud bases over cities, Fresnel reflection of city
+   light on sea, lakes and rivers; close up, night light follows streets.
+Previously open: light pollution
    glow in the atmosphere, city lights reflected by water.
 
 ## Visual feedback backlog (2026-12-11)
