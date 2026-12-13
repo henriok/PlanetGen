@@ -1,5 +1,7 @@
 # PlanGen3
 
+**[Download the latest release](Downloads/README.md)**
+
 Procedural planet generator for macOS 27 on Apple Silicon, built on Metal.
 Planets are described by the FAB classification (physical type, atmosphere,
 biology) plus a seed, and rendered with **geometry only**: relief, colour,
