@@ -128,6 +128,22 @@ rates 72–190 fps across the A shots on M2 Pro. Exit criterion met.
 Carried to phase 6: view-dependent transparency in shallow water; cloud
 shadows; atmosphere edge.
 
+### Phase 6 progress
+
+1. Atmosphere: per-pixel raymarch with exponential density, Rayleigh and Mie
+   phase, sun transmittance, soft planet shadow; jitter and dither against
+   twilight banding. No hard edge against space.
+2. Clouds: ground shadows cached per vertex, thickness-dependent opacity,
+   dark undersides seen from below, twilight glow.
+3. Giants per class (Q–W): band count, contrast and turbulence per class;
+   zonal jets with eddies along band edges; storms (great red spot on T,
+   white ovals, dark spots with bright companions on ice giants, polar
+   hexagon on S); limb darkening and soft terminator; per-pixel ring shadow
+   on the planet from the same ring density as the ring mesh; emitted glow
+   on V (night side) and W (everywhere). Shots: `SHOT=G planet-shots`.
+
+Still open in phase 6: view-dependent transparency in shallow water.
+
 ## Visual feedback backlog (2026-12-11)
 
 Reported after phase 2; each item is assigned to the phase that owns the

@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format follows
   poles; "North up" in the Camera section resets the orientation.
 
 ### Added
+- Gas and ice giants look distinct per class: calm hazy ice giants with dark
+  spots, Saturn-like soft bands with a polar hexagon, Jupiter's belts and red
+  spot, busier super-Jupiters, dark glowing hot Jupiters and self-luminous
+  brown dwarfs. Bands curl into eddies at their edges.
+- Rings cast their ringlet shadow onto the planet.
 - Global layer: simulated river erosion, climate (temperature and rain from
   latitude, axial tilt, star, winds and rain shadow) and 15 biomes now drive
   terrain colour, snow lines and valleys on Earth-like worlds. Computed in the
