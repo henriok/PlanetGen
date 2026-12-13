@@ -115,6 +115,10 @@ struct EditorPanel: View {
                     Stepper("Plates: \(model.spec.plateCount)", value: $model.spec.plateCount, in: 0...40)
                     slider("Craters", value: $model.spec.craterDensity, range: 0...1)
                     slider("Ice caps", value: $model.spec.iceCoverage, range: 0...1)
+                    if model.spec.fab.physical == "N" {
+                        Toggle("Debris ring", isOn: $model.spec.hasRings)
+                            .help("Hot rock debris from a giant impact, orbiting inside ~3 radii")
+                    }
                 }
                 Section("Civilisation") {
                     slider("Population", value: $model.spec.population, range: 0...1)
