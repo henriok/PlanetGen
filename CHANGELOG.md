@@ -12,6 +12,9 @@ All notable changes to this project are documented here. The format follows
   poles; "North up" in the Camera section resets the orientation.
 
 ### Added
+- Catalogue menu: a Protoplanets group with eight examples, from a hot
+  planetesimal and Proto-Earth (with its debris ring) to an accreting
+  Proto-Jupiter; hovering an entry shows its note.
 - Protoplanets, the new FAB classes N and O. N is a young rocky world still
   molten from impacts (Earth just after the Theia collision): glowing magma
   seas and cracks in a thin black crust, still-hot craters, and orange light

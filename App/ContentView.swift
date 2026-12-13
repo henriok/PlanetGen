@@ -89,6 +89,7 @@ struct EditorPanel: View {
                                 Button("\(e.name) – \(e.code.description)\(e.uncertain ? "*" : "")") {
                                     fabText = e.code.description; model.load(entry: e)
                                 }
+                                .help(e.note)
                             }
                         }
                     }

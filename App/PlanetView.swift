@@ -93,9 +93,7 @@ final class PlanetModel: ObservableObject {
     }
 
     func load(entry: CatalogueEntry) {
-        var s = PlanetSpec.preset(entry.code, seed: spec.seed)
-        s.name = entry.name
-        spec = s
+        spec = entry.spec(seed: spec.seed)
     }
 
     func setAltitudeKm(_ km: Double) { renderer?.camera.altitude = km / spec.radiusKm }
