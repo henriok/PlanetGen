@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-13
+
 ### Changed
 - Horizontal drag now rotates the planet in the direction of the cursor.
 - Dragging rotates the planet freely (trackball), including straight over the
@@ -86,6 +88,8 @@ All notable changes to this project are documented here. The format follows
   edge, broad lowland shelves on the trailing edge, worn ancient ranges inland.
 
 ### Fixed
+- "Revert to preset" on a catalogue body (Io, Mars, Europa, ...) restores that
+  body instead of a generic planet of the same FAB class.
 - The planet's shadow on rings is smooth instead of stepped.
 - The map window shows the seed as hex with a `0x` prefix (the default seed
   is `0x5EED`, which read as the word "seed").
