@@ -175,6 +175,18 @@ Exit criterion met (night side and city fabric approved in review, 2026-12-13).
    light on sea, lakes and rivers; close up, night light follows streets.
    This closes the items left open in the first pass.
 
+## Protoplanets F:N and F:O (2026-12-13)
+
+The FAB document moved N and O out of the reserve ("proto beats size"; P and
+X–Z stay reserved). F:N renders as a solid body with a magma ocean: molten
+seas, foundering crust rafts with glowing cracks, hot impact scars, emission
+on both day and night side that also lights steam clouds from below; no
+plates, water, ice, biomes or settlements. F:O renders as a swollen (~2 RJ)
+gas giant with T-like banding and its own formation-heat glow. Rules: N
+forbids A:A/A:F, O requires A:F, both require B:A. Shots P1–P3. Not done yet:
+a circumplanetary or protoplanetary dust disc for O (the document says
+"often embedded"), and a debris ring for N after a giant impact.
+
 ## Visual feedback backlog (2026-12-11)
 
 Reported after phase 2; each item is assigned to the phase that owns the

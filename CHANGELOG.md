@@ -12,6 +12,14 @@ All notable changes to this project are documented here. The format follows
   poles; "North up" in the Camera section resets the orientation.
 
 ### Added
+- Protoplanets, the new FAB classes N and O. N is a young rocky world still
+  molten from impacts (Earth just after the Theia collision): glowing magma
+  seas and cracks in a thin black crust, still-hot craters, and orange light
+  from below on its steam clouds, on the day side and the night side alike.
+  O is a young, swollen gas giant that glows from its own formation heat.
+  The rules follow the document: N takes a steam or rock-vapour atmosphere
+  (E or G, not air-like or H/He), O always takes A:F, and neither can have
+  life. NEA and OFA are new quick buttons.
 - Civilisation: inhabited worlds are settled where people would actually
   live — mild, watered lowland, coasts, rivers and especially river mouths.
   Settlement clusters in a few heartlands with an empty frontier; a handful

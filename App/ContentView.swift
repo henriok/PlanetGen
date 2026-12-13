@@ -70,13 +70,13 @@ struct EditorPanel: View {
                         findingsList(code.findings)
                     }
                 case .failure(let error):
-                    Text(fabText.isEmpty ? "Three letters, e.g. FAC, ACA, TFA." : error.description)
+                    Text(fabText.isEmpty ? "Three letters, e.g. FAC, ACA, TFA, NEA." : error.description)
                         .foregroundStyle(fabText.isEmpty ? Color.secondary : Color.red).font(.caption)
                 }
                 let specNotes = model.spec.findings.filter { !model.spec.fab.findings.contains($0) }
                 if !specNotes.isEmpty { findingsList(specNotes) }
                 HStack {
-                    ForEach(["FAC", "JDC", "EBA", "ACA", "CCA", "SFA", "TFA", "QFA"], id: \.self) { code in
+                    ForEach(["FAC", "JDC", "EBA", "ACA", "CCA", "SFA", "TFA", "QFA", "NEA", "OFA"], id: \.self) { code in
                         Button(code) { fabText = code; model.load(fab: code) }
                             .buttonStyle(.borderless).font(.system(.caption, design: .monospaced))
                             .help(FABCode(code)?.explanation ?? code)
