@@ -195,9 +195,15 @@ final class PlanetModel: ObservableObject {
         apply(entry.spec(seed: spec.seed))
     }
 
-    /// Back to the FAB preset values, keeping name and seed.
+    /// Back to the preset, keeping name and seed. A catalogue body (Io, Mars, ...)
+    /// reverts to its own look, not just its FAB class defaults.
     func revertToPreset() {
-        var s = PlanetSpec.preset(spec.fab, seed: spec.seed)
+        var s: PlanetSpec
+        if let e = Catalogue.entry(named: spec.name), e.code == spec.fab {
+            s = e.spec(seed: spec.seed)
+        } else {
+            s = PlanetSpec.preset(spec.fab, seed: spec.seed)
+        }
         s.name = spec.name
         apply(s)
     }
