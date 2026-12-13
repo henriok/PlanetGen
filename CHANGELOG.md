@@ -12,6 +12,22 @@ All notable changes to this project are documented here. The format follows
   poles; "North up" in the Camera section resets the orientation.
 
 ### Added
+- Compact inspector: every control is one line (label, slider, editable
+  value), grouped into collapsible sections — Planet, Terrain, Water & life,
+  Civilisation, Giant, Atmosphere, Star & axis, Surface colours and View.
+  Click a section header to fold it away; the app remembers which sections
+  are open. The inspector itself can be hidden from the toolbar.
+- Undo and redo for every planet edit (⌘Z / ⇧⌘Z, Edit menu and toolbar). A
+  whole slider drag is one step, and the menu names the change ("Undo
+  Water", "Undo Load JDC").
+- Map window (Planet ▸ Show Map, ⌥⌘M, or the toolbar): a flat map of the
+  whole planet with a 30° grid that follows your edits, and Export PNG
+  (4096×2048, also under File ▸ Export Map PNG…).
+- All planet parameters are now editable: name, seed (typed in hex, or a
+  dice button / ⌘R for a new one), radius, sky colour, star temperature and
+  axial tilt up to 180°, and ring inner and outer radius for every giant.
+  "Revert to preset" puts all sliders back to the FAB values, keeping name
+  and seed. Open and Save planet files with ⌘O / ⌘S.
 - Catalogue menu: a Protoplanets group with eight examples, from a hot
   planetesimal and Proto-Earth (with its debris ring) to an accreting
   Proto-Jupiter; hovering an entry shows its note.

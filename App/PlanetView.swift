@@ -54,7 +54,93 @@ struct PlanetView: NSViewRepresentable {
 /// Owns the renderer and publishes stats for the UI.
 @MainActor
 final class PlanetModel: ObservableObject {
-    @Published var spec: PlanetSpec { didSet { renderer?.spec = spec } }
+    @Published var spec: PlanetSpec {
+        didSet {
+            renderer?.spec = spec
+            if !restoring { noteEdit(from: oldValue) }
+        }
+    }
+
+    // MARK: Undo
+    //
+    // The model owns the undo stack, shared by the main and map windows; the
+    // Edit menu's Undo/Redo items are bound to it (see PlanGen3App).
+    // A slider drag produces many changes; the first one registers an undo step
+    // that restores the value from before the drag, and further changes join it
+    // until the controls have been still for a moment.
+
+    let undoManager: UndoManager = {
+        let um = UndoManager()
+        um.groupsByEvent = false
+        um.levelsOfUndo = 200
+        return um
+    }()
+    @Published private(set) var undoRevision = 0
+    private var inBurst = false
+    private var burstEnd: DispatchWorkItem?
+    private var restoring = false
+
+    private func noteEdit(from old: PlanetSpec) {
+        guard old != spec else { return }
+        if !inBurst {
+            inBurst = true
+            registerUndo(restoring: old, name: Self.actionName(from: old, to: spec))
+        }
+        burstEnd?.cancel()
+        let work = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.commitEdit() } }
+        burstEnd = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: work)
+    }
+
+    /// Ends the current edit burst: the next change becomes a new undo step.
+    func commitEdit() {
+        burstEnd?.cancel(); burstEnd = nil
+        inBurst = false
+    }
+
+    private func registerUndo(restoring old: PlanetSpec, name: String) {
+        let um = undoManager
+        um.beginUndoGrouping()
+        um.registerUndo(withTarget: self) { model in
+            MainActor.assumeIsolated { model.restore(old, name: name) }
+        }
+        um.setActionName(name)
+        um.endUndoGrouping()
+        undoRevision += 1
+    }
+
+    func undo() { commitEdit(); if undoManager.canUndo { undoManager.undo() }; undoRevision += 1 }
+    func redo() { commitEdit(); if undoManager.canRedo { undoManager.redo() }; undoRevision += 1 }
+
+    private func restore(_ s: PlanetSpec, name: String) {
+        commitEdit()
+        let current = spec
+        restoring = true
+        spec = s
+        restoring = false
+        // Registered while undoing, so it becomes the redo step (and vice versa).
+        registerUndo(restoring: current, name: name)
+    }
+
+    /// Short Edit-menu label ("Undo Water", "Undo Load JDC") for a change.
+    private static func actionName(from a: PlanetSpec, to b: PlanetSpec) -> String {
+        if a.fab != b.fab || a.name != b.name { return "Load \(b.name)" }
+        if a.seed != b.seed { return "Seed" }
+        let fields: [(String, Bool)] = [
+            ("Radius", a.radiusKm != b.radiusKm), ("Water", a.waterCoverage != b.waterCoverage),
+            ("Vegetation", a.vegetation != b.vegetation), ("Mountains", a.mountainHeightKm != b.mountainHeightKm),
+            ("Plates", a.plateCount != b.plateCount), ("Craters", a.craterDensity != b.craterDensity),
+            ("Clouds", a.cloudCoverage != b.cloudCoverage), ("Axial Tilt", a.axialTiltDeg != b.axialTiltDeg),
+            ("Ice Caps", a.iceCoverage != b.iceCoverage), ("Atmosphere", a.atmosphereDensity != b.atmosphereDensity),
+            ("Star Temperature", a.starTemperatureK != b.starTemperatureK),
+            ("Population", a.population != b.population), ("Tech Level", a.techLevel != b.techLevel),
+            ("Rings", a.hasRings != b.hasRings || a.ringInnerRadii != b.ringInnerRadii || a.ringOuterRadii != b.ringOuterRadii),
+            ("Colour", a.rockColor != b.rockColor || a.vegetationColor != b.vegetationColor || a.oceanColor != b.oceanColor
+                || a.atmosphereColor != b.atmosphereColor || a.bandColorA != b.bandColorA || a.bandColorB != b.bandColorB)
+        ]
+        let changed = fields.filter(\.1).map(\.0)
+        return changed.count == 1 ? changed[0] : "Planet Edit"
+    }
     @Published var fps: Double = 0
     @Published var patches = 0
     @Published var altitudeKm: Double = 0
@@ -83,17 +169,67 @@ final class PlanetModel: ObservableObject {
         fps = r.fps
         patches = r.patchCount
         altitudeKm = r.camera.altitude * spec.radiusKm
+        let ready = r.globalFields != nil
+        if ready != globalLayerReady { globalLayerReady = ready }
+    }
+
+    /// True once rivers, climate and biomes for the current spec are on the GPU.
+    @Published var globalLayerReady = false
+
+    /// Replaces the whole spec as one separate undo step (not merged with a slider drag).
+    func apply(_ s: PlanetSpec) {
+        commitEdit()
+        spec = s
+        commitEdit()
     }
 
     func load(fab: String) {
         guard let code = FABCode(fab), !code.findings.hasErrors else { return }
         var s = PlanetSpec.preset(code, seed: spec.seed)
         s.name = spec.name == spec.fab.description ? code.description : spec.name
-        spec = s
+        apply(s)
     }
 
     func load(entry: CatalogueEntry) {
-        spec = entry.spec(seed: spec.seed)
+        apply(entry.spec(seed: spec.seed))
+    }
+
+    /// Back to the FAB preset values, keeping name and seed.
+    func revertToPreset() {
+        var s = PlanetSpec.preset(spec.fab, seed: spec.seed)
+        s.name = spec.name
+        apply(s)
+    }
+
+    func newSeed() {
+        var s = spec
+        s.seed = UInt64.random(in: 0...UInt64.max)
+        apply(s)
+    }
+
+    // MARK: Flat map
+
+    /// Equirectangular colour map of the current planet, computed on the GPU.
+    func albedoMapImage(width: Int = 2048) -> CGImage? {
+        guard let r = renderer else { return nil }
+        let height = width / 2
+        var px = r.albedoMap(width: width, height: height)
+        guard px.count == width * height * 4 else { return nil }
+        return px.withUnsafeMutableBytes { raw in
+            CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)?
+                .makeImage()
+        }
+    }
+
+    func exportMap() {
+        guard let r = renderer else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.png]
+        panel.nameFieldStringValue = "\(spec.name)-map.png"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do { try r.writeAlbedoMap(to: url, width: 4096, height: 2048); fileError = nil }
+        catch { fileError = "Could not export map: \(error.localizedDescription)" }
     }
 
     func setAltitudeKm(_ km: Double) { renderer?.camera.altitude = km / spec.radiusKm }
@@ -123,7 +259,7 @@ final class PlanetModel: ObservableObject {
                 fileError = "Not loaded: \(error.message)"
                 return nil
             }
-            spec = doc.spec
+            apply(doc.spec)
             fileError = nil
             return doc.spec.fab.description
         } catch {

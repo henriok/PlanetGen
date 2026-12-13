@@ -191,6 +191,28 @@ underlight from the magma, own density branch for disc and shadow. Shots P1–P4
 Decided: no protoplanetary or circumplanetary disc for O here; disc
 environments belong to the galaxy simulator.
 
+## Phase 8 status (2026-12-13)
+
+Exit criterion met: a planet authored in the editor saves and reloads
+identically (test `everyEditableFieldRoundTrips` sets every field away from
+its preset for FAC, NEA, TFA, QFA and OFA and compares after a JSON round
+trip).
+
+1. Inspector rebuilt from compact one-line rows (`InspectorControls.swift`)
+   in collapsible sections whose state persists (`@AppStorage`).
+2. Every `PlanetSpec` field has a control: name, hex seed, radius (solid and
+   giant ranges), ring inner/outer for giants and the N debris ring (inner
+   kept below outer), sky colour, star temperature, tilt 0–180°.
+3. Undo/redo: the model owns one `UndoManager` shared by both windows; the
+   Edit menu, ⌘Z/⇧⌘Z and toolbar are bound to it. A slider drag is one step
+   (changes join the step until the controls are still for 0.6 s); preset,
+   catalogue, seed and file loads are always separate steps.
+4. Map window renders the GPU `albedoMap` kernel (2048×1024, debounced, and
+   refreshed when the background global layer lands); PNG export at 4096×2048.
+5. Renaming no longer regenerates the planet (the name is metadata).
+
+Regression shots unchanged (0.0 %), self-test 39–90 fps at 2560×1600.
+
 ## Visual feedback backlog (2026-12-11)
 
 Reported after phase 2; each item is assigned to the phase that owns the

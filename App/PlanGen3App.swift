@@ -31,12 +31,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct PlanGen3App: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    // One planet per app; the main window and the map window share it.
+    @StateObject private var model = PlanetModel()
 
     var body: some Scene {
-        WindowGroup("PlanGen3") {
-            ContentView()
+        Window("PlanGen3", id: "main") {
+            ContentView(model: model)
                 .environmentObject(delegate.updater)
-                .frame(minWidth: 1100, minHeight: 700)
+                .frame(minWidth: 1000, minHeight: 640)
         }
         .defaultSize(width: 1600, height: 1000)
         .windowToolbarStyle(.unifiedCompact)
@@ -44,7 +46,49 @@ struct PlanGen3App: App {
             CommandGroup(after: .appInfo) {
                 CheckForUpdatesButton(updater: delegate.updater)
             }
+            CommandGroup(replacing: .undoRedo) { UndoCommands(model: model) }
+            CommandGroup(replacing: .newItem) {}
+            CommandGroup(after: .newItem) {
+                Button("Open Planet…") { _ = model.openPlanet() }.keyboardShortcut("o")
+                Button("Save Planet…") { model.savePlanet() }.keyboardShortcut("s")
+                Divider()
+                Button("Export Map PNG…") { model.exportMap() }.keyboardShortcut("e", modifiers: [.command, .shift])
+                Button("Save Screenshot") { model.saveScreenshot() }.keyboardShortcut("3", modifiers: [.command, .shift])
+            }
+            CommandMenu("Planet") {
+                Button("New Seed") { model.newSeed() }.keyboardShortcut("r")
+                Button("Revert to Preset") { model.revertToPreset() }
+                Divider()
+                MapWindowButton()
+            }
         }
+
+        Window("Map", id: "map") {
+            MapView(model: model)
+        }
+        .defaultSize(width: 1200, height: 660)
+        .windowToolbarStyle(.unifiedCompact)
+    }
+}
+
+/// Edit ▸ Undo / Redo bound to the planet's undo stack, with action names.
+struct UndoCommands: View {
+    @ObservedObject var model: PlanetModel
+
+    var body: some View {
+        let _ = model.undoRevision
+        Button(model.undoManager.canUndo ? model.undoManager.undoMenuItemTitle : "Undo") { model.undo() }
+            .keyboardShortcut("z").disabled(!model.undoManager.canUndo)
+        Button(model.undoManager.canRedo ? model.undoManager.redoMenuItemTitle : "Redo") { model.redo() }
+            .keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!model.undoManager.canRedo)
+    }
+}
+
+struct MapWindowButton: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Show Map") { openWindow(id: "map") }.keyboardShortcut("m", modifiers: [.command, .option])
     }
 }
 
