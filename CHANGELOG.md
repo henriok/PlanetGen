@@ -17,6 +17,8 @@ All notable changes to this project are documented here. The format follows
   spot, busier super-Jupiters, dark glowing hot Jupiters and self-luminous
   brown dwarfs. Bands curl into eddies at their edges.
 - Rings cast their ringlet shadow onto the planet.
+- Shallow seas are clear looking straight down and turn to water colour at a
+  slant, as real water does.
 - Global layer: simulated river erosion, climate (temperature and rain from
   latitude, axial tilt, star, winds and rain shadow) and 15 biomes now drive
   terrain colour, snow lines and valleys on Earth-like worlds. Computed in the

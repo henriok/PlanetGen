@@ -142,7 +142,11 @@ shadows; atmosphere edge.
    on the planet from the same ring density as the ring mesh; emitted glow
    on V (night side) and W (everywhere). Shots: `SHOT=G planet-shots`.
 
-Still open in phase 6: view-dependent transparency in shallow water.
+4. Shallow water, view-dependent: the seabed shows looking straight down
+   and fades into water colour at a slant (refracted path, Snell n = 1.33).
+   Shot: `SHOT=W1`.
+
+Phase 6 done.
 
 ## Visual feedback backlog (2026-12-11)
 
