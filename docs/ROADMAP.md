@@ -173,8 +173,7 @@ Exit criterion met (night side and city fabric approved in review, 2026-12-13).
 7. Sky glow (vertex channel, 88-byte vertex): light pollution in the air
    haze, orange-lit cloud bases over cities, Fresnel reflection of city
    light on sea, lakes and rivers; close up, night light follows streets.
-Previously open: light pollution
-   glow in the atmosphere, city lights reflected by water.
+   This closes the items left open in the first pass.
 
 ## Visual feedback backlog (2026-12-11)
 
