@@ -153,7 +153,7 @@ Phase 6 done.
 
 ## Phase 7 status (2026-12-13)
 
-First pass done; exit criterion awaits visual review.
+Exit criterion met (night side and city fabric approved in review, 2026-12-13).
 
 1. `PlanetGen.Settlements` (CPU, global grid): suitability from climate,
    water, height, slope, coasts, rivers and mouths; rural density; cities
