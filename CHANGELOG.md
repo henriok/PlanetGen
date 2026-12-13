@@ -14,8 +14,9 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - Civilisation: inhabited worlds are settled where people would actually
   live — mild, watered lowland, coasts, rivers and especially river mouths.
-  Cities follow a rank–size pattern, are joined by roads that keep to easy
-  ground and bridge rivers sparingly, and farmland lightens the countryside.
+  Settlement clusters in a few heartlands with an empty frontier; a handful
+  of large metropolises tower over many small towns; trunk roads join the
+  big cities and spurs reach the towns, keeping to easy ground, and farmland lightens the countryside.
   At night cities, roads and villages glow: dim orange on fire-lit worlds,
   bright on electric ones. New Population and Tech level sliders; defaults
   follow the FAB biology letter (none on sterile or microbial worlds).

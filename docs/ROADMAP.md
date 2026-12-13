@@ -165,7 +165,11 @@ First pass done; exit criterion awaits visual review.
    tech level.
 4. `PlanetSpec.population` and `techLevel`, defaults from the B letter;
    sliders in the app. Shots C1 (night, `CIV=1 NIGHT=1`), C3 (city).
-5. Not yet: buildings as raised geometry at low altitude, light pollution
+5. Uneven settlement (feedback 2026-12-13): seeded heartlands of varied
+   reach and weight drive density and city spacing; Zipf exponent ~1.1 with
+   scatter and primacy; footprint ~ sqrt(size); hierarchical roads (towns to
+   nearest larger city, trunk lines between the top 15 %).
+6. Buildings dropped by decision. Not yet: light pollution
    glow in the atmosphere, city lights reflected by water.
 
 ## Visual feedback backlog (2026-12-11)
