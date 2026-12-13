@@ -18,9 +18,12 @@ All notable changes to this project are documented here. The format follows
   from below on its steam clouds, on the day side and the night side alike.
   O is a young, swollen gas giant that glows from its own formation heat.
   The rules follow the document: N takes a steam or rock-vapour atmosphere
-  (E or G, not air-like or H/He), O always takes A:F, and neither can have
-  life. A young N world is circled by a ring of impact debris, its inner edge
-  still glowing (can be switched off). NEA and OFA are new quick buttons.
+  (E or G, not air-like or H/He, and not patchy terraform air either), O
+  always takes A:F, and neither can have life. N in practical vacuum is
+  allowed but flagged as unlikely (only a small body fits). An N world can
+  optionally get a debris ring from the giant impact — dark grey-brown rock
+  and dust in uneven clumps, faintly lit orange by the magma below ("Debris
+  ring" in Surface, off by default). NEA and OFA are new quick buttons.
 - Civilisation: inhabited worlds are settled where people would actually
   live — mild, watered lowland, coasts, rivers and especially river mouths.
   Settlement clusters in a few heartlands with an empty frontier; a handful

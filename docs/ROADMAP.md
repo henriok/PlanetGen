@@ -183,9 +183,11 @@ seas, foundering crust rafts with glowing cracks, hot impact scars, emission
 on both day and night side that also lights steam clouds from below; no
 plates, water, ice, biomes or settlements. F:O renders as a swollen (~2 RJ)
 gas giant with T-like banding and its own formation-heat glow. Rules: N
-forbids A:A/A:F, O requires A:F, both require B:A. F:N gets a debris ring by
-default (1.6–3.2 radii, Roche-limit region): broad and clumpy, dark rock with
-a still-glowing inner edge; toggle "Debris ring" in Surface. Shots P1–P4.
+forbids A:A/A:F/A:H, N + A:C is unlikely (mini body only), O requires A:F,
+both require B:A (per the updated FAB document). F:N has an optional debris
+ring (toggle "Debris ring" in Surface, off by default, 1.3–3.0 radii, Roche
+zone): broad, clumpy, unsorted dark grey-brown rock with a faint orange
+underlight from the magma, own density branch for disc and shadow. Shots P1–P4.
 Decided: no protoplanetary or circumplanetary disc for O here; disc
 environments belong to the galaxy simulator.
 
@@ -204,9 +206,6 @@ system, with what causes it today.
 
 ## Decisions still needed
 
-- FAB team: which atmospheres are allowed on F:N besides the forbidden A:A
-  and A:F (the document only names A:E and A:G as standard). The code's
-  current reading lives in `FABCode+Rules.swift`; align it with the answer.
 - Whether per-pixel procedural normals (noise derivatives in the fragment
   shader, no textures) are acceptable for relief under high sun (phase 5).
 - Update feed location and approval to create the EdDSA key (phase 10, can

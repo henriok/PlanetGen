@@ -117,7 +117,11 @@ struct EditorPanel: View {
                     slider("Ice caps", value: $model.spec.iceCoverage, range: 0...1)
                     if model.spec.fab.physical == "N" {
                         Toggle("Debris ring", isOn: $model.spec.hasRings)
-                            .help("Hot rock debris from a giant impact, orbiting inside ~3 radii")
+                            .help("Rock and dust from a giant impact, the material that later forms a moon")
+                        if model.spec.hasRings {
+                            slider("Ring inner (radii)", value: $model.spec.ringInnerRadii, range: 1.05...4)
+                            slider("Ring outer (radii)", value: $model.spec.ringOuterRadii, range: 1.1...5)
+                        }
                     }
                 }
                 Section("Civilisation") {
