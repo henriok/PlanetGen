@@ -146,6 +146,9 @@ shadows; atmosphere edge.
    and fades into water colour at a slant (refracted path, Snell n = 1.33).
    Shot: `SHOT=W1`.
 
+5. One water model for sea, lakes and rivers (depth, bed, sediment), so
+   rivers and lakes join the sea as the same water. Shot: `MOUTH=1 SHOT=W2`.
+
 Phase 6 done.
 
 ## Visual feedback backlog (2026-12-11)

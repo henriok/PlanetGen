@@ -17,6 +17,9 @@ All notable changes to this project are documented here. The format follows
   spot, busier super-Jupiters, dark glowing hot Jupiters and self-luminous
   brown dwarfs. Bands curl into eddies at their edges.
 - Rings cast their ringlet shadow onto the planet.
+- Rivers, lakes and the sea now share one water model: rivers are shallow,
+  slightly silty water of the same hue as the coast they flow into, lakes
+  get depth and a visible bed, and river mud feeds the plume at the mouth.
 - Shallow seas are clear looking straight down and turn to water colour at a
   slant, as real water does.
 - Global layer: simulated river erosion, climate (temperature and rain from
