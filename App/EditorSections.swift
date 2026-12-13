@@ -19,6 +19,8 @@ struct TerrainSection: View {
             }
             .help("Tectonic plates: continents, ridges and mountain belts. 0 = none")
             CompactSlider("Craters", $model.spec.craterDensity, 0...1, help: "Impact craters and maria")
+            CompactSlider("Volcanism", $model.spec.volcanism, 0...1,
+                          help: "Io-like: sulphur plains, dark calderas, plume rings and glowing lava")
             if model.spec.fab.physical == "N" {
                 RingControls(spec: $model.spec, title: "Debris ring", maxRadii: 5,
                              help: "Rock and dust from a giant impact, the material that later forms a moon")
@@ -95,7 +97,10 @@ struct AtmosphereSection: View {
             if !model.spec.fab.isGiant {
                 CompactSlider("Clouds", $model.spec.cloudCoverage, 0...1)
             }
+            CompactSlider("Haze", $model.spec.haze, 0...1, help: "Coloured aerosol haze over the ground and at the limb (Titan)")
             CompactColor("Sky colour", $model.spec.atmosphereColor)
+            CompactColor("Cloud colour", $model.spec.cloudColor)
+            CompactSlider("Aurora", $model.spec.aurora, 0...1, help: "Polar light ovals on the night side")
         }
     }
 }

@@ -47,3 +47,48 @@ targets:
         product: PlanetRender
       - package: AppMoverKit
       - package: UpgradeKit
+      - target: PlanGen3QuickLook
+      - target: PlanGen3Thumbnail
+  PlanGen3QuickLook:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: QuickLook
+        excludes: ["*.plist", "*.entitlements"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.iodigital.plangen3.quicklook
+        PRODUCT_NAME: PlanGen3QuickLook
+        INFOPLIST_FILE: QuickLook/Info.plist
+        CODE_SIGN_ENTITLEMENTS: QuickLook/QuickLook.entitlements
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_STRICT_CONCURRENCY: minimal
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: PlanetKit
+        product: PlanetCore
+      - package: PlanetKit
+        product: PlanetRender
+      - sdk: QuickLookUI.framework
+  PlanGen3Thumbnail:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: QuickLookThumbnail
+        excludes: ["*.plist", "*.entitlements"]
+      - path: QuickLook/PlanetSnapshot.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.iodigital.plangen3.thumbnail
+        PRODUCT_NAME: PlanGen3Thumbnail
+        INFOPLIST_FILE: QuickLookThumbnail/Info.plist
+        CODE_SIGN_ENTITLEMENTS: QuickLookThumbnail/QuickLookThumbnail.entitlements
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_STRICT_CONCURRENCY: minimal
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: PlanetKit
+        product: PlanetCore
+      - package: PlanetKit
+        product: PlanetRender
+      - sdk: QuickLookThumbnailing.framework

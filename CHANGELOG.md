@@ -12,6 +12,19 @@ All notable changes to this project are documented here. The format follows
   poles; "North up" in the Camera section resets the orientation.
 
 ### Added
+- Quick Look for `.planet` files: Finder thumbnails and a space-bar preview
+  showing the rendered planet with its FAB class and key figures.
+- Cloud colour, haze, volcanism and aurora settings (Atmosphere and Terrain).
+- Overcast worlds (Venus, Titan) get banded, shaded cloud decks in their own
+  tint instead of a uniform ball; Titan has a thick orange haze.
+- Puffy cumulus fields between the large weather systems.
+- Aurora ovals on the night side of worlds with an active interior and on giants.
+- Io in the catalogue: sulphur plains, dark calderas, plume rings and lava
+  glowing at night.
+- Dry desert worlds (Mars) have flat sand seas with dunes and jagged highlands
+  instead of vegetation-like colouring.
+- Europa: few craters, a bright ice shell with long reddish lineae and chaos terrain.
+- Maria vary in tone between flows, so overlapping basins can be told apart.
 - Compact inspector: every control is one line (label, slider, editable
   value), grouped into collapsible sections — Planet, Terrain, Water & life,
   Civilisation, Giant, Atmosphere, Star & axis, Surface colours and View.
@@ -73,6 +86,9 @@ All notable changes to this project are documented here. The format follows
   edge, broad lowland shelves on the trailing edge, worn ancient ranges inland.
 
 ### Fixed
+- The planet's shadow on rings is smooth instead of stepped.
+- The map window shows the seed as hex with a `0x` prefix (the default seed
+  is `0x5EED`, which read as the word "seed").
 - Biome borders no longer show square blocks, and coasts no longer get a
   blurred or dark-blue band from ocean colour bleeding onto land.
 - Dry rocky worlds are no longer coloured as ice sheets.

@@ -134,9 +134,10 @@ final class PlanetModel: ObservableObject {
             ("Ice Caps", a.iceCoverage != b.iceCoverage), ("Atmosphere", a.atmosphereDensity != b.atmosphereDensity),
             ("Star Temperature", a.starTemperatureK != b.starTemperatureK),
             ("Population", a.population != b.population), ("Tech Level", a.techLevel != b.techLevel),
+            ("Haze", a.haze != b.haze), ("Volcanism", a.volcanism != b.volcanism), ("Aurora", a.aurora != b.aurora),
             ("Rings", a.hasRings != b.hasRings || a.ringInnerRadii != b.ringInnerRadii || a.ringOuterRadii != b.ringOuterRadii),
             ("Colour", a.rockColor != b.rockColor || a.vegetationColor != b.vegetationColor || a.oceanColor != b.oceanColor
-                || a.atmosphereColor != b.atmosphereColor || a.bandColorA != b.bandColorA || a.bandColorB != b.bandColorB)
+                || a.atmosphereColor != b.atmosphereColor || a.cloudColor != b.cloudColor || a.bandColorA != b.bandColorA || a.bandColorB != b.bandColorB)
         ]
         let changed = fields.filter(\.1).map(\.0)
         return changed.count == 1 ? changed[0] : "Planet Edit"

@@ -234,3 +234,9 @@ system, with what causes it today.
   start earlier).
 - Whether per-pixel atmosphere lighting is acceptable if vertex lighting is not
   enough at the limb (phase 6).
+
+## Later: Galaxy simulator integration
+
+After integration with the galaxy simulator, extend the `.planet` format
+(new document version, backwards compatible) with the host star and its
+properties, moons, and the position in the galaxy.

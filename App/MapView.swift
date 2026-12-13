@@ -28,7 +28,7 @@ struct MapView: View {
             .background(.black)
             Divider()
             HStack {
-                Text("\(model.spec.name) · \(model.spec.fab.description) · seed \(String(model.spec.seed, radix: 16))")
+                Text("\(model.spec.name) · \(model.spec.fab.description) · seed 0x\(String(model.spec.seed, radix: 16, uppercase: true))")
                     .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
                 Spacer()
                 Toggle("Grid", isOn: $showGrid).toggleStyle(.checkbox).controlSize(.small)
