@@ -116,6 +116,12 @@ struct EditorPanel: View {
                     slider("Craters", value: $model.spec.craterDensity, range: 0...1)
                     slider("Ice caps", value: $model.spec.iceCoverage, range: 0...1)
                 }
+                Section("Civilisation") {
+                    slider("Population", value: $model.spec.population, range: 0...1)
+                        .help("Share of habitable land that is settled: cities, roads, farmland and night lights")
+                    slider("Tech level", value: $model.spec.techLevel, range: 0...1)
+                        .help("Night lights: 0 = fire and lamps (dim, orange), 1 = electric (bright)")
+                }
             }
             Section("Atmosphere") {
                 slider("Density", value: $model.spec.atmosphereDensity, range: 0...4)

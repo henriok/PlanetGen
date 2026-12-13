@@ -12,6 +12,13 @@ All notable changes to this project are documented here. The format follows
   poles; "North up" in the Camera section resets the orientation.
 
 ### Added
+- Civilisation: inhabited worlds are settled where people would actually
+  live — mild, watered lowland, coasts, rivers and especially river mouths.
+  Cities follow a rank–size pattern, are joined by roads that keep to easy
+  ground and bridge rivers sparingly, and farmland lightens the countryside.
+  At night cities, roads and villages glow: dim orange on fire-lit worlds,
+  bright on electric ones. New Population and Tech level sliders; defaults
+  follow the FAB biology letter (none on sterile or microbial worlds).
 - Gas and ice giants look distinct per class: calm hazy ice giants with dark
   spots, Saturn-like soft bands with a polar hexagon, Jupiter's belts and red
   spot, busier super-Jupiters, dark glowing hot Jupiters and self-luminous

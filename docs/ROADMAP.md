@@ -151,6 +151,23 @@ shadows; atmosphere edge.
 
 Phase 6 done.
 
+## Phase 7 status (2026-12-13)
+
+First pass done; exit criterion awaits visual review.
+
+1. `PlanetGen.Settlements` (CPU, global grid): suitability from climate,
+   water, height, slope, coasts, rivers and mouths; rural density; cities
+   picked greedily with population-dependent spacing and rank–size sizes;
+   roads by Dijkstra over land between nearest cities. ~0.4 s at n = 192.
+2. Field buffer grows to 48 bytes per cell (rural, urban, road mask).
+3. Patch vertices: farmland tint, built-up grey, roads by day; a new
+   `lights` channel (vertex 80 bytes) glows on the night side, coloured by
+   tech level.
+4. `PlanetSpec.population` and `techLevel`, defaults from the B letter;
+   sliders in the app. Shots C1 (night, `CIV=1 NIGHT=1`), C3 (city).
+5. Not yet: buildings as raised geometry at low altitude, light pollution
+   glow in the atmosphere, city lights reflected by water.
+
 ## Visual feedback backlog (2026-12-11)
 
 Reported after phase 2; each item is assigned to the phase that owns the
