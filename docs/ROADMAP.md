@@ -228,9 +228,11 @@ Done:
    four) and front-to-back patch order cut 23–27 ms to 9–21 ms per frame.
    Reference views now 47–112 fps at 2560×1600; regression shots unchanged.
 
-Remaining for the exit criterion: publish the first Sparkle-enabled release
-on public distribution (installed by hand), then show a notarised update from
-it to the next build.
+4. Exit criterion met (2026-12-14): 0.3.0 (build 3), the first Sparkle-enabled
+   release, was published on public distribution and installed by hand from
+   the published archive; it found 0.3.1 (build 4) in the live feed and
+   updated itself in `/Applications` (notarised, signature valid, Quick Look
+   extensions re-registered at 0.3.1).
 
 ## Visual feedback backlog (2026-12-11)
 
