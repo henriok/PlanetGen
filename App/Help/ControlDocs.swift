@@ -68,6 +68,7 @@ enum ControlDocs {
         ("⌥⌘M", "Flat map of the whole planet (Export PNG from the map window or ⇧⌘E)"),
         ("⌥⌘I", "Show or hide the inspector"),
         ("⇧⌘3", "Save screenshot"),
-        ("⌘?", "This help")
+        ("⌘?", "This help"),
+        ("Moon button", "Dark mode for PlanGen3, also when the system is light; click again to follow the system")
     ]
 }

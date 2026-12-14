@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let updater = Updater()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppAppearance.apply()
         // Headless self-test used by scripts/app-selftest.sh: renders through
         // the app's renderer, writes a PNG and frame timings, then quits.
         if let out = ProcessInfo.processInfo.environment["PLANGEN3_SELFTEST"] {

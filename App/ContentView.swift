@@ -47,6 +47,7 @@ struct ToolbarButtons: View {
             .help("Flat map of the whole planet (⌥⌘M)")
         Button { inspectorVisible.toggle() } label: { Label("Inspector", systemImage: "sidebar.right") }
             .help("Show or hide the inspector (⌥⌘I)")
+        DarkModeButton()
     }
 }
 

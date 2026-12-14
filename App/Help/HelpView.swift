@@ -54,6 +54,7 @@ struct HelpView: View {
             .id(page)
         }
         .frame(minWidth: 760, minHeight: 520)
+        .toolbar { ToolbarItem(placement: .primaryAction) { DarkModeButton() } }
     }
 
     @ViewBuilder static func content(for page: Page) -> some View {

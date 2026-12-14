@@ -38,6 +38,7 @@ struct MapView: View {
             .padding(8)
         }
         .frame(minWidth: 600, minHeight: 340)
+        .toolbar { ToolbarItem(placement: .primaryAction) { DarkModeButton() } }
         .onAppear { refresh(delay: 0) }
         .onChange(of: model.spec) { refresh(delay: 0.3) }
         .onChange(of: model.globalLayerReady) { refresh(delay: 0) }

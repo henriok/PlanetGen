@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows
   type, atmosphere, biology, rules and Sol examples), illustrated with rendered
   planets for every class, plus a short explanation of every inspector control
   and the navigation shortcuts.
+- Dark mode button (moon) in the title bar: PlanGen3 in dark mode even when
+  the system is light. The choice is remembered.
 
 ## [0.3.1] – 2026-12-14
 
