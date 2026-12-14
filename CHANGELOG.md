@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-14
+
 ### Added
 - Automatic updates: PlanGen3 checks for new versions and offers to install
   them (Check for Updates… in the app menu); Help ▸ Release Notes opens the
