@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-14
+
 ### Added
 - Help ▸ PlanGen3 Help (⌘?): a help window with the full FAB system (physical
   type, atmosphere, biology, rules and Sol examples), illustrated with rendered
