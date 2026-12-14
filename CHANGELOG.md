@@ -14,6 +14,9 @@ All notable changes to this project are documented here. The format follows
 - Dark mode button (moon) in the title bar: PlanGen3 in dark mode even when
   the system is light. The choice is remembered.
 
+### Fixed
+- The map view now shows maria and bright crater ejecta, like the globe.
+
 ## [0.3.1] – 2026-12-14
 
 ### Changed
