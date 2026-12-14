@@ -1,13 +1,13 @@
 #!/bin/zsh
-# Runs the app's headless self-test against a built PlanGen3.app and fails if
+# Runs the app's headless self-test against a built PlanetGen.app and fails if
 # the app does not launch, a view fails to render, or GPU time breaks the
 # 30 fps floor (33.3 ms) at 2560x1600.
-# Usage: scripts/app-selftest.sh <PlanGen3.app> [output-dir]
+# Usage: scripts/app-selftest.sh <PlanetGen.app> [output-dir]
 set -euo pipefail
-APP="${1:?usage: app-selftest.sh <PlanGen3.app> [output-dir]}"
+APP="${1:?usage: app-selftest.sh <PlanetGen.app> [output-dir]}"
 OUT="${2:-${0:A:h:h}/builds/selftest}"
 rm -rf "$OUT" && mkdir -p "$OUT"
-PLANGEN3_SELFTEST="$OUT" "$APP/Contents/MacOS/PlanGen3" >"$OUT/stdout.log" 2>&1 || {
+PLANETGEN_SELFTEST="$OUT" "$APP/Contents/MacOS/PlanetGen" >"$OUT/stdout.log" 2>&1 || {
   print -u2 "Self-test: app exited with status $? (see $OUT/stdout.log)"; exit 1
 }
 REPORT="$OUT/report.txt"

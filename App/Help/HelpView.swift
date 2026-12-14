@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Help window (Help ▸ PlanGen3 Help, ⌘?): FAB system, controls and navigation.
+/// Help window (Help ▸ PlanetGen Help, ⌘?): FAB system, controls and navigation.
 struct HelpView: View {
     enum Page: String, CaseIterable, Identifiable {
         case overview = "FAB overview"
@@ -35,7 +35,7 @@ struct HelpView: View {
                         Label(p.rawValue, systemImage: p.symbol).tag(p)
                     }
                 }
-                Section("Using PlanGen3") {
+                Section("Using PlanetGen") {
                     ForEach([Page.controls, .navigation]) { p in
                         Label(p.rawValue, systemImage: p.symbol).tag(p)
                     }

@@ -25,7 +25,7 @@ final class ThumbnailProvider: QLThumbnailProvider {
                 return true
             }, nil)
         } catch {
-            NSLog("PlanGen3 QL thumbnail: %@", String(describing: error))
+            NSLog("PlanetGen QL thumbnail: %@", String(describing: error))
             handler(nil, error)
         }
     }

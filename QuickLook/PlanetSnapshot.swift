@@ -8,10 +8,10 @@ import PlanetRender
 enum PlanetSnapshot {
     @MainActor
     static func render(_ spec: PlanetSpec, width: Int, height: Int) -> CGImage? {
-        guard let device = MTLCreateSystemDefaultDevice() else { NSLog("PlanGen3 QL: no Metal device"); return nil }
+        guard let device = MTLCreateSystemDefaultDevice() else { NSLog("PlanetGen QL: no Metal device"); return nil }
         let r: PlanetRenderer
         do { r = try PlanetRenderer(device: device, spec: spec) } catch {
-            NSLog("PlanGen3 QL: renderer failed: %@", String(describing: error)); return nil
+            NSLog("PlanetGen QL: renderer failed: %@", String(describing: error)); return nil
         }
         // Fast path: skip the global layer (rivers, climate) for responsiveness.
         r.globalLayerSynchronous = true
@@ -22,7 +22,7 @@ enum PlanetSnapshot {
         r.camera.yaw = 0.75
         r.camera.pitch = spec.hasRings ? 0.4 : 0.2
         do { return try r.captureImage(width: width, height: height, maxFrames: 90) } catch {
-            NSLog("PlanGen3 QL: capture failed: %@", String(describing: error)); return nil
+            NSLog("PlanetGen QL: capture failed: %@", String(describing: error)); return nil
         }
     }
 }

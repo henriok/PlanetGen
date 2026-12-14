@@ -7,7 +7,7 @@ ROOT="${0:A:h:h}"
 cd "$ROOT"
 xcodegen generate --quiet
 LOG="$(mktemp)"
-if ! xcodebuild -project PlanGen3.xcodeproj -scheme PlanGen3 -configuration Debug \
+if ! xcodebuild -project PlanetGen.xcodeproj -scheme PlanetGen -configuration Debug \
   -derivedDataPath builds/DerivedData \
   SWIFT_OPTIMIZATION_LEVEL=-O MTL_ENABLE_DEBUG_INFO=NO \
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
@@ -17,6 +17,6 @@ if ! xcodebuild -project PlanGen3.xcodeproj -scheme PlanGen3 -configuration Debu
 fi
 rm -f "$LOG"
 mkdir -p builds/dev
-rm -rf builds/dev/PlanGen3.app
-ditto builds/DerivedData/Build/Products/Debug/PlanGen3.app builds/dev/PlanGen3.app
-echo "Built $ROOT/builds/dev/PlanGen3.app"
+rm -rf builds/dev/PlanetGen.app
+ditto builds/DerivedData/Build/Products/Debug/PlanetGen.app builds/dev/PlanetGen.app
+echo "Built $ROOT/builds/dev/PlanetGen.app"

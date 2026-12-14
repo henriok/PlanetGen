@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 extension UTType {
     /// Declared in Info.plist (UTExportedTypeDeclarations), conforms to JSON.
-    static let planetDocument = UTType(exportedAs: "com.iodigital.plangen3.planet", conformingTo: .json)
+    static let planetDocument = UTType(exportedAs: "se.wannheden.planetgen.planet", conformingTo: .json)
 }
 
 /// Hosts the Metal view and translates mouse/trackpad input into orbit camera moves.
@@ -64,7 +64,7 @@ final class PlanetModel: ObservableObject {
     // MARK: Undo
     //
     // The model owns the undo stack, shared by the main and map windows; the
-    // Edit menu's Undo/Redo items are bound to it (see PlanGen3App).
+    // Edit menu's Undo/Redo items are bound to it (see PlanetGenApp).
     // A slider drag produces many changes; the first one registers an undo step
     // that restores the value from before the drag, and further changes join it
     // until the controls have been still for a moment.
@@ -277,7 +277,7 @@ final class PlanetModel: ObservableObject {
 
     func saveScreenshot() {
         guard let r = renderer else { return }
-        let dir = FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask)[0].appendingPathComponent("PlanGen3")
+        let dir = FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask)[0].appendingPathComponent("PlanetGen")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
         let url = dir.appendingPathComponent("\(spec.fab)-\(String(spec.seed, radix: 16))-\(stamp).png")

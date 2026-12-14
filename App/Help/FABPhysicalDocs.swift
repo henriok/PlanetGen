@@ -57,7 +57,7 @@ enum FABPhysicalDocs {
                 .init(letter: "W", title: "Brown dwarf", text: "13–80 Jupiter masses with deuterium fusion, still about 1 Jupiter radius. Not a star.", image: "p-W")
               ]),
         .init(title: "Not generated",
-              text: "PlanGen3 does not draw these.",
+              text: "PlanetGen does not draw these.",
               letters: [
                 .init(letter: "M", title: "Micro body", text: "Not in hydrostatic equilibrium: potato-shaped moonlets and shards (Phobos, Deimos). Atmosphere is almost always C, biology almost always A.", image: nil),
                 .init(letter: "P", title: "Reserved", text: "Belts and swarms as populations, possibly artificial small bodies.", image: nil),

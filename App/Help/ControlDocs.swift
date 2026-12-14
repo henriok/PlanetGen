@@ -7,7 +7,7 @@ enum ControlDocs {
             .init(name: "Quick codes", text: "One-click presets for common classes. Hover for a description."),
             .init(name: "Name", text: "Free text, saved with the planet. Keep a catalogue name to revert to that body."),
             .init(name: "Seed", text: "Hexadecimal number behind all randomness. The same code and seed always give the same planet. The dice picks a new seed (⌘R)."),
-            .init(name: "Open… / Save…", text: "Planets are small .plangen3 documents (code, seed and all slider values). Finder shows them with Quick Look previews."),
+            .init(name: "Open… / Save…", text: "Planets are small .planetgen documents (code, seed and all slider values). Finder shows them with Quick Look previews."),
             .init(name: "Revert to preset", text: "All sliders back to the preset, keeping name and seed. Catalogue bodies return to their own look, other planets to the FAB class defaults.")
         ]),
         .init(title: "Terrain", symbol: "mountain.2", note: "Solid bodies and F:N.", controls: [
@@ -70,6 +70,6 @@ enum ControlDocs {
         ("⌥⌘I", "Show or hide the inspector"),
         ("⇧⌘3", "Save screenshot"),
         ("⌘?", "This help"),
-        ("Moon button", "Dark mode for PlanGen3, also when the system is light; click again to follow the system")
+        ("Moon button", "Dark mode for PlanetGen, also when the system is light; click again to follow the system")
     ]
 }

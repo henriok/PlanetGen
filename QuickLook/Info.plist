@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>PlanGen3 Planet</string>
+	<string>PlanetGen Planet</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -21,7 +21,7 @@
 		<key>NSExtensionAttributes</key>
 		<dict>
 			<key>QLSupportedContentTypes</key>
-			<array><string>com.iodigital.plangen3.planet</string></array>
+			<array><string>se.wannheden.planetgen.planet</string></array>
 			<key>QLSupportsSearchableItems</key>
 			<false/>
 		</dict>

@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] – 2026-12-14
+
+### Changed
+- PlanGen3 is now **PlanetGen** (bundle ID `se.wannheden.planetgen`),
+  developed and released on [GitHub](https://github.com/henriok/PlanetGen).
+  It installs next to PlanGen3 rather than replacing it, and updates from its
+  own feed; PlanGen3 0.4.0 does not update to PlanetGen by itself.
+- The planet engine is the separate package
+  [PlanetKit](https://github.com/henriok/PlanetKit) 0.1.0.
+- New `.planet` files are written as `planetgen.planet`; files from PlanGen3
+  still open.
+
 ### Added
 - System view (Planet ▸ Show System, ⌥⌘Y): one star with its planets on
   their orbits, Sol as sample. Click a planet to follow it, double-click to

@@ -22,7 +22,7 @@ enum FABAirLifeDocs {
 
     static let atmosphereNote = "Temperature lives in F for giants (Q–W) and protoplanets (N–O), and in extra data for rock and ice worlds. A says nothing about climate bands."
 
-    static let biologyIntro = "Whether there is life, how complex and how alien: not species specific. Population and night lights in PlanGen3 follow the biology letter."
+    static let biologyIntro = "Whether there is life, how complex and how alien: not species specific. Population and night lights in PlanetGen follow the biology letter."
 
     static let biology: [FABLetterDoc] = [
         .init(letter: "A", title: "Sterile", text: "Or nearly so: at most simple microbes.", image: "b-A"),

@@ -12,17 +12,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppAppearance.apply()
         // Headless self-test used by scripts/app-selftest.sh: renders through
         // the app's renderer, writes a PNG and frame timings, then quits.
-        if let out = ProcessInfo.processInfo.environment["PLANGEN3_SELFTEST"] {
+        if let out = ProcessInfo.processInfo.environment["PLANETGEN_SELFTEST"] {
             SelfTest.run(outputDir: URL(fileURLWithPath: out))
             NSApp.terminate(nil)
             return
         }
-        if let out = ProcessInfo.processInfo.environment["PLANGEN3_HELPPAGES"] {
+        if let out = ProcessInfo.processInfo.environment["PLANETGEN_HELPPAGES"] {
             SelfTest.renderHelpPages(outputDir: URL(fileURLWithPath: out))
             NSApp.terminate(nil)
             return
         }
-        if let out = ProcessInfo.processInfo.environment["PLANGEN3_HELPIMAGES"] {
+        if let out = ProcessInfo.processInfo.environment["PLANETGEN_HELPIMAGES"] {
             SelfTest.renderHelpImages(outputDir: URL(fileURLWithPath: out))
             NSApp.terminate(nil)
             return
@@ -40,13 +40,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct PlanGen3App: App {
+struct PlanetGenApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     // One planet per app; the main window and the map window share it.
     @StateObject private var model = PlanetModel()
 
     var body: some Scene {
-        Window("PlanGen3", id: "main") {
+        Window("PlanetGen", id: "main") {
             ContentView(model: model)
                 .environmentObject(delegate.updater)
                 .frame(minWidth: 1000, minHeight: 640)
@@ -93,7 +93,7 @@ struct PlanGen3App: App {
         .defaultSize(width: 1280, height: 800)
         .windowToolbarStyle(.unifiedCompact)
 
-        Window("PlanGen3 Help", id: "help") {
+        Window("PlanetGen Help", id: "help") {
             HelpView()
         }
         .defaultSize(width: 980, height: 720)
@@ -105,7 +105,7 @@ struct HelpWindowButton: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("PlanGen3 Help") { openWindow(id: "help") }.keyboardShortcut("?", modifiers: .command)
+        Button("PlanetGen Help") { openWindow(id: "help") }.keyboardShortcut("?", modifiers: .command)
     }
 }
 

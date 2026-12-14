@@ -23,6 +23,6 @@ struct DarkModeButton: View {
             Label(forceDark ? "Follow System Appearance" : "Dark Mode",
                   systemImage: forceDark ? "moon.fill" : "moon")
         }
-        .help(forceDark ? "Dark mode is on; click to follow the system appearance" : "Use dark mode in PlanGen3, also when the system is light")
+        .help(forceDark ? "Dark mode is on; click to follow the system appearance" : "Use dark mode in PlanetGen, also when the system is light")
     }
 }

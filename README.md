@@ -1,76 +1,62 @@
-# PlanGen3
-
-**[Download the latest release](Downloads/README.md)**
+# PlanetGen
 
 Procedural planet generator for macOS 27 on Apple Silicon, built on Metal.
 Planets are described by the FAB classification (physical type, atmosphere,
-biology) plus a seed, and rendered with **geometry only**: relief, colour,
-clouds, atmosphere and rings all live in vertex data. No textures are used.
+biology) plus a seed and rendered with procedural shaders only: no textures,
+any level of detail from a whole star system down to low flight.
 
-Phase 2 (current): PlanetCore – full FAB rules, the named-body catalogue and
-the versioned `.planet` format ([docs/PLANET_FORMAT.md](docs/PLANET_FORMAT.md)).
-Phase 1 added signed and notarised release builds, local checks and visual
-regression tests. Phase 0 delivered two visual demos:
+**[Download the latest release](https://github.com/henriok/PlanetGen/releases/latest)**
+— signed with Developer ID, notarised, updates itself (Sparkle).
 
-- **Demo A** – Earth-like `FAC`: ~12 tectonic plates with mountain ranges and
-  shelves at plate borders, fractal amplification, adaptive quadtree cube
-  sphere drawn camera-relative, per-vertex biome colour, ocean depth, ice caps,
-  a cloud layer on the same adaptive patches and a per-vertex atmosphere shell.
-- **Demo B** – cratered airless `ACA` world and banded gas giants (`TFA`,
-  `SFA` with rings).
+The planet engine is [PlanetKit](https://github.com/henriok/PlanetKit), a
+separate Swift package shared with the galaxy simulator. PlanetKit also
+documents the `.planet` file format.
 
-## Layout
+## Features
 
-| Path | Contents |
-| --- | --- |
-| `App/` | SwiftUI app: Metal view, editor panel, fps overlay, self-test |
-| `Packages/PlanetKit` | Shared package for PlanGen3 and the galaxy viewer |
-| `PlanetCore` | FAB schema, rules and `PlanetSpec` presets |
-| `PlanetRender` | Metal renderer (quadtree, patch generation, shells, capture) |
-| `planet-shots` | CLI that renders the review shots |
-| `scripts/` | Build, icon and screenshot tooling |
+- Planet window: orbit to ~20 m above the ground, editor with every
+  parameter, presets for every FAB class and the named-body catalogue, undo.
+- Map window: equirectangular colour map, PNG export.
+- System window: a star and its planets on their orbits.
+- Help window with the full FAB system, illustrated, and every control.
+- Quick Look previews and Finder thumbnails for `.planet` files.
 
 ## Build
 
-Requires Xcode 27.3, XcodeGen and access to the IO-IT Gitea packages
-(AppMoverKit 0.3.x, UpgradeKit 0.5.x).
+Requires Xcode 27.3 and XcodeGen. Swift packages: PlanetKit (GitHub),
+AppMoverKit and UpgradeKit (IO-IT Gitea, access required).
 
 ```sh
-scripts/check.sh                  # unit tests, regression shots, dev build, app self-test
-scripts/build-dev.sh              # builds builds/dev/PlanGen3.app (ad hoc signed)
-scripts/demo-shots.sh             # renders builds/demo-shots/*.png with timings
+git clone https://github.com/henriok/PlanetKit.git ../PlanetKit   # for tests and shots
+scripts/check.sh                      # PlanetKit tests, regression shots, dev build, app self-test
+scripts/build-dev.sh                  # builds builds/dev/PlanetGen.app (ad hoc signed)
+scripts/demo-shots.sh                 # renders builds/demo-shots/*.png with timings
 UPDATE=1 scripts/regression-shots.sh  # accept intended visual changes as new baselines
 ```
+
+The scripts use the PlanetKit checkout next to this repo (`../PlanetKit`),
+or `PLANETKIT_DIR`. The app itself resolves PlanetKit from GitHub.
 
 ### Release
 
 ```sh
-scripts/build-release.sh              # Developer ID, hardened runtime, checks, self-test
-NOTARIZE=1 scripts/build-release.sh   # also notarise, staple and zip
+NOTARIZE=1 scripts/build-release.sh   # Developer ID, hardened runtime, checks, notarise, zip
 ```
 
 Output goes to `builds/releases/<version>/`. Version and build number come
-from `project.yml` unless `VERSION` and `BUILD_NUMBER` are set. Notarisation
-uses the `notary` keychain profile (override with `NOTARY_PROFILE`).
-
-Local builds are ad hoc signed without the hardened runtime, because library
-validation would reject the embedded Sparkle framework. Release builds are
-signed by team ZB7365UQBS with the hardened runtime, and the script fails if
-Sparkle's helpers, the runtime flag or the version do not match.
+from `project.yml` unless `VERSION` and `BUILD_NUMBER` are set. Releases are
+published on GitHub Releases; the Sparkle feed is served from the `gh-pages`
+branch (`https://henriok.github.io/PlanetGen/updates/appcast.xml`).
+Credentials come from 1Password through `op run` (see `*.env.example`).
 
 ### Checks
 
-- `app-selftest.sh` launches the built app headless, renders four views through
-  the bundled shaders and fails below the 30 fps floor at 2560×1600.
-- `regression-shots.sh` renders the eight demo shots at 640×400 and compares
-  them with `Tests/Baselines`. Rendering is deterministic per seed, so any
-  difference above the tolerance means terrain, colour or framing changed.
-
-Startup order is fixed: `AppMover.moveIfNecessary()` completes before
-`Updater.start()`. Update feed and EdDSA key are not configured yet, so the
-updater reports "disabled" in this phase.
+- `app-selftest.sh` launches the built app headless, renders four views
+  through the bundled shaders and fails below the 30 fps floor at 2560×1600.
+- `regression-shots.sh` renders the review shots at 640×400 and compares them
+  with `Tests/Baselines`. Rendering is deterministic per seed.
 
 ## Controls
 
-Drag to orbit, scroll or pinch to zoom from orbit down to ~20 m. Buttons in the
-camera section jump to orbit, region and low-flight views.
+Drag to orbit, scroll or pinch to zoom. Help ▸ PlanetGen Help (⌘?) explains
+every control and shortcut.

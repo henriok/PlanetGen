@@ -25,8 +25,8 @@ enum SelfTest {
                 try r.capturePNG(to: outputDir.appendingPathComponent("\(name).png"), width: 1920, height: 1200)
                 let ms = try r.benchmark(width: 2560, height: 1600, frames: 20)
                 report += String(format: "%@ patches=%d gpu=%.1fms (%.0f fps at 2560x1600)\n", name, r.patchCount, ms, 1000 / ms)
-                // PLANGEN3_PROFILE=1: cost of each pass = full frame minus frame without it.
-                if ProcessInfo.processInfo.environment["PLANGEN3_PROFILE"] == "1" {
+                // PLANETGEN_PROFILE=1: cost of each pass = full frame minus frame without it.
+                if ProcessInfo.processInfo.environment["PLANETGEN_PROFILE"] == "1" {
                     // Minimum over rounds filters out other GPU users (an open app window).
                     func best() throws -> Double {
                         try (0..<5).map { _ in try r.benchmark(width: 2560, height: 1600, frames: 10) }.min()!
@@ -97,7 +97,7 @@ enum SelfTest {
                 CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.82] as CFDictionary)
                 CGImageDestinationFinalize(dest)
             } catch {
-                NSLog("PlanGen3 help image %@ failed: %@", item.id, String(describing: error))
+                NSLog("PlanetGen help image %@ failed: %@", item.id, String(describing: error))
             }
         }
     }

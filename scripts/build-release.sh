@@ -13,13 +13,13 @@ BUILD_NUMBER="${BUILD_NUMBER:-$(plist_version CURRENT_PROJECT_VERSION)}"
 PROFILE="${NOTARY_PROFILE:-notary}"
 TEAM="ZB7365UQBS"
 DEST="$ROOT/builds/releases/$VERSION"
-ARCHIVE="$DEST/PlanGen3.xcarchive"
-APP="$DEST/export/PlanGen3.app"
+ARCHIVE="$DEST/PlanetGen.xcarchive"
+APP="$DEST/export/PlanetGen.app"
 
 rm -rf "$DEST"
 mkdir -p "$DEST"
 xcodegen generate --quiet
-xcodebuild -quiet -project PlanGen3.xcodeproj -scheme PlanGen3 \
+xcodebuild -quiet -project PlanetGen.xcodeproj -scheme PlanetGen \
   -configuration Release -destination 'generic/platform=macOS' \
   -derivedDataPath "$DEST/DerivedData" -archivePath "$ARCHIVE" \
   MARKETING_VERSION="$MARKETING" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
@@ -47,7 +47,7 @@ fi
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")" == "$BUILD_NUMBER" ]]
 # Sparkle: the feed and public key must be baked into the release build.
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Contents/Info.plist"; }
-[[ "$(plist SUFeedURL)" == "https://iodigital-com.github.io/macOS-app-releases/plangen3/appcast.xml" ]] \
+[[ "$(plist SUFeedURL)" == "https://henriok.github.io/PlanetGen/updates/appcast.xml" ]] \
   || { print -u2 "Unexpected SUFeedURL"; exit 1; }
 [[ "$(plist SUPublicEDKey)" =~ '^[A-Za-z0-9+/]{43}=$' ]] || { print -u2 "SUPublicEDKey missing or invalid"; exit 1; }
 UK="$DEST/DerivedData/SourcePackages/checkouts/UpgradeKit/scripts"
@@ -67,7 +67,7 @@ xcrun stapler staple "$APP"
 xcrun stapler validate "$APP"
 spctl --assess --type execute --verbose=2 "$APP"
 # --norsrc keeps AppleDouble (._*) entries out; they break the signature when unpacked with unzip.
-ZIP="$DEST/PlanGen3-$VERSION.zip"
+ZIP="$DEST/PlanetGen-$VERSION.zip"
 ditto -c -k --norsrc --keepParent "$APP" "$ZIP"
 zsh ~/.cursor/skills/mac-release-zip/scripts/verify-zip.sh "$ZIP"
 shasum -a 256 "$ZIP"
