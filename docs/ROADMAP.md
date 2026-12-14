@@ -213,6 +213,25 @@ trip).
 
 Regression shots unchanged (0.0 %), self-test 39–90 fps at 2560×1600.
 
+## Phase 10 status (2026-12-14)
+
+Done:
+1. Sparkle EdDSA key created (login Keychain `com.iodigital.plangen3`, 1Password
+   "PlanGen3 - Sparkle EdDSA key"); public key only in Release builds.
+2. Feed on the IO-IT profile: `upgradekit.conf`, `SUFeedURL`
+   `https://iodigital-com.github.io/macOS-app-releases/plangen3/appcast.xml`,
+   automatic checks on, installation after confirmation, Help ▸ Release Notes.
+   `build-release.sh` checks feed URL, key and Sparkle helper signatures.
+3. Profiling: `PLANGEN3_PROFILE=1` in the self-test writes per-pass cost and a
+   quarter-pixel run (vertex vs fragment). The surface fragment shader was
+   the bottleneck; an analytic noise gradient (one lattice lookup instead of
+   four) and front-to-back patch order cut 23–27 ms to 9–21 ms per frame.
+   Reference views now 47–112 fps at 2560×1600; regression shots unchanged.
+
+Remaining for the exit criterion: publish the first Sparkle-enabled release
+on public distribution (installed by hand), then show a notarised update from
+it to the next build.
+
 ## Visual feedback backlog (2026-12-11)
 
 Reported after phase 2; each item is assigned to the phase that owns the
