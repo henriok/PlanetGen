@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Help ▸ PlanGen3 Help (⌘?): a help window with the full FAB system (physical
+  type, atmosphere, biology, rules and Sol examples), illustrated with rendered
+  planets for every class, plus a short explanation of every inspector control
+  and the navigation shortcuts.
+
 ## [0.3.1] – 2026-12-14
 
 ### Changed

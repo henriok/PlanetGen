@@ -16,6 +16,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
+        if let out = ProcessInfo.processInfo.environment["PLANGEN3_HELPPAGES"] {
+            SelfTest.renderHelpPages(outputDir: URL(fileURLWithPath: out))
+            NSApp.terminate(nil)
+            return
+        }
+        if let out = ProcessInfo.processInfo.environment["PLANGEN3_HELPIMAGES"] {
+            SelfTest.renderHelpImages(outputDir: URL(fileURLWithPath: out))
+            NSApp.terminate(nil)
+            return
+        }
         Task { @MainActor in
             // 1. Relocate first. A moved copy relaunches; this process must not continue.
             let outcome = await AppMover.moveIfNecessary()
@@ -46,7 +56,8 @@ struct PlanGen3App: App {
             CommandGroup(after: .appInfo) {
                 CheckForUpdatesButton(updater: delegate.updater)
             }
-            CommandGroup(after: .help) {
+            CommandGroup(replacing: .help) {
+                HelpWindowButton()
                 if delegate.updater.releaseNotesURL != nil {
                     Button("Release Notes") { delegate.updater.showReleaseNotes() }
                 }
@@ -73,6 +84,20 @@ struct PlanGen3App: App {
         }
         .defaultSize(width: 1200, height: 660)
         .windowToolbarStyle(.unifiedCompact)
+
+        Window("PlanGen3 Help", id: "help") {
+            HelpView()
+        }
+        .defaultSize(width: 980, height: 720)
+        .windowToolbarStyle(.unifiedCompact)
+    }
+}
+
+struct HelpWindowButton: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("PlanGen3 Help") { openWindow(id: "help") }.keyboardShortcut("?", modifiers: .command)
     }
 }
 

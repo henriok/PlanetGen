@@ -1,5 +1,7 @@
 import Foundation
+import ImageIO
 import Metal
+import SwiftUI
 import PlanetCore
 import PlanetRender
 
@@ -51,6 +53,52 @@ enum SelfTest {
         try? report.write(to: outputDir.appendingPathComponent("report.txt"), atomically: true, encoding: .utf8)
         if !profile.isEmpty {
             try? profile.write(to: outputDir.appendingPathComponent("profile.txt"), atomically: true, encoding: .utf8)
+        }
+    }
+
+    /// Renders each Help page to a PNG (layout check without screen recording).
+    @MainActor
+    static func renderHelpPages(outputDir: URL) {
+        try? FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
+        for page in HelpView.Page.allCases {
+            let view = VStack(alignment: .leading, spacing: 18) { HelpView.content(for: page) }
+                .frame(width: 760, alignment: .leading).padding(28)
+                .background(Color(white: 0.12)).environment(\.colorScheme, .dark)
+            let r = ImageRenderer(content: view)
+            r.scale = 1
+            guard let img = r.cgImage else { continue }
+            let url = outputDir.appendingPathComponent("page-\(HelpView.Page.allCases.firstIndex(of: page)!).png")
+            guard let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { continue }
+            CGImageDestinationAddImage(dest, img, nil)
+            CGImageDestinationFinalize(dest)
+        }
+    }
+
+    /// Renders the Help window illustrations (scripts/help-images.sh):
+    /// one square JPEG per entry in `HelpIllustrations.all`.
+    @MainActor
+    static func renderHelpImages(outputDir: URL, size: Int = 360) {
+        try? FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
+        guard let device = MTLCreateSystemDefaultDevice() else { return }
+        for item in HelpIllustrations.all {
+            let spec = item.spec
+            do {
+                let r = try PlanetRenderer(device: device, spec: spec)
+                r.globalLayerSynchronous = true
+                try r.prepareOffscreen()
+                r.spinSpeed = 0
+                // Whole disc with a margin (50° FOV): distance 2.8 radii; rings need more.
+                r.camera.altitude = spec.hasRings ? Double(spec.ringOuterRadii) * 1.8 : 1.8
+                r.camera.yaw = 0.75
+                r.camera.pitch = spec.hasRings ? 0.35 : 0.2
+                let image = try r.captureImage(width: size, height: size, maxFrames: 120)
+                let url = outputDir.appendingPathComponent("help-\(item.id).jpg")
+                guard let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.jpeg" as CFString, 1, nil) else { continue }
+                CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.82] as CFDictionary)
+                CGImageDestinationFinalize(dest)
+            } catch {
+                NSLog("PlanGen3 help image %@ failed: %@", item.id, String(describing: error))
+            }
         }
     }
 }
