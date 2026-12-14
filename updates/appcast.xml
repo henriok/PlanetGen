@@ -1,0 +1,19 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>PlanetGen</title>
+        <item>
+            <title>0.5.0</title>
+            <pubDate>Mon, 14 Dec 2026 21:17:00 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>6</sparkle:version>
+            <sparkle:shortVersionString>0.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- PlanGen3 is now PlanetGen. It installs as a new app next to PlanGen3 and updates from GitHub from now on; you can delete PlanGen3 once PlanetGen runs.
+- Your `.planet` files from PlanGen3 still open.
+- New System window (Planet ▸ Show System, ⌥⌘Y): a star with its planets on their orbits, with Sol as the example. Click a planet to follow it, double-click it to edit it, and save or open whole systems.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.5.0/PlanetGen-0.5.0.zip" length="5430325" type="application/octet-stream" sparkle:edSignature="JiADmpTe20x2b8v3fA7CAoncXpopYF9pSQ3sNjatT8/fjOwZQJhnzHgYaolZZ3ErM58XOldT7rvhL5CRUxeyDA=="/>
+        </item>
+    </channel>
+</rss>
