@@ -66,6 +66,7 @@ enum ControlDocs {
         ("⌘O / ⌘S", "Open or save a planet"),
         ("⌘Z / ⇧⌘Z", "Undo and redo slider changes"),
         ("⌥⌘M", "Flat map of the whole planet (Export PNG from the map window or ⇧⌘E)"),
+        ("⌥⌘Y", "System view: the star and its planets. Drag to orbit, scroll to zoom, click a planet to follow it, double-click to edit it"),
         ("⌥⌘I", "Show or hide the inspector"),
         ("⇧⌘3", "Save screenshot"),
         ("⌘?", "This help"),

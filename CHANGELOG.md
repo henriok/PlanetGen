@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- System view (Planet ▸ Show System, ⌥⌘Y): one star with its planets on
+  their orbits, Sol as sample. Click a planet to follow it, double-click to
+  edit it; add the planet you are editing to the system; save and open
+  systems as JSON.
+- PlanetKit: `PlanetSummary` (colour map, glow, mean colour, albedo, rings)
+  and `SystemRenderer` for the galaxy simulator's system view, with the
+  `PlanetSystem` model in PlanetCore.
+
 ## [0.4.0] – 2026-12-14
 
 ### Added

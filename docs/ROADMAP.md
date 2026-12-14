@@ -36,7 +36,7 @@ the demo proved and where it is weak.
 | 6 | Atmosphere, weather, giants | Precomputed scattering evaluated per vertex (per-pixel optional, still no textures), storm systems, Q–W giants, ring shadows, star type lighting | Limb and sunsets hold at 1 km altitude; giants distinct per class |
 | 7 | Civilisation | Cities and roads as geometry, night lights by B code and population | Night side shows believable settlement patterns |
 | 8 | Editor | All parameters, presets, JSON import/export, map view (`albedoMap`), undo | A planet can be authored and reloaded identically |
-| 9 | View 1 API | `PlanetSummary` (colour, bands, rings, albedo) and a low-poly orb renderer for the galaxy view, sample integration | Galaxy view shows orbs for its full star count without frame drops |
+| 9 | View 1 API | `PlanetSummary` (colour, bands, rings, albedo) and a system renderer for one star and its planets (0–20 bodies), sample integration | A system renders at full frame rate; summaries build in well under a second |
 | 10 | Performance and release | Instruments passes, notarisation, Sparkle EdDSA key in 1Password, first feed | Notarised build updates from an older version |
 
 Phase 3 moves ahead of 4–6 because the performance floor is the only
@@ -233,6 +233,27 @@ Done:
    the published archive; it found 0.3.1 (build 4) in the live feed and
    updated itself in `/Applications` (notarised, signature valid, Quick Look
    extensions re-registered at 0.3.1).
+
+## Phase 9 status (2026-12-14)
+
+Scope changed with the user: the galaxy simulator shows one system at a time
+(a star and 0–20 planets), so phase 9 draws each planet as a proper lit
+sphere instead of mass-produced orbs.
+
+1. `PlanetSummary` (PlanetRender): equirectangular colour map with clouds and
+   haze, a glow map for magma worlds and hot giants, area-weighted mean
+   colour, albedo, ring profile and colour; from the same shaders as view 2
+   (`60_Summary.metal`). Global layer at 64 cells per face for speed.
+2. `PlanetSystem` / `SystemBody` / `SystemLayout` (PlanetCore, Codable):
+   star temperature and radius, circular orbits with Kepler periods,
+   compressed display scale (log distance, √radius size). `PlanetSystem.sol`.
+3. `SystemRenderer`: instanced planet spheres with terminator, ring shadow on
+   the planet, planet shadow on the rings, atmosphere halo, star with corona,
+   orbit lines, focus/follow and hit testing; separate shader library.
+4. Sample integration: System window in the app (⌥⌘Y).
+
+Measured (release, M-series): Sol with six planets builds in ~0.2 s and draws
+in 0.3–0.7 ms per frame at 1280×800 with 4× MSAA.
 
 ## Visual feedback backlog (2026-12-11)
 

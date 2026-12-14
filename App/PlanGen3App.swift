@@ -77,6 +77,7 @@ struct PlanGen3App: App {
                 Button("Revert to Preset") { model.revertToPreset() }
                 Divider()
                 MapWindowButton()
+                SystemWindowButton()
             }
         }
 
@@ -84,6 +85,12 @@ struct PlanGen3App: App {
             MapView(model: model)
         }
         .defaultSize(width: 1200, height: 660)
+        .windowToolbarStyle(.unifiedCompact)
+
+        Window("System", id: "system") {
+            SystemView(planet: model)
+        }
+        .defaultSize(width: 1280, height: 800)
         .windowToolbarStyle(.unifiedCompact)
 
         Window("PlanGen3 Help", id: "help") {
