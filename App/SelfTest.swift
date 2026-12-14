@@ -9,6 +9,7 @@ enum SelfTest {
     static func run(outputDir: URL) {
         try? FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
         var report = ""
+        var profile = ""
         guard let device = MTLCreateSystemDefaultDevice() else { return }
         for (fab, altKm) in [("FAC", 9000.0), ("FAC", 12.0), ("JDC", 600.0), ("EBA", 4000.0)] {
             do {
@@ -22,10 +23,34 @@ enum SelfTest {
                 try r.capturePNG(to: outputDir.appendingPathComponent("\(name).png"), width: 1920, height: 1200)
                 let ms = try r.benchmark(width: 2560, height: 1600, frames: 20)
                 report += String(format: "%@ patches=%d gpu=%.1fms (%.0f fps at 2560x1600)\n", name, r.patchCount, ms, 1000 / ms)
+                // PLANGEN3_PROFILE=1: cost of each pass = full frame minus frame without it.
+                if ProcessInfo.processInfo.environment["PLANGEN3_PROFILE"] == "1" {
+                    // Minimum over rounds filters out other GPU users (an open app window).
+                    func best() throws -> Double {
+                        try (0..<5).map { _ in try r.benchmark(width: 2560, height: 1600, frames: 10) }.min()!
+                    }
+                    let full = try best()
+                    var parts: [String] = [String(format: "full %.1f", full)]
+                    for pass in RenderPass.allCases {
+                        r.skippedPasses = [pass]
+                        parts.append(String(format: "%@ %.1f", pass.rawValue, full - (try best())))
+                    }
+                    r.skippedPasses = []
+                    // Same geometry at a quarter of the pixels: separates vertex from fragment cost.
+                    let ppc = r.pixelsPerCell
+                    r.pixelsPerCell = ppc / 2
+                    let quarter = try (0..<5).map { _ in try r.benchmark(width: 1280, height: 800, frames: 10) }.min()!
+                    r.pixelsPerCell = ppc
+                    parts.append(String(format: "quarter-pixels %.1f (patches %d)", quarter, r.patchCount))
+                    profile += "\(name): " + parts.joined(separator: ", ") + " ms\n"
+                }
             } catch {
                 report += "\(fab): \(error)\n"
             }
         }
         try? report.write(to: outputDir.appendingPathComponent("report.txt"), atomically: true, encoding: .utf8)
+        if !profile.isEmpty {
+            try? profile.write(to: outputDir.appendingPathComponent("profile.txt"), atomically: true, encoding: .utf8)
+        }
     }
 }

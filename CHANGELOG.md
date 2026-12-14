@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Automatic updates: PlanGen3 checks for new versions and offers to install
+  them (Check for Updates… in the app menu); Help ▸ Release Notes opens the
+  notes for the installed version.
+
+### Changed
+- Faster rendering: 47–112 fps at 2560×1600 in the reference views (was
+  30–77), with identical images. Surface relief uses an analytic noise
+  gradient, and patches are drawn front to back.
+
 ## [0.2.0] – 2026-12-13
 
 ### Changed

@@ -40,6 +40,13 @@ targets:
         ENABLE_APP_SANDBOX: NO
         CODE_SIGN_ENTITLEMENTS: App/PlanGen3.entitlements
         SWIFT_STRICT_CONCURRENCY: minimal
+        PLANGEN3_FEED_URL: "https://iodigital-com.github.io/macOS-app-releases/plangen3/appcast.xml"
+        # Sparkle EdDSA public key, only for Release so Debug builds never start Sparkle.
+        # Private key: login Keychain (com.iodigital.plangen3) and 1Password "PlanGen3 - Sparkle EdDSA key".
+        PLANGEN3_PUBLIC_ED_KEY: ""
+      configs:
+        Release:
+          PLANGEN3_PUBLIC_ED_KEY: "S1GaHSSnKEzEQJPrEvbB1BsVnHxXBoW0AgDO2SvS4Ko="
     dependencies:
       - package: PlanetKit
         product: PlanetCore

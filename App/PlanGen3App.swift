@@ -46,6 +46,11 @@ struct PlanGen3App: App {
             CommandGroup(after: .appInfo) {
                 CheckForUpdatesButton(updater: delegate.updater)
             }
+            CommandGroup(after: .help) {
+                if delegate.updater.releaseNotesURL != nil {
+                    Button("Release Notes") { delegate.updater.showReleaseNotes() }
+                }
+            }
             CommandGroup(replacing: .undoRedo) { UndoCommands(model: model) }
             CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .newItem) {

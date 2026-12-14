@@ -45,6 +45,13 @@ if codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q get-task-allo
 fi
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" == "$MARKETING" ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")" == "$BUILD_NUMBER" ]]
+# Sparkle: the feed and public key must be baked into the release build.
+plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Contents/Info.plist"; }
+[[ "$(plist SUFeedURL)" == "https://iodigital-com.github.io/macOS-app-releases/plangen3/appcast.xml" ]] \
+  || { print -u2 "Unexpected SUFeedURL"; exit 1; }
+[[ "$(plist SUPublicEDKey)" =~ '^[A-Za-z0-9+/]{43}=$' ]] || { print -u2 "SUPublicEDKey missing or invalid"; exit 1; }
+UK="$DEST/DerivedData/SourcePackages/checkouts/UpgradeKit/scripts"
+zsh "$UK/check-sparkle-signatures.sh" "$APP" "$TEAM"
 
 # Launch check: the self-test renders through the signed binary, so dyld
 # library validation and runtime shader compilation are exercised.
