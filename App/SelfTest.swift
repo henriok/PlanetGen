@@ -13,6 +13,11 @@ enum SelfTest {
         var report = ""
         var profile = ""
         guard let device = MTLCreateSystemDefaultDevice() else { return }
+        // Public builds must contain only the bundled calibration and example bodies.
+        if Set(Catalogue.systems) != Set(["Sol", "Protoplanets"]) ||
+            ["Earth", "Moon", "Proto-Earth", "Proto-Jupiter"].contains(where: { Catalogue.entry(named: $0) == nil }) {
+            report += "Public catalogue validation failed\n"
+        }
         for (fab, altKm) in [("FAC", 9000.0), ("FAC", 12.0), ("JDC", 600.0), ("EBA", 4000.0)] {
             do {
                 let r = try PlanetRenderer(device: device, spec: PlanetSpec.preset(FABCode(fab)!))

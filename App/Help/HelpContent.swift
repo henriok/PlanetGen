@@ -73,10 +73,10 @@ enum HelpIllustrations {
         .init(id: "p-E", source: .catalogue("Mars")),
         .init(id: "p-F", source: .catalogue("Earth")),
         .init(id: "p-G", source: .preset("GAC"), seed: 0x61),
-        .init(id: "p-H", source: .catalogue("Karnis")),
+        .init(id: "p-H", source: .preset("HCA")),
         .init(id: "p-I", source: .preset("IBA"), seed: 0x49),
-        .init(id: "p-J", source: .catalogue("Mesa")),
-        .init(id: "p-K", source: .catalogue("Serran")),
+        .init(id: "p-J", source: .preset("JDC")),
+        .init(id: "p-K", source: .preset("KAC")),
         .init(id: "p-L", source: .preset("LCA"), seed: 0x4C),
         .init(id: "p-N", source: .catalogue("Proto-Earth")),
         .init(id: "p-O", source: .catalogue("Proto-Jupiter")),
@@ -84,8 +84,8 @@ enum HelpIllustrations {
         .init(id: "p-R", source: .preset("RFA"), seed: 0x52),
         .init(id: "p-S", source: .catalogue("Saturn")),
         .init(id: "p-T", source: .catalogue("Jupiter")),
-        .init(id: "p-U", source: .catalogue("Grunn")),
-        .init(id: "p-V", source: .catalogue("Elira")),
+        .init(id: "p-U", source: .preset("UFA")),
+        .init(id: "p-V", source: .preset("VFA")),
         .init(id: "p-W", source: .preset("WFA"), seed: 0x57),
         .init(id: "a-E", source: .catalogue("Venus")),
         .init(id: "a-H", source: .preset("FHF"), seed: 0xA8),
@@ -93,8 +93,8 @@ enum HelpIllustrations {
         .init(id: "b-B", source: .preset("FAB"), seed: 0xB2),
         .init(id: "b-D", source: .preset("FAD"), seed: 0xB4),
         .init(id: "b-E", source: .preset("FAE"), seed: 0xB5),
-        .init(id: "b-F", source: .catalogue("Dormek"), seed: 0xB6),
-        .init(id: "b-G", source: .catalogue("Sa-i"), seed: 0xB7)
+        .init(id: "b-F", source: .preset("FHF"), seed: 0xB6),
+        .init(id: "b-G", source: .preset("FAG"), seed: 0xB7)
     ]
 
     static func named(_ id: String) -> HelpIllustration? { all.first { $0.id == id } }

@@ -6,14 +6,14 @@ enum FABAirLifeDocs {
     1. no meaningful gas → C   2. deep H₂/He, no usable ground → F   3. extremely toxic or corrosive → E
     4. exotic chemistry → G   5. patchy / terraforming pockets → H   6. thick but manageable → D
     7. thin → B   8. air-like N₂/O₂ at moderate pressure → A
-    Titan is G (exotic beats thick), Venus E, Mesa D, Mars B, the Moon C, Jupiter F.
+    Titan is G (exotic beats thick), Venus E, Mars B, the Moon C, Jupiter F.
     """
 
     static let atmosphere: [FABLetterDoc] = [
         .init(letter: "A", title: "Air-like standard", text: "Nitrogen/oxygen-like at moderate pressure.", image: "p-F"),
         .init(letter: "B", title: "Thin", text: "Gas exists at low density; needs pressurisation. Mars.", image: "p-E"),
         .init(letter: "C", title: "Practically vacuum", text: "No weather. The Moon, Mercury.", image: "p-A"),
-        .init(letter: "D", title: "Thick but manageable", text: "High pressure, stable chemistry; the right materials are enough. Mesa.", image: "p-J"),
+        .init(letter: "D", title: "Thick but manageable", text: "High pressure, stable chemistry; the right materials are enough.", image: "p-J"),
         .init(letter: "E", title: "Extremely toxic or corrosive", text: "Venus class.", image: "a-E"),
         .init(letter: "F", title: "Gas giant atmosphere", text: "H₂/He, enormously deep. Required for all giants and F:O.", image: "p-T"),
         .init(letter: "G", title: "Exotic but stable", text: "Methane, ammonia, sulphur and so on. Titan.", image: "p-B"),

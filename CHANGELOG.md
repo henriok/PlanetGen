@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] (7) – 2026-12-15
+
+### Added
+- A custom planet-and-orbit document icon for `.planet` files when Finder
+  thumbnails are unavailable.
+
+### Changed
+- Updated PlanetKit to 0.5.0; the bundled catalogue now contains only Solar
+  System bodies and example protoplanets.
+
+### Fixed
+- Planet setup runs the global-layer simulation in the background from the
+  start, avoiding a synchronous simulation during renderer creation.
+
+### Removed
+- Private world-building references from the public help and documentation;
+  affected illustrations now use generic FAB presets.
+
 ## [0.5.0] – 2026-12-14
 
 ### Changed
@@ -158,7 +176,7 @@ All notable changes to this project are documented here. The format follows
 - Full FAB rule set: parse errors with reasons (reserved letters N–P, X–Z),
   forbidden combinations as errors, "unlikely but allowed" and conditional
   cases as warnings, checked exhaustively against all 1 120 codes.
-- Catalogue of the Sol calibration bodies and the Koïnon systems, with a
+- Catalogue of the Sol calibration bodies, with a
   catalogue menu in the editor.
 - Versioned `.planet` file format (`docs/PLANET_FORMAT.md`) with Open and Save
   in the editor; missing fields take the FAB preset, newer versions are refused.

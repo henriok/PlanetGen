@@ -29,7 +29,7 @@ the demo proved and where it is weak.
 | # | Phase | Scope | Exit criterion |
 | --- | --- | --- | --- |
 | 1 | Project foundation | Release script with Developer ID export and hardened runtime, CI-style `swift test` + app self-test, demo shots as regression images | One command produces a signed, launching Release build |
-| 2 | PlanetCore | Full FAB rules, catalogue tests (Solar System + Koïnon entries), `PlanetSpec` JSON schema with versioning | All catalogue codes validate; invalid combinations rejected with reasons |
+| 2 | PlanetCore | Full FAB rules, catalogue tests (Solar System + protoplanet examples), `PlanetSpec` JSON schema with versioning | All catalogue codes validate; invalid combinations rejected with reasons |
 | 3 | Production view 2 renderer | Mesh/object shaders with GPU culling and LOD selection, geomorphing between levels, async generation with priority by screen size, triple-buffered params | Low flight ≥ 60 fps at full detail; no visible popping |
 | 4 | Global layer on GPU | Plate simulation (motion, subduction, orogeny age), hydraulic erosion, flow accumulation, climate bands from tilt and star, biome classification | Coastlines, ranges and biomes look plausible for 10 random seeds per FAB class |
 | 5 | Fractal amplification | Erosion-aware detail, river channels from flow, multi-scale craters with ejecta rays, biome-specific micro colour | Close-up shots read as landscape, not noise |

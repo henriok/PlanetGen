@@ -38,6 +38,23 @@
 	<false/>
 	<key>SUAllowsAutomaticUpdates</key>
 	<false/>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>PlanetGen Planet</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>se.wannheden.planetgen.planet</string>
+			</array>
+			<key>CFBundleTypeIconFile</key>
+			<string>PlanetDocument.icns</string>
+		</dict>
+	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
@@ -45,6 +62,8 @@
 			<string>se.wannheden.planetgen.planet</string>
 			<key>UTTypeDescription</key>
 			<string>PlanetGen Planet</string>
+			<key>UTTypeIconFile</key>
+			<string>PlanetDocument.icns</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.json</string>

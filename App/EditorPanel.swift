@@ -70,7 +70,7 @@ struct ClassificationSection: View {
                     }
                 }
                 .controlSize(.small).fixedSize()
-                .help("Named bodies from the FAB document. * = atmosphere and biology not locked by the lore.")
+                .help("Solar System bodies and example protoplanets. * = uncertain classification.")
             }
             explanation
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 5), spacing: 2) {

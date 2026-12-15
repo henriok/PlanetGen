@@ -28,10 +28,10 @@ enum FABPhysicalDocs {
                 .init(letter: "H", title: "Ice dominated rock", text: "Frozen terran with large ice sheets.", image: "p-H")
               ]),
         .init(title: "Super-Earths (I–L)",
-              text: "Solid surface, about 1.3–2 Earth radii. Gravity is often high (Mesa about 1.8 g). Larger than that, a gas dwarf or mini-Neptune takes over.",
+              text: "Solid surface, about 1.3–2 Earth radii. Gravity is often high. Larger than that, a gas dwarf or mini-Neptune takes over.",
               letters: [
                 .init(letter: "I", title: "Solid rock, dry", text: "Super-Earth desert, almost no seas.", image: "p-I"),
-                .init(letter: "J", title: "Solid rock, land and sea", text: "Continents and oceans. Mesa.", image: "p-J"),
+                .init(letter: "J", title: "Solid rock, land and sea", text: "Continents and oceans on a larger rocky world.", image: "p-J"),
                 .init(letter: "K", title: "Ocean dominated", text: "Super ocean world, surface or subglacial.", image: "p-K"),
                 .init(letter: "L", title: "Ice dominated rock", text: "Super ice world with thick ice layers.", image: "p-L")
               ]),
@@ -44,7 +44,7 @@ enum FABPhysicalDocs {
         .init(title: "Ice and gas giants (Q–T)",
               text: "No usable solid surface. Q and R are ice giants (a different composition, not a small Jupiter). S and T are H/He gas giants of about the same radius.",
               letters: [
-                .init(letter: "Q", title: "Ice giant, cold", text: "Uranus, Neptune, Keldum. About 4 Earth radii.", image: "p-Q"),
+                .init(letter: "Q", title: "Ice giant, cold", text: "Uranus and Neptune. About 4 Earth radii.", image: "p-Q"),
                 .init(letter: "R", title: "Ice giant, warm", text: "Warm Neptune on a tighter orbit.", image: "p-R"),
                 .init(letter: "S", title: "Gas giant, cold", text: "Saturn-like, often ringed. About 0.8 Jupiter radii.", image: "p-S"),
                 .init(letter: "T", title: "Gas giant, medium", text: "Jupiter type; the reference. About 1 Jupiter radius.", image: "p-T")
@@ -52,8 +52,8 @@ enum FABPhysicalDocs {
         .init(title: "Super giants and brown dwarfs (U–W)",
               text: "Cold ones look the same size as T (about 1 Jupiter radius); hot ones can swell. The U/W boundary is deuterium fusion (about 13 Jupiter masses), not diameter.",
               letters: [
-                .init(letter: "U", title: "Super-Jupiter, cold", text: "Heavier than Jupiter, not wider; under ~13 Jupiter masses. Grunn.", image: "p-U"),
-                .init(letter: "V", title: "Hot or puffy Jupiter", text: "Tight orbit, 1.3–2 Jupiter radii. Not found in the Solar System. Elira.", image: "p-V"),
+                .init(letter: "U", title: "Super-Jupiter, cold", text: "Heavier than Jupiter, not wider; under ~13 Jupiter masses.", image: "p-U"),
+                .init(letter: "V", title: "Hot or puffy Jupiter", text: "Tight orbit, 1.3–2 Jupiter radii. Not found in the Solar System.", image: "p-V"),
                 .init(letter: "W", title: "Brown dwarf", text: "13–80 Jupiter masses with deuterium fusion, still about 1 Jupiter radius. Not a star.", image: "p-W")
               ]),
         .init(title: "Not generated",

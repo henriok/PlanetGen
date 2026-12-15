@@ -43,7 +43,7 @@ struct HelpOverviewPage: View {
         HStack(spacing: 10) {
             ForEach(["p-A", "p-E", "p-F", "p-J", "p-N", "p-Q", "p-S", "p-T"], id: \.self) { HelpPlanetImage(id: $0, size: 82) }
         }
-        Text("Moon, Mars, Earth, Mesa, Proto-Earth, Neptune, Saturn, Jupiter")
+        Text("Moon, Mars, Earth, JDC preset, Proto-Earth, Neptune, Saturn, Jupiter")
             .font(.system(size: 10)).foregroundStyle(.tertiary)
     }
 

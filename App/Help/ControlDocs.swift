@@ -3,7 +3,7 @@ enum ControlDocs {
     static let sections: [ControlSectionDoc] = [
         .init(title: "Planet", symbol: "globe", note: "Click a section title to fold it; the app remembers which sections are open.", controls: [
             .init(name: "FAB field and Load", text: "Type a three-letter code and press Return or Load. The line below explains each letter and flags forbidden (red) or unlikely (orange) combinations."),
-            .init(name: "Catalogue", text: "Named bodies from Sol, the Koïnon systems and example protoplanets. A body brings its own look (Io's sulphur, Mars's red dust) on top of its FAB preset. * means atmosphere and biology are not locked by the lore."),
+            .init(name: "Catalogue", text: "Solar System bodies and example protoplanets. A body brings its own look (Io's sulphur, Mars's red dust) on top of its FAB preset. * marks an uncertain classification."),
             .init(name: "Quick codes", text: "One-click presets for common classes. Hover for a description."),
             .init(name: "Name", text: "Free text, saved with the planet. Keep a catalogue name to revert to that body."),
             .init(name: "Seed", text: "Hexadecimal number behind all randomness. The same code and seed always give the same planet. The dice picks a new seed (⌘R)."),

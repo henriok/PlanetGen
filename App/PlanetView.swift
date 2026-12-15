@@ -156,7 +156,7 @@ final class PlanetModel: ObservableObject {
     init(fab: String = "FAC") {
         let s = PlanetSpec.preset(FABCode(fab)!)
         spec = s
-        renderer = MTLCreateSystemDefaultDevice().flatMap { try? PlanetRenderer(device: $0, spec: s) }
+        renderer = MTLCreateSystemDefaultDevice().flatMap { try? PlanetRenderer(device: $0, spec: s, globalLayerSynchronous: false) }
         renderer?.showGuides = showGuides
         // Global layer (rivers, climate, biomes) in the background: sliders stay responsive.
         renderer?.globalLayerSynchronous = false
