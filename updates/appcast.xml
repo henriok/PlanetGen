@@ -3,6 +3,20 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.6.0</title>
+            <pubDate>Tue, 15 Dec 2026 14:59:58 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>7</sparkle:version>
+            <sparkle:shortVersionString>0.6.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Custom planet-and-orbit document icon for .planet files when Finder thumbnails are unavailable.
+- Upgraded PlanetKit to 0.5.0 with only Solar System bodies and example protoplanets in the bundled catalogue.
+- Planet setup runs global-layer simulation in the background from renderer creation.
+- Private world-building references removed from help and documentation with affected illustrations replaced by generic FAB presets.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.6.0/PlanetGen-0.6.0.zip" length="5859554" type="application/octet-stream" sparkle:edSignature="r7P6FIyQp68ppjaOqKmEz9aBL7x1kybs+VYETmg12oHr+7Bpscqw+6vGEpyUrTUAWUvTSKJUeiVMjcf+J4C9Bw=="/>
+        </item>
+        <item>
             <title>0.5.0</title>
             <pubDate>Mon, 14 Dec 2026 21:17:00 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
