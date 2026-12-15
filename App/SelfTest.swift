@@ -18,6 +18,21 @@ enum SelfTest {
             ["Earth", "Moon", "Proto-Earth", "Proto-Jupiter"].contains(where: { Catalogue.entry(named: $0) == nil }) {
             report += "Public catalogue validation failed\n"
         }
+        do {
+            let failures = RenderContractFixtures.check(try .bundled)
+            for failure in failures { report += "Render contract: \(failure)\n" }
+            let sol = PlanetSystem.sol
+            let names = Set(sol.bodies.map { $0.spec.name })
+            if names != Set(["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]) {
+                report += "Sol catalogue validation failed\n"
+            }
+            let document = PlanetSystemDocument(system: sol)
+            if try PlanetSystemDocument.decode(document.encoded()).system != sol {
+                report += "System document round-trip failed\n"
+            }
+        } catch {
+            report += "Render contract validation failed: \(error)\n"
+        }
         for (fab, altKm) in [("FAC", 9000.0), ("FAC", 12.0), ("JDC", 600.0), ("EBA", 4000.0)] {
             do {
                 let r = try PlanetRenderer(device: device, spec: PlanetSpec.preset(FABCode(fab)!))

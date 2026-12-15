@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] (8) – 2026-12-15
+
+### Added
+- Open and save versioned `.planetsystem` documents in the System window;
+  legacy system JSON remains readable.
+
+### Changed
+- Updated PlanetKit to 0.6.1: Sol now has all eight planets, with J2000
+  orbital elements, prograde motion and canonical per-body seeds.
+
+### Fixed
+- Opening a planet from a system applies its host star's temperature,
+  insolation and angular size using PlanetKit's shared rendering pipeline.
+
 ## [0.6.0] (7) – 2026-12-15
 
 ### Added

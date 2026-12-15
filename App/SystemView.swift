@@ -95,20 +95,31 @@ final class SystemModel: ObservableObject {
 
     func open() {
         let p = NSOpenPanel()
-        p.allowedContentTypes = [.json]
-        guard p.runModal() == .OK, let url = p.url, let data = try? Data(contentsOf: url),
-              let s = try? JSONDecoder().decode(PlanetSystem.self, from: data) else { return }
-        load(s)
+        p.allowedContentTypes = [UTType(importedAs: PlanetSystemDocument.typeIdentifier), .json]
+        guard p.runModal() == .OK, let url = p.url else { return }
+        do {
+            let data = try Data(contentsOf: url)
+            // Legacy raw system JSON remains readable; versioned envelopes must validate.
+            let header = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let s = header?["format"] != nil
+                ? try PlanetSystemDocument.decode(data).system
+                : try JSONDecoder().decode(PlanetSystem.self, from: data)
+            load(s)
+        } catch {
+            NSAlert(error: error).runModal()
+        }
     }
 
     func save() {
         let p = NSSavePanel()
-        p.allowedContentTypes = [.json]
-        p.nameFieldStringValue = "\(system.name).system.json"
+        p.allowedContentTypes = [UTType(importedAs: PlanetSystemDocument.typeIdentifier)]
+        p.nameFieldStringValue = "\(system.name).\(PlanetSystemDocument.fileExtension)"
         guard p.runModal() == .OK, let url = p.url else { return }
-        let e = JSONEncoder()
-        e.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try? e.encode(system).write(to: url)
+        do {
+            try PlanetSystemDocument(system: system).write(to: url)
+        } catch {
+            NSAlert(error: error).runModal()
+        }
     }
 }
 
@@ -121,7 +132,7 @@ struct SystemView: View {
     var body: some View {
         VStack(spacing: 0) {
             SystemMetalView(model: model) { i in
-                planet.apply(model.system.bodies[i].spec)
+                planet.apply(model.system.spec(of: model.system.bodies[i]))
                 openWindow(id: "main")
             }
             Divider()

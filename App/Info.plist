@@ -59,6 +59,23 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
+			<string>se.wannheden.planetgen.system</string>
+			<key>UTTypeDescription</key>
+			<string>PlanetGen Star System</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>planetsystem</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
 			<string>se.wannheden.planetgen.planet</string>
 			<key>UTTypeDescription</key>
 			<string>PlanetGen Planet</string>
