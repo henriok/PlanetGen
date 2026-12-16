@@ -147,6 +147,7 @@ struct CameraSection: View {
             .controlSize(.small)
             CompactSlider("Horizon tilt", $model.horizonTilt, 0...1)
             CompactToggle("Rotate planet", $model.spin)
+            CompactToggle("Bloom", $model.bloomEnabled, help: "Camera glow around bright pixels; presentation only, not saved in planet files")
             CompactToggle("Equator and axis", $model.showGuides, help: "Subtle equator ring and spin axis (red north, blue south)")
             Button("Save screenshot (2560×1600)") { model.saveScreenshot() }.controlSize(.small)
             Text("Drag to rotate freely, also over the poles. Scroll or pinch to zoom.")

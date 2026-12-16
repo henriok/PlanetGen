@@ -61,6 +61,10 @@ final class PlanetModel: ObservableObject {
         }
     }
 
+    @Published var bloomEnabled = true {
+        didSet { renderer?.presentation.bloomEnabled = bloomEnabled }
+    }
+
     // MARK: Undo
     //
     // The model owns the undo stack, shared by the main and map windows; the

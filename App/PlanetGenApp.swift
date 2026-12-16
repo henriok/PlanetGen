@@ -7,6 +7,11 @@ import UpgradeKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     // One updater for the whole app; views observe it through the environment.
     let updater = Updater()
+    weak var systemModel: SystemModel?
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        systemModel?.confirmDiscardChanges() == false ? .terminateCancel : .terminateNow
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppAppearance.apply()
@@ -44,6 +49,8 @@ struct PlanetGenApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     // One planet per app; the main window and the map window share it.
     @StateObject private var model = PlanetModel()
+    @StateObject private var systemModel = SystemModel()
+    @FocusedValue(\.systemDocument) private var focusedSystem
 
     var body: some Scene {
         Window("PlanetGen", id: "main") {
@@ -66,8 +73,16 @@ struct PlanetGenApp: App {
             CommandGroup(replacing: .undoRedo) { UndoCommands(model: model) }
             CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .newItem) {
-                Button("Open Planet…") { _ = model.openPlanet() }.keyboardShortcut("o")
-                Button("Save Planet…") { model.savePlanet() }.keyboardShortcut("s")
+                Button(focusedSystem == nil ? "Open Planet…" : "Open System…") {
+                    if let focusedSystem { focusedSystem.open() } else { _ = model.openPlanet() }
+                }.keyboardShortcut("o")
+                Button(focusedSystem == nil ? "Save Planet…" : "Save System") {
+                    if let focusedSystem { focusedSystem.save() } else { model.savePlanet() }
+                }.keyboardShortcut("s")
+                if let focusedSystem {
+                    Button("Save System As…") { focusedSystem.save(asNewFile: true) }
+                        .keyboardShortcut("s", modifiers: [.command, .shift])
+                }
                 Divider()
                 Button("Export Map PNG…") { model.exportMap() }.keyboardShortcut("e", modifiers: [.command, .shift])
                 Button("Save Screenshot") { model.saveScreenshot() }.keyboardShortcut("3", modifiers: [.command, .shift])
@@ -88,7 +103,8 @@ struct PlanetGenApp: App {
         .windowToolbarStyle(.unifiedCompact)
 
         Window("System", id: "system") {
-            SystemView(planet: model)
+            SystemView(planet: model, model: systemModel)
+                .onAppear { delegate.systemModel = systemModel }
         }
         .defaultSize(width: 1280, height: 800)
         .windowToolbarStyle(.unifiedCompact)

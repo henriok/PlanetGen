@@ -4,6 +4,7 @@ import Metal
 import SwiftUI
 import PlanetCore
 import PlanetRender
+import simd
 
 /// Renders a few reference views through the bundled renderer and shaders.
 enum SelfTest {
@@ -21,11 +22,49 @@ enum SelfTest {
         do {
             let failures = RenderContractFixtures.check(try .bundled)
             for failure in failures { report += "Render contract: \(failure)\n" }
+            for failure in StellarFixtures.check(try .bundled) {
+                report += "Stellar contract: \(failure)\n"
+            }
             let sol = PlanetSystem.sol
+            if sol.starId != "Sol" { report += "Canonical Sol star id validation failed\n" }
+            let pluto = PlanetSystem.plutoCharon
+            try pluto.validateHierarchy()
+            let plutoDocument = PlanetSystemDocument(system: pluto)
+            if try PlanetSystemDocument.decode(plutoDocument.encoded()).system != pluto {
+                report += "Hierarchical system document round-trip failed\n"
+            }
             let names = Set(sol.bodies.map { $0.spec.name })
             if names != Set(["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]) {
                 report += "Sol catalogue validation failed\n"
             }
+            // Check radial order in 3D, not projected screen distance: perspective
+            // can make an outer planet appear closer to the star on screen.
+            let expectedOrder = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"]
+            let orderedBodies = sol.bodies.sorted { $0.orbitAU < $1.orbitAU }
+            if orderedBodies.map(\.id) != expectedOrder {
+                report += "Sol semi-major-axis order validation failed\n"
+            }
+            var orbitReport = "Sol orbit diagnostics (physical AU and schematic 3D scene radius)\n"
+            for years in [0.0, 0.01, 0.1, 1.0, 10.0, 100.0, 1000.0] {
+                var previousPhysical = 0.0
+                var previousDisplay = 0.0
+                for body in orderedBodies {
+                    let physical = Orbit.distanceAU(of: body, in: sol, years: years)
+                    let display = simd_length(SystemLayout.position(of: body, in: sol, years: years))
+                    let periapsis = body.orbitAU * (1 - body.eccentricity)
+                    let apoapsis = body.orbitAU * (1 + body.eccentricity)
+                    if !physical.isFinite || physical < periapsis - 1e-9 || physical > apoapsis + 1e-9 ||
+                        physical <= previousPhysical || !display.isFinite || display <= previousDisplay ||
+                        abs(display - SystemLayout.orbitRadius(au: physical)) > 1e-9 {
+                        report += "Sol orbit validation failed: \(body.id) at \(years) years\n"
+                    }
+                    orbitReport += String(format: "t=%.2f id=%@ a=%.6f AU distance=%.6f AU sceneRadius=%.6f\n",
+                                          years, body.id, body.orbitAU, physical, display)
+                    previousPhysical = physical
+                    previousDisplay = display
+                }
+            }
+            try orbitReport.write(to: outputDir.appendingPathComponent("orbits.txt"), atomically: true, encoding: .utf8)
             if let earth = Catalogue.entry(named: "Earth") {
                 let editor = PlanetModel()
                 editor.load(entry: earth)
@@ -42,6 +81,11 @@ enum SelfTest {
                 }
             }
             let systemEditor = SystemModel()
+            if systemEditor.isDirty { report += "New system unexpectedly dirty\n" }
+            systemEditor.focus(0)
+            systemEditor.speed = 0.1
+            systemEditor.showOrbits = false
+            if systemEditor.isDirty { report += "System presentation controls changed dirty state\n" }
             let originalBodies = systemEditor.system.bodies
             try systemEditor.updateStar(temperature: 4200, radius: 0.7, mass: 0.8,
                                         luminosity: 0.4, spectralClass: "K5V")
@@ -50,6 +94,29 @@ enum SelfTest {
                 systemEditor.system.starLuminositySolar != 0.4 {
                 report += "Star editor preservation validation failed\n"
             }
+            if !systemEditor.isDirty || systemEditor.documentURL != nil {
+                report += "System edit dirty-state validation failed\n"
+            }
+            let saveURL = outputDir.appendingPathComponent("edited.planetsystem")
+            try systemEditor.write(to: saveURL)
+            let savedDocument = try PlanetSystemDocument.decode(Data(contentsOf: saveURL))
+            if systemEditor.isDirty || systemEditor.documentURL != saveURL ||
+                savedDocument.system != systemEditor.system {
+                report += "System save baseline validation failed\n"
+            }
+            try systemEditor.updateStar(temperature: 4300, radius: 0.7, mass: 0.8,
+                                        luminosity: 0.4, spectralClass: "K5V")
+            let baseline = systemEditor.savedSystem
+            do {
+                try systemEditor.write(to: outputDir.appendingPathComponent("missing-directory/system.planetsystem"))
+                report += "System write to missing directory unexpectedly succeeded\n"
+            } catch {
+                if !systemEditor.isDirty || systemEditor.savedSystem != baseline || systemEditor.documentURL != saveURL {
+                    report += "Failed system save changed baseline\n"
+                }
+            }
+            _ = systemEditor.load(baseline)
+            if systemEditor.isDirty { report += "System baseline restoration failed\n" }
             let validSystem = systemEditor.system
             for invalid in [Double.nan, Double.infinity, -1, 0, 1e100, 1e-100] {
                 do {
@@ -62,6 +129,18 @@ enum SelfTest {
                     }
                 }
             }
+            let modelInput = StellarInput.mainSequenceMass(massSolar: 0.8)
+            let modelStar = try StellarModel.resolve(stage: .mainSequence, input: modelInput)
+            let bodiesBeforeModel = systemEditor.system.bodies
+            try systemEditor.updateStar(modelStar, input: modelInput, spectralClass: "Observed label")
+            if systemEditor.system.bodies != bodiesBeforeModel ||
+                systemEditor.system.starProvenance?.input != modelInput ||
+                systemEditor.system.spectralClass != "Observed label" {
+                report += "Modelled star preservation validation failed\n"
+            }
+            if try systemEditor.system.starProvenance?.recompute() != modelStar {
+                report += "Modelled star provenance validation failed\n"
+            }
             let editedDocument = PlanetSystemDocument(system: systemEditor.system)
             if try PlanetSystemDocument.decode(editedDocument.encoded()).system != systemEditor.system {
                 report += "Star editor document round-trip failed\n"
@@ -72,6 +151,29 @@ enum SelfTest {
             }
         } catch {
             report += "Render contract validation failed: \(error)\n"
+        }
+        if ProcessInfo.processInfo.environment["PLANETGEN_GLOW_DIAGNOSTICS"] == "1" {
+            do {
+                var spec = PlanetSpec.preset(FABCode("TFA")!)
+                spec.aurora = 0
+                let renderer = try PlanetRenderer(device: device, spec: spec)
+                try renderer.prepareOffscreen()
+                renderer.spinSpeed = 0
+                renderer.camera.altitude = 366298.0 / spec.radiusKm
+                renderer.camera.horizonTilt = 1
+                renderer.camera.yaw = atan2(0.35, 1.0) + .pi
+                renderer.camera.pitch = -0.14 + 0.09
+                for (name, presentation, skipped) in [
+                    ("standard", PresentationSettings.standard, Set<RenderPass>()),
+                    ("no-bloom", PresentationSettings.off, Set<RenderPass>()),
+                    ("no-sun", PresentationSettings.standard, Set<RenderPass>([.sun])),
+                    ("no-atmosphere", PresentationSettings.standard, Set<RenderPass>([.atmosphere]))
+                ] {
+                    renderer.presentation = presentation
+                    renderer.skippedPasses = skipped
+                    try renderer.capturePNG(to: outputDir.appendingPathComponent("glow-\(name).png"), width: 1280, height: 800)
+                }
+            } catch { report += "Glow diagnostic capture failed: \(error)\n" }
         }
         for (fab, altKm) in [("FAC", 9000.0), ("FAC", 12.0), ("JDC", 600.0), ("EBA", 4000.0)] {
             do {

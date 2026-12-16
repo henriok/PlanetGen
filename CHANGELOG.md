@@ -6,11 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] (9) – 2026-12-16
+
 ### Added
+- Toggle camera bloom in the planet view without changing or saving planet parameters.
+- Modelled stars use linked physical parameters for main-sequence stars,
+  giants and white dwarfs, with derived values and approximation warnings.
+- Load the Pluto–Charon sample, including its four small moons, in the System window.
+- System documents track unsaved changes, save back to their current file,
+  support Save As, and warn before opening another system, resetting or closing.
 - Edit the host star's temperature, radius, mass, luminosity and spectral
   class from the System window; changes are stored in system documents.
 
+### Changed
+- Updated PlanetKit to 0.8.1 with HDR rendering, occlusion-aware bloom,
+  hierarchical system documents and the canonical `Sol` catalogue identity;
+  existing documents retain their stored seeds.
+
 ### Fixed
+- Gas and ice giants no longer show an intense polar point amplified into
+  a large glow by bloom.
 - Star edits reject invalid and out-of-range values with field-specific
   feedback; renderer failures no longer silently apply system changes.
 - Selecting a catalogue body uses its canonical per-body seed instead of
