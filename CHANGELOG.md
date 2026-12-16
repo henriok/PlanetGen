@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Edit the host star's temperature, radius, mass, luminosity and spectral
+  class from the System window; changes are stored in system documents.
+
+### Fixed
+- Star edits reject invalid and out-of-range values with field-specific
+  feedback; renderer failures no longer silently apply system changes.
+- Selecting a catalogue body uses its canonical per-body seed instead of
+  inheriting the previously edited planet's seed; saved files and reverting
+  to a preset retain their existing seeds.
+
 ## [0.7.0] (8) – 2026-12-15
 
 ### Added

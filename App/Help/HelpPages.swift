@@ -166,6 +166,10 @@ struct HelpNavigationPage: View {
                 }
             }
         }
+        HelpHeading(text: "Star systems")
+        HelpParagraph(text: "Show System (⌥⌘Y) displays Sol's eight planets. Click a planet to follow it; double-click to open it in the editor with its host star's lighting. Sol reloads the sample system, replacing unsaved system edits.")
+        HelpParagraph(text: "Edit Star… in the toolbar, or Star… in the Focus menu, opens a draft editor. Temperature controls colour, radius controls stellar size, luminosity controls planetary insolation, and mass controls orbital periods. Spectral class is a label. Apply updates the system; Cancel discards the draft. Planet seeds and stored body parameters are preserved. Use positive numbers with a decimal point; the physical parameters are independent, so choose a consistent combination.")
+        HelpParagraph(text: "Open System… accepts versioned .planetsystem files and legacy system JSON. Save System… writes .planetsystem, including the star, body ids, seeds and orbital elements. Open system files from this window; opening them directly from Finder is not yet supported.")
         HelpParagraph(text: "The camera follows the ground as you zoom in: close to the surface it tilts towards the horizon and never goes below the terrain. Detail is generated on demand, so a new view may sharpen for a moment.")
     }
 }

@@ -26,6 +26,46 @@ enum SelfTest {
             if names != Set(["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]) {
                 report += "Sol catalogue validation failed\n"
             }
+            if let earth = Catalogue.entry(named: "Earth") {
+                let editor = PlanetModel()
+                editor.load(entry: earth)
+                let expectedSeed = PlanetSeed.derive(starId: PlanetSystem.solStarId, bodyId: "earth")
+                if editor.spec.seed != expectedSeed {
+                    report += "Catalogue selection seed validation failed\n"
+                }
+                var custom = editor.spec
+                custom.seed = 42
+                editor.apply(custom)
+                editor.revertToPreset()
+                if editor.spec.seed != 42 {
+                    report += "Revert seed preservation failed\n"
+                }
+            }
+            let systemEditor = SystemModel()
+            let originalBodies = systemEditor.system.bodies
+            try systemEditor.updateStar(temperature: 4200, radius: 0.7, mass: 0.8,
+                                        luminosity: 0.4, spectralClass: "K5V")
+            if systemEditor.system.bodies != originalBodies ||
+                systemEditor.system.starTemperatureK != 4200 ||
+                systemEditor.system.starLuminositySolar != 0.4 {
+                report += "Star editor preservation validation failed\n"
+            }
+            let validSystem = systemEditor.system
+            for invalid in [Double.nan, Double.infinity, -1, 0, 1e100, 1e-100] {
+                do {
+                    try systemEditor.updateStar(temperature: invalid, radius: 1, mass: 1,
+                                                luminosity: 1, spectralClass: "")
+                    report += "Invalid star value accepted\n"
+                } catch {
+                    if systemEditor.system != validSystem {
+                        report += "Invalid star edit changed system\n"
+                    }
+                }
+            }
+            let editedDocument = PlanetSystemDocument(system: systemEditor.system)
+            if try PlanetSystemDocument.decode(editedDocument.encoded()).system != systemEditor.system {
+                report += "Star editor document round-trip failed\n"
+            }
             let document = PlanetSystemDocument(system: sol)
             if try PlanetSystemDocument.decode(document.encoded()).system != sol {
                 report += "System document round-trip failed\n"

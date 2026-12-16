@@ -192,7 +192,7 @@ final class PlanetModel: ObservableObject {
     }
 
     func load(entry: CatalogueEntry) {
-        apply(entry.spec(seed: spec.seed))
+        apply(entry.spec())
     }
 
     /// Back to the preset, keeping name and seed. A catalogue body (Io, Mars, ...)

@@ -68,15 +68,41 @@ final class SystemModel: ObservableObject {
     }
 
     func load(_ s: PlanetSystem) {
-        guard let r = renderer else { return }
-        try? r.setSystem(s)
-        r.frameSystem()
-        system = s
-        focused = nil
-        buildMs = r.buildMs
+        do {
+            guard let r = renderer else { throw StarEditError.rendererUnavailable }
+            try r.setSystem(s)
+            r.frameSystem()
+            system = s
+            focused = nil
+            buildMs = r.buildMs
+        } catch {
+            NSAlert(error: error).runModal()
+        }
     }
 
     func focus(_ i: Int?) { renderer?.focus(on: i); focused = i }
+
+    /// Updates only the host star, preserving body specs, seeds and orbital elements.
+    func updateStar(temperature: Double, radius: Double, mass: Double, luminosity: Double,
+                    spectralClass: String) throws {
+        for (name, value) in [("Temperature", temperature), ("Radius", radius),
+                              ("Mass", mass), ("Luminosity", luminosity)] {
+            guard value.isFinite, value > 0, Float(value).isFinite, Float(value) > 0 else {
+                throw StarEditError.invalidValue(name)
+            }
+        }
+        guard let renderer else { throw StarEditError.rendererUnavailable }
+        var updated = system
+        updated.starTemperatureK = Float(temperature)
+        updated.starRadiusSolar = radius
+        updated.starMassSolar = mass
+        updated.starLuminositySolar = luminosity
+        updated.spectralClass = spectralClass.isEmpty ? nil : spectralClass
+        try renderer.setSystem(updated)
+        system = updated
+        buildMs = renderer.buildMs
+        renderer.focus(on: focused)
+    }
 
     /// Puts the planet currently being edited into the system (replacing the
     /// focused body, or appended outside the outermost orbit).
@@ -127,6 +153,7 @@ final class SystemModel: ObservableObject {
 struct SystemView: View {
     @ObservedObject var planet: PlanetModel
     @StateObject private var model = SystemModel()
+    @State private var editingStar = false
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -137,8 +164,12 @@ struct SystemView: View {
             }
             Divider()
             HStack(spacing: 12) {
-                Picker("Focus", selection: Binding(get: { model.focused ?? -1 }, set: { model.focus($0 < 0 ? nil : $0) })) {
+                Picker("Focus", selection: Binding(get: { model.focused ?? -1 }, set: {
+                    model.focus($0 < 0 ? nil : $0)
+                    if $0 == -2 { editingStar = true }
+                })) {
                     Text(model.system.name + " (whole system)").tag(-1)
+                    Text("Star…").tag(-2)
                     ForEach(Array(model.system.bodies.enumerated()), id: \.offset) { i, b in
                         Text("\(b.spec.name) · \(b.spec.fab.description) · \(String(format: "%.2f", b.orbitAU)) AU").tag(i)
                     }
@@ -158,18 +189,102 @@ struct SystemView: View {
         }
         .frame(minWidth: 700, minHeight: 440)
         .background(.black)
+        .sheet(isPresented: $editingStar) { StarEditor(model: model) }
         .toolbar {
             ToolbarItemGroup {
                 Button { model.insert(planet.spec) } label: {
                     Label(model.focused == nil ? "Add Current Planet" : "Replace with Current Planet", systemImage: "plus.circle")
                 }
                 .help(model.focused == nil ? "Add the planet you are editing to this system" : "Replace the focused body with the planet you are editing")
+                Button { editingStar = true } label: { Label("Edit Star…", systemImage: "sun.max.fill") }
+                    .help("Edit the host star's temperature, radius, mass and luminosity")
                 Button { model.load(.sol) } label: { Label("Sol", systemImage: "sun.max") }
                     .help("Load the Sol sample system")
                 Button { model.open() } label: { Label("Open System…", systemImage: "folder") }
                 Button { model.save() } label: { Label("Save System…", systemImage: "square.and.arrow.down") }
                 DarkModeButton()
             }
+        }
+    }
+}
+
+private enum StarEditError: LocalizedError {
+    case invalidValue(String)
+    case rendererUnavailable
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidValue(let name): "\(name) must be a positive, finite number within the rendering range."
+        case .rendererUnavailable: "The system renderer is unavailable. Changes have not been applied."
+        }
+    }
+}
+
+/// A draft prevents partially typed values from rebuilding the system.
+private struct StarEditor: View {
+    @ObservedObject var model: SystemModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var temperature = ""
+    @State private var radius = ""
+    @State private var mass = ""
+    @State private var luminosity = ""
+    @State private var spectralClass = ""
+    @State private var error: String?
+
+    private var validationMessage: String? {
+        for (name, text) in [("Temperature", temperature), ("Radius", radius),
+                             ("Mass", mass), ("Luminosity", luminosity)] {
+            guard let value = Double(text), value.isFinite, value > 0,
+                  Float(value).isFinite, Float(value) > 0 else {
+                return "\(name): enter a positive number within the rendering range (for example 0.8)."
+            }
+        }
+        return nil
+    }
+
+    private var values: (Double, Double, Double, Double)? {
+        guard validationMessage == nil, let t = Double(temperature), let r = Double(radius),
+              let m = Double(mass), let l = Double(luminosity) else { return nil }
+        return (t, r, m, l)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Edit Star").font(.title2)
+            Text("Catalogue ID: \(model.system.starId ?? "—")")
+                .font(.caption).foregroundStyle(.secondary)
+            Form {
+                TextField("Temperature (K)", text: $temperature)
+                TextField("Radius (solar radii)", text: $radius)
+                TextField("Mass (solar masses)", text: $mass)
+                TextField("Luminosity (solar units)", text: $luminosity)
+                TextField("Spectral class", text: $spectralClass)
+            }
+            Text("Use positive numbers with a decimal point. Spectral class is a display label; temperature controls colour. Parameters are independent and must be physically consistent.")
+                .font(.caption).foregroundStyle(.secondary)
+            if let message = validationMessage { Text(message).font(.caption).foregroundStyle(.red) }
+            if let error { Text(error).font(.caption).foregroundStyle(.red) }
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Apply") {
+                    guard let (t, r, m, l) = values else { return }
+                    do {
+                        try model.updateStar(temperature: t, radius: r, mass: m, luminosity: l,
+                                             spectralClass: spectralClass.trimmingCharacters(in: .whitespacesAndNewlines))
+                        dismiss()
+                    } catch { self.error = error.localizedDescription }
+                }
+                .disabled(values == nil).keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(24).frame(width: 430)
+        .onAppear {
+            temperature = String(Double(model.system.starTemperatureK))
+            radius = String(model.system.starRadiusSolar)
+            mass = String(model.system.starMassSolar)
+            luminosity = String(model.system.starLuminositySolar)
+            spectralClass = model.system.spectralClass ?? ""
         }
     }
 }
