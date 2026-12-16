@@ -3,6 +3,25 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.8.0</title>
+            <pubDate>Wed, 16 Dec 2026 21:18:45 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>9</sparkle:version>
+            <sparkle:shortVersionString>0.8.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- HDR rendering and occlusion-aware bloom via PlanetKit 0.8.1.
+- Fixed giant polar bright-point glow.
+- Bloom toggle presentation.
+- Stellar editor supports catalogue values or linked modelled values for main sequence, giants, white dwarfs, with derived fields and approximation warnings; applies without regenerating bodies or seeds.
+- Pluto–Charon sample with four small moons.
+- System documents track unsaved changes.
+- Save/Save As functionality.
+- Prompt before opening, resetting, closing, or quitting.
+- Newly selected catalogue bodies receive canonical seeds using Sol identity; existing files and reverting to preset preserve stored seeds.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.8.0/PlanetGen-0.8.0.zip" length="6351937" type="application/octet-stream" sparkle:edSignature="p41FgnFRbqm8m5UHeAeEfPiVjTFXOBMF8+oRHLeTpKEpLVQ+2Lo/1x5n0NzBqZW9az+eFyi7BQGY2xjpHv2BCg=="/>
+        </item>
+        <item>
             <title>0.7.0</title>
             <pubDate>Tue, 15 Dec 2026 21:52:16 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
