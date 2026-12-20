@@ -12,6 +12,9 @@ All notable changes to this project are documented here. The format follows
   style for the physical look. Choose it in the inspector; the choice is
   remembered. Prominences are now 3D loops on the rotating surface
   (PlanetKit 0.14.0).
+- Stars have the same colour in every view (PlanetKit 0.14.1): the Sun is
+  yellow-white with a warm rim in the System view and in both close-up
+  styles, instead of red-orange with grey patches.
 - Star System: the bodies list marks planets in the habitable zone with a
   leaf (filled for the conservative zone, outlined for the optimistic
   margin).
