@@ -152,6 +152,92 @@ enum SelfTest {
         } catch {
             report += "Render contract validation failed: \(error)\n"
         }
+        // Black hole examples: the shadow stays dark, the disk and the lensed companion add light.
+        do {
+            func luminance(_ image: CGImage) -> [Double] {
+                let w = image.width, h = image.height
+                var px = [UInt8](repeating: 0, count: w * h * 4)
+                let ctx = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+                return (0..<(w * h)).map { i in
+                    0.2126 * Double(px[i * 4]) + 0.7152 * Double(px[i * 4 + 1]) + 0.0722 * Double(px[i * 4 + 2])
+                }
+            }
+            func centreAndMean(_ image: CGImage) -> (Double, Double) {
+                let w = image.width, h = image.height, l = luminance(image)
+                let half = min(w, h) / 40
+                var centre = 0.0, n = 0
+                for y in (h / 2 - half)..<(h / 2 + half) { for x in (w / 2 - half)..<(w / 2 + half) { centre += l[y * w + x]; n += 1 } }
+                return (centre / Double(max(n, 1)), l.reduce(0, +) / Double(max(l.count, 1)))
+            }
+            let bh = try BlackHoleRenderer(device: device)
+            var means: [BlackHoleExample: Double] = [:]
+            for example in BlackHoleExample.allCases {
+                example.apply(to: bh)
+                bh.presentation = .off
+                let image = try bh.capture(width: 640, height: 400).image
+                let (centre, mean) = centreAndMean(image)
+                means[example] = mean
+                if example == .isolated && centre > 3 { report += "Black hole shadow is not dark (\(centre))\n" }
+                if let dest = CGImageDestinationCreateWithURL(
+                    outputDir.appendingPathComponent("bh-\(example).png") as CFURL, "public.png" as CFString, 1, nil) {
+                    CGImageDestinationAddImage(dest, image, nil)
+                    CGImageDestinationFinalize(dest)
+                }
+            }
+            if (means[.accretionDisk] ?? 0) < (means[.isolated] ?? 0) * 1.5 {
+                report += "Black hole accretion disk adds too little light\n"
+            }
+            BlackHoleExample.companion.apply(to: bh)
+            bh.presentation = .off
+            let with = try bh.capture(width: 320, height: 200).image
+            bh.companion?.enabled = false
+            let without = try bh.capture(width: 320, height: 200).image
+            // Same measure as PlanetKit's own test: pixels that only the companion lights up.
+            let newlyBright = zip(luminance(with), luminance(without)).filter { $0 > 140 && $1 < 90 }.count
+            if newlyBright <= 50 {
+                report += "Black hole companion is not lensed into view (\(newlyBright) new bright pixels)\n"
+            }
+            // Switching examples leaves nothing over from the previous one.
+            BlackHoleExample.companion.apply(to: bh)
+            BlackHoleExample.isolated.apply(to: bh)
+            if bh.system != BlackHoleExample.isolated.system || bh.companion != nil || bh.massSolar != 10 {
+                report += "Black hole example switch kept state from the previous example\n"
+            }
+            // The companion example holds its lensing alignment in a live view.
+            BlackHoleExample.companion.apply(to: bh)
+            let before = bh.companionPosition
+            bh.advance(dt: 30)
+            if before == nil || bh.companionPosition != before {
+                report += "Black hole companion moved while the orbit is paused\n"
+            }
+            bh.orbitTimeScale = 1
+            bh.advance(dt: 5)
+            if bh.companionPosition == before { report += "Black hole companion orbit does not run\n" }
+            // Black hole systems survive a .planetsystem round trip as version 3.
+            let gaia = PlanetSystem.gaiaBH1
+            let gaiaDocument = PlanetSystemDocument(system: gaia)
+            let gaiaDecoded = try PlanetSystemDocument.decode(gaiaDocument.encoded()).system
+            if gaiaDocument.version != 3 || gaiaDecoded != gaia {
+                report += "Black hole system document round-trip failed\n"
+            }
+            if PlanetSystemDocument(system: .sol).version != 1 {
+                report += "System without a black hole no longer writes version 1\n"
+            }
+        } catch {
+            report += "Black hole examples failed: \(error)\n"
+        }
+        do {
+            try systemExtrasChecks(device: device, outputDir: outputDir, report: &report)
+        } catch {
+            report += "System extras failed: \(error)\n"
+        }
+        do {
+            try surfaceViewChecks(outputDir: outputDir, report: &report)
+        } catch {
+            report += "Surface view failed: \(error)\n"
+        }
         if ProcessInfo.processInfo.environment["PLANETGEN_GLOW_DIAGNOSTICS"] == "1" {
             do {
                 var spec = PlanetSpec.preset(FABCode("TFA")!)

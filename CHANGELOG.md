@@ -6,6 +6,33 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] (10) – 2026-12-20
+
+### Added
+- Black Holes window (Planet ▸ Show Black Holes, ⌥⌘B) with three examples:
+  an isolated black hole, a Gaia BH1–like pair with a lensed companion star,
+  and a hole with an accretion disk. The view is measured in Schwarzschild
+  radii so a hole only tens of kilometres across stays visible. The
+  companion's orbit is paused so its lensed arcs stay; Orbit lets it move.
+- Surface view: stand on the ground of a solid planet (Planet ▸ Stand on
+  Surface, ⌘L, or View ▸ Stand on the surface). The camera flies down to where
+  the view is centred; drag to look around, scroll to change eye height
+  (1 m–20 km), W A S D or the arrow keys to walk, and Esc or ⌘L to rise back
+  to orbit over the spot you walked to. The sun can be set from noon to night.
+- System window: Samples menu with Sol with belts, debris disks (Fomalhaut,
+  Vega, β Pictoris, ε Eridani) and variable stars (δ Cephei, RR Lyrae, Mira,
+  Betelgeuse, Algol); Belts and Habitable zone toggles; hover labels for
+  planets, belts and the habitable zone; a light curve for variable stars.
+  Belts and variability are kept when saving `.planetsystem` files.
+- Star Close-up window (Planet ▸ Show Star Close-up, ⌥⌘K): the System
+  window's star with granulation, sunspots, flares, prominences and corona,
+  and Algol's eclipsing companion.
+- Black Holes: Cygnus X-1 and a Roche-lobe overflow binary with its
+  mass-transfer stream and hot spot; Fast quality for smaller GPUs.
+
+### Changed
+- Updated PlanetKit to 0.13.0 (black holes, star close-ups, belts, habitable zone, variable stars).
+
 ## [0.8.0] (9) – 2026-12-16
 
 ### Added

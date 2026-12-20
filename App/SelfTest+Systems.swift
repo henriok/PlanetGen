@@ -1,0 +1,113 @@
+import CoreGraphics
+import Foundation
+import Metal
+import PlanetCore
+import PlanetRender
+import simd
+
+/// PlanetKit 0.11–0.13 features: belts, habitable zone, variable stars,
+/// star close-up and the coupled black hole examples.
+extension SelfTest {
+    @MainActor
+    static func systemExtrasChecks(device: MTLDevice, outputDir: URL, report: inout String) throws {
+        func meanLuminance(_ image: CGImage) -> Double {
+            let w = image.width, h = image.height
+            var px = [UInt8](repeating: 0, count: w * h * 4)
+            let ctx = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            var sum = 0.0
+            for i in 0..<(w * h) { sum += 0.2126 * Double(px[i * 4]) + 0.7152 * Double(px[i * 4 + 1]) + 0.0722 * Double(px[i * 4 + 2]) }
+            return sum / Double(w * h)
+        }
+
+        // Belts and variability survive saving, through the app's own write path.
+        let model = SystemModel()
+        for sample in SystemSample.allCases {
+            model.loadSample(sample.system)
+            if model.system != sample.system { report += "System sample \(sample.rawValue) did not load\n"; continue }
+            let url = outputDir.appendingPathComponent("sample.planetsystem")
+            try model.write(to: url)
+            let back = try PlanetSystemDocument.decode(Data(contentsOf: url)).system
+            if back != sample.system || back.belts != sample.system.belts || back.variability != sample.system.variability {
+                report += "System sample \(sample.rawValue) did not round-trip\n"
+            }
+        }
+        if PlanetSystemDocument(system: .solWithBelts).version != 1 || PlanetSystemDocument(system: .algol).version != 1 {
+            report += "Belts or variability changed the file version\n"
+        }
+
+        // Hover: belt under the cursor, habitable zone only when shown, bodies first.
+        guard let r = model.renderer else { return }
+        model.loadSample(.solWithBelts)
+        let size = CGSize(width: 1280, height: 800)
+        r.camera.pitch = 1.2
+        var beltHit = false, zoneHit = false, zoneHidden = true
+        for y in stride(from: 0.0, to: size.height, by: 20) {
+            for x in stride(from: 0.0, to: size.width, by: 20) {
+                let p = CGPoint(x: x, y: y)
+                if r.body(at: p, viewSize: size) != nil { continue }
+                if let label = r.hoverLabel(at: p, viewSize: size), label.hasPrefix("Main belt") { beltHit = true }
+                if r.isInHabitableZone(at: p, viewSize: size) { zoneHidden = false }
+            }
+        }
+        model.showHabitableZone = true
+        for y in stride(from: 0.0, to: size.height, by: 10) {
+            for x in stride(from: 0.0, to: size.width, by: 10) where r.body(at: CGPoint(x: x, y: y), viewSize: size) == nil {
+                if r.hoverLabel(at: CGPoint(x: x, y: y), viewSize: size)?.contains("abitable zone") == true { zoneHit = true }
+            }
+        }
+        if !beltHit { report += "Hover label never found the main belt\n" }
+        if !zoneHidden { report += "Habitable zone picked while hidden\n" }
+        if !zoneHit { report += "Hover label never found the habitable zone\n" }
+        if let earth = model.system.bodies.first(where: { $0.id == "earth" }), model.system.habitability(of: earth) < 1 {
+            report += "Earth not in the conservative habitable zone\n"
+        }
+        try r.capturePNG(to: outputDir.appendingPathComponent("system-belts-hz.png"), width: 1280, height: 800)
+        model.showHabitableZone = false
+
+        // Variable star: the light curve varies and the renderer's clock moves the state.
+        model.loadSample(.deltaCephei)
+        if let v = model.system.variability {
+            let curve = v.lightCurve(samples: 64)
+            if (curve.max() ?? 0) / max(curve.min() ?? 1, 1e-9) < 1.3 { report += "δ Cephei light curve too flat\n" }
+            r.variabilityTime = 0
+            let a = r.starState?.luminosity
+            r.variabilityTime = v.displayCycleSeconds * 0.5
+            if a == r.starState?.luminosity { report += "Variable star state does not follow its clock\n" }
+        } else { report += "δ Cephei has no variability\n" }
+
+        // Star close-up: the Sun is bright, a radiative A star has no spots, Algol shows its eclipse.
+        let star = StarCloseUpModel()
+        guard let sr = star.renderer else { return }
+        star.show(.sol)
+        let sun = try sr.capture(width: 480, height: 300)
+        try sr.capturePNG(to: outputDir.appendingPathComponent("star-sol.png"), width: 1280, height: 800)
+        if meanLuminance(sun) < 20 { report += String(format: "Star close-up too dark (%.0f)\n", meanLuminance(sun)) }
+        if !sr.surface.convective { report += "Sun close-up is not convective\n" }
+        star.show(.vega)
+        if sr.surface.convective { report += "Vega close-up has granulation\n" }
+        star.show(.algol)
+        if sr.camera.distanceRadii < (PlanetSystem.algol.variability?.separationRadii ?? 0) * 2.9 {
+            report += "Algol close-up camera inside the companion's orbit\n"
+        }
+        try sr.capturePNG(to: outputDir.appendingPathComponent("star-algol.png"), width: 1280, height: 800)
+
+        // Black holes: new examples load, orbit by default, and the fast mode is cheaper.
+        let bh = BlackHoleModel()
+        guard let br = bh.renderer else { return }
+        for example in [BlackHoleExample.cygnusX1, .rocheOverflow] {
+            bh.example = example
+            if br.companion == nil || !bh.orbitRunning || br.orbitTimeScale != 1 {
+                report += "Black hole example \(example.rawValue) not set up\n"
+            }
+            try br.capturePNG(to: outputDir.appendingPathComponent("bh-\(example).png"), width: 960, height: 600)
+        }
+        if br.system.streamPath().isEmpty { report += "Roche-lobe overflow example has no stream\n" }
+        bh.fastQuality = true
+        if br.quality != .fast { report += "Fast black hole quality not applied\n" }
+        bh.example = .accretionDisk
+        if br.quality != .fast { report += "Black hole quality lost on preset change\n" }
+        bh.fastQuality = false
+    }
+}

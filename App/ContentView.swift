@@ -60,6 +60,8 @@ struct StatsOverlay: View {
                 .foregroundStyle(model.fps < 30 ? .red : (model.fps < 60 ? .yellow : .green))
             Text("\(model.patches) patches")
             Text(altitudeText)
+            if let place = model.surfaceLocationText { Text(place) }
+            if let sky = model.surfaceSkyText { Text(sky) }
         }
         .font(.system(.caption, design: .monospaced))
         .padding(8)
@@ -70,6 +72,20 @@ struct StatsOverlay: View {
 
     private var altitudeText: String {
         let km = model.altitudeKm
-        return km < 10 ? String(format: "altitude %.0f m", km * 1000) : String(format: "altitude %.0f km", km)
+        let label = model.standing != nil ? "eye height" : "altitude"
+        return km < 10 ? String(format: "%@ %.0f m", label, km * 1000) : String(format: "%@ %.0f km", label, km)
+    }
+}
+
+/// Planet ▸ Stand on Surface / Back to Orbit (⌘L).
+struct SurfaceMenuButton: View {
+    @ObservedObject var model: PlanetModel
+
+    var body: some View {
+        Button(model.standing == nil ? "Stand on Surface" : "Back to Orbit") {
+            if model.standing == nil { model.land() } else { model.returnToOrbit() }
+        }
+        .keyboardShortcut("l")
+        .disabled(model.surfaceTransitioning || (model.standing == nil && model.spec.fab.isGiant))
     }
 }

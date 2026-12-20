@@ -50,6 +50,8 @@ struct PlanetGenApp: App {
     // One planet per app; the main window and the map window share it.
     @StateObject private var model = PlanetModel()
     @StateObject private var systemModel = SystemModel()
+    @StateObject private var blackHoleModel = BlackHoleModel()
+    @StateObject private var starModel = StarCloseUpModel()
     @FocusedValue(\.systemDocument) private var focusedSystem
 
     var body: some Scene {
@@ -91,8 +93,12 @@ struct PlanetGenApp: App {
                 Button("New Seed") { model.newSeed() }.keyboardShortcut("r")
                 Button("Revert to Preset") { model.revertToPreset() }
                 Divider()
+                SurfaceMenuButton(model: model)
+                Divider()
                 MapWindowButton()
                 SystemWindowButton()
+                StarWindowButton()
+                BlackHoleWindowButton()
             }
         }
 
@@ -105,6 +111,18 @@ struct PlanetGenApp: App {
         Window("System", id: "system") {
             SystemView(planet: model, model: systemModel)
                 .onAppear { delegate.systemModel = systemModel }
+        }
+        .defaultSize(width: 1280, height: 800)
+        .windowToolbarStyle(.unifiedCompact)
+
+        Window("Star Close-up", id: "star") {
+            StarCloseUpView(systemModel: systemModel, model: starModel)
+        }
+        .defaultSize(width: 1100, height: 760)
+        .windowToolbarStyle(.unifiedCompact)
+
+        Window("Black Holes", id: "blackhole") {
+            BlackHoleView(model: blackHoleModel)
         }
         .defaultSize(width: 1280, height: 800)
         .windowToolbarStyle(.unifiedCompact)

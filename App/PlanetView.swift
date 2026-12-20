@@ -9,14 +9,26 @@ extension UTType {
     static let planetDocument = UTType(exportedAs: "se.wannheden.planetgen.planet", conformingTo: .json)
 }
 
-/// Hosts the Metal view and translates mouse/trackpad input into orbit camera moves.
+/// Hosts the Metal view and translates mouse/trackpad input into orbit camera moves,
+/// or into look, height and walking when standing on the surface.
 final class PlanetMTKView: MTKView {
     var renderer: PlanetRenderer?
+    weak var model: PlanetModel?
 
     override var acceptsFirstResponder: Bool { true }
 
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        super.mouseDown(with: event)
+    }
+
     override func mouseDragged(with event: NSEvent) {
         guard let r = renderer else { return }
+        if let model, model.isStanding {
+            // Grab the view: dragging right turns left, like pulling the scene.
+            model.look(dHeading: -Double(event.deltaX) * 0.15, dPitch: Double(event.deltaY) * 0.15)
+            return
+        }
         // Slower rotation when close to the surface.
         let k = 0.004 * min(1.0, r.camera.altitude * 2 + 0.002)
         // Drag moves the planet with the cursor (grab-and-rotate), freely over the poles.
@@ -27,12 +39,28 @@ final class PlanetMTKView: MTKView {
         guard let r = renderer else { return }
         // Logarithmic zoom: same feel from orbit to treetop height.
         let factor = exp(Double(event.scrollingDeltaY) * (event.hasPreciseScrollingDeltas ? 0.01 : 0.1))
+        if let model, model.isStanding { model.scaleEyeHeight(by: factor); return }
         r.camera.altitude = max(2e-5, min(8, r.camera.altitude * factor))
     }
 
     override func magnify(with event: NSEvent) {
         guard let r = renderer else { return }
-        r.camera.altitude = max(2e-5, min(8, r.camera.altitude * exp(-Double(event.magnification) * 2)))
+        let factor = exp(-Double(event.magnification) * 2)
+        if let model, model.isStanding { model.scaleEyeHeight(by: factor); return }
+        r.camera.altitude = max(2e-5, min(8, r.camera.altitude * factor))
+    }
+
+    override func keyDown(with event: NSEvent) {
+        guard let model, model.isStanding else { super.keyDown(with: event); return }
+        // WASD or arrow keys walk; Escape returns to orbit.
+        switch event.keyCode {
+        case 13, 126: model.walk(forward: 1, right: 0)   // W, up
+        case 1, 125: model.walk(forward: -1, right: 0)   // S, down
+        case 0, 123: model.walk(forward: 0, right: -1)   // A, left
+        case 2, 124: model.walk(forward: 0, right: 1)    // D, right
+        case 53: model.returnToOrbit()                   // Escape
+        default: super.keyDown(with: event)
+        }
     }
 }
 
@@ -41,6 +69,7 @@ struct PlanetView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> PlanetMTKView {
         let view = PlanetMTKView()
+        view.model = model
         if let r = model.renderer {
             try? r.configure(view: view)
             view.renderer = r
@@ -57,6 +86,8 @@ final class PlanetModel: ObservableObject {
     @Published var spec: PlanetSpec {
         didSet {
             renderer?.spec = spec
+            // Giants have no ground to stand on.
+            if spec.fab.isGiant, standing != nil { returnToOrbit(animated: false) }
             if !restoring { noteEdit(from: oldValue) }
         }
     }
@@ -150,10 +181,28 @@ final class PlanetModel: ObservableObject {
     @Published var patches = 0
     @Published var altitudeKm: Double = 0
     @Published var horizonTilt: Double = 0 { didSet { renderer?.camera.horizonTilt = horizonTilt } }
-    @Published var spin = true { didSet { renderer?.spinSpeed = spin ? 0.01 : 0 } }
+    @Published var spin = true {
+        didSet {
+            renderer?.spinSpeed = spin ? 0.01 : 0
+            // Rotation moves the sun again, so a sun set on the ground no longer holds.
+            if spin { surfaceSunAltitudeDeg = nil }
+        }
+    }
     @Published var showGuides = UserDefaults.standard.bool(forKey: "showGuides") {
         didSet { renderer?.showGuides = showGuides; UserDefaults.standard.set(showGuides, forKey: "showGuides") }
     }
+    // MARK: Surface view state (logic in SurfaceMode.swift)
+
+    /// Observer on the ground, mirrored into `renderer.surface`; nil in orbit.
+    @Published var standing: SurfaceCamera?
+    /// Landing or take-off in progress (input is ignored meanwhile).
+    @Published var surfaceTransitioning = false
+    /// Sun altitude chosen on the ground, degrees; nil keeps the planet's own sun.
+    @Published var surfaceSunAltitudeDeg: Double?
+    var surfaceTransition: Task<Void, Never>?
+    /// Sun direction from before landing, restored on take-off.
+    var orbitSunDirection: SIMD3<Double>?
+
     let renderer: PlanetRenderer?
     private var timer: Timer?
 
@@ -173,7 +222,7 @@ final class PlanetModel: ObservableObject {
         guard let r = renderer else { return }
         fps = r.fps
         patches = r.patchCount
-        altitudeKm = r.camera.altitude * spec.radiusKm
+        altitudeKm = r.surface.map { $0.heightAboveGroundM / 1000 } ?? r.camera.altitude * spec.radiusKm
         let ready = r.globalFields != nil
         if ready != globalLayerReady { globalLayerReady = ready }
     }

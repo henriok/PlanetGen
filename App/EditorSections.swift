@@ -137,7 +137,26 @@ struct CameraSection: View {
 
     var body: some View {
         InspectorSection("View", symbol: "camera", expandedByDefault: false) {
-            HStack(spacing: 4) {
+            if model.standing != nil {
+                SurfaceControls(model: model)
+            } else {
+                orbitControls
+            }
+            CompactToggle("Rotate planet", $model.spin)
+            CompactToggle("Bloom", $model.bloomEnabled, help: "Camera glow around bright pixels; presentation only, not saved in planet files")
+            if model.standing == nil {
+                CompactToggle("Equator and axis", $model.showGuides, help: "Subtle equator ring and spin axis (red north, blue south)")
+            }
+            Button("Save screenshot (2560×1600)") { model.saveScreenshot() }.controlSize(.small)
+        }
+    }
+
+    @ViewBuilder private var orbitControls: some View {
+        Button("Stand on the surface") { model.land() }
+            .controlSize(.small)
+            .disabled(model.spec.fab.isGiant || model.surfaceTransitioning)
+            .help(model.spec.fab.isGiant ? "Giants have no solid surface" : "Land where the view is centred (⌘L)")
+        HStack(spacing: 4) {
                 Button("Orbit") { model.setAltitudeKm(model.spec.radiusKm * 1.5); model.horizonTilt = 0 }
                 Button("Region") { model.setAltitudeKm(300); model.horizonTilt = 0 }
                 Button("Low flight") { model.setAltitudeKm(8); model.horizonTilt = 1 }
@@ -145,13 +164,46 @@ struct CameraSection: View {
                     .help("Reset the free rotation so north points up again")
             }
             .controlSize(.small)
-            CompactSlider("Horizon tilt", $model.horizonTilt, 0...1)
-            CompactToggle("Rotate planet", $model.spin)
-            CompactToggle("Bloom", $model.bloomEnabled, help: "Camera glow around bright pixels; presentation only, not saved in planet files")
-            CompactToggle("Equator and axis", $model.showGuides, help: "Subtle equator ring and spin axis (red north, blue south)")
-            Button("Save screenshot (2560×1600)") { model.saveScreenshot() }.controlSize(.small)
-            Text("Drag to rotate freely, also over the poles. Scroll or pinch to zoom.")
-                .font(.system(size: 10)).foregroundStyle(.secondary)
+        CompactSlider("Horizon tilt", $model.horizonTilt, 0...1)
+        Text("Drag to rotate freely, also over the poles. Scroll or pinch to zoom.")
+            .font(.system(size: 10)).foregroundStyle(.secondary)
+    }
+}
+
+/// Controls while standing on the ground (surface view).
+struct SurfaceControls: View {
+    @ObservedObject var model: PlanetModel
+
+    var body: some View {
+        Button("Back to orbit") { model.returnToOrbit() }
+            .controlSize(.small)
+            .disabled(model.surfaceTransitioning)
+            .help("Rise to the orbit view above this point (⌘L or Esc)")
+        if let s = model.standing {
+            HStack(spacing: 6) {
+                Text("Eye height").font(.system(size: 11)).frame(width: 92, alignment: .leading)
+                Slider(value: Binding(
+                    get: { log10(s.heightAboveGroundM) },
+                    set: { model.scaleEyeHeight(by: pow(10, $0) / s.heightAboveGroundM) }),
+                       in: log10(PlanetModel.eyeHeightRange.lowerBound)...log10(PlanetModel.eyeHeightRange.upperBound))
+                    .controlSize(.mini)
+                Text(heightText(s.heightAboveGroundM)).font(.system(size: 10, design: .monospaced))
+                    .frame(width: 44, alignment: .trailing)
+            }
+            .help("From a person (2 m) to 20 km; above 1 km the sky fades into the orbit view")
+            CompactSlider("Field of view (°)", Binding(
+                get: { Float(s.fovYDeg) },
+                set: { var c = s; c.fovYDeg = Double($0); model.setStandingCamera(c) }), 20...100, format: "%.0f")
+            CompactSlider("Sun altitude (°)", Binding(
+                get: { Float(model.surfaceSunAltitudeDeg ?? model.renderer?.skyState()?.sunAltitudeDeg ?? 30) },
+                set: { model.setSurfaceSun(altitudeDeg: Double($0)) }), -30...90, format: "%.0f",
+                help: "Move the sun in this sky: noon, sunset, dusk, night. Stops the planet's rotation")
         }
+        Text("Drag to look around. Scroll or pinch to rise or sink. W A S D or the arrow keys walk; Esc returns to orbit.")
+            .font(.system(size: 10)).foregroundStyle(.secondary)
+    }
+
+    private func heightText(_ m: Double) -> String {
+        m < 1000 ? String(format: "%.0f m", m) : String(format: "%.1f km", m / 1000)
     }
 }

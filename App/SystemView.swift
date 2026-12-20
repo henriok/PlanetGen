@@ -11,6 +11,7 @@ final class SystemMTKView: MTKView {
     var renderer: SystemRenderer?
     var onOpen: ((Int) -> Void)?
     var onFocus: ((Int?) -> Void)?
+    var onHover: ((String?) -> Void)?
     var documentModel: SystemModel?
     private var closeGuard: SystemWindowCloseGuard?
 
@@ -33,8 +34,24 @@ final class SystemMTKView: MTKView {
 
     override var acceptsFirstResponder: Bool { true }
 
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow],
+                                       owner: self))
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        guard let r = renderer else { return }
+        let p = convert(event.locationInWindow, from: nil)
+        onHover?(r.hoverLabel(at: CGPoint(x: p.x, y: bounds.height - p.y), viewSize: bounds.size))
+    }
+
+    override func mouseExited(with event: NSEvent) { onHover?(nil) }
+
     override func mouseDragged(with event: NSEvent) {
         renderer?.camera.drag(dx: Double(event.deltaX), dy: Double(event.deltaY))
+        onHover?(nil)
     }
 
     override func scrollWheel(with event: NSEvent) {
@@ -67,6 +84,7 @@ struct SystemMetalView: NSViewRepresentable {
         if let r = model.renderer { try? r.configure(view: v); v.renderer = r }
         v.onOpen = onOpen
         v.onFocus = { i in model.focused = i }
+        v.onHover = { text in if model.hoverText != text { model.hoverText = text } }
         return v
     }
 
@@ -113,6 +131,10 @@ final class SystemModel: ObservableObject {
     @Published var buildMs: Double = 0
     @Published var speed: Double = 0.05 { didSet { renderer?.yearsPerSecond = speed } }
     @Published var showOrbits = true { didSet { renderer?.showOrbits = showOrbits } }
+    @Published var showBelts = true { didSet { renderer?.showBelts = showBelts } }
+    @Published var showHabitableZone = false { didSet { renderer?.showHabitableZone = showHabitableZone } }
+    /// Label for what is under the cursor (body, belt or habitable zone).
+    @Published var hoverText: String?
     let renderer: SystemRenderer?
 
     init() {
@@ -296,19 +318,42 @@ struct SystemView: View {
                 }
                 .frame(maxWidth: 320)
                 Toggle("Orbits", isOn: $model.showOrbits).toggleStyle(.checkbox)
+                if !model.system.belts.isEmpty {
+                    Toggle("Belts", isOn: $model.showBelts).toggleStyle(.checkbox)
+                        .help("Asteroid belts, Kuiper belts and debris disks")
+                }
+                if model.system.blackHole == nil {
+                    Toggle("Habitable zone", isOn: $model.showHabitableZone).toggleStyle(.checkbox)
+                        .help("Where liquid water is possible (Kopparapu et al. 2014); planets inside get a green ring")
+                }
                 HStack(spacing: 4) {
                     Text("Speed").foregroundStyle(.secondary)
                     Slider(value: $model.speed, in: 0...0.5).frame(width: 110)
                 }
+                if let v = model.system.variability, let r = model.renderer {
+                    LightCurveView(variability: v) { r.variabilityTime }
+                }
                 Spacer()
-                Text("\(model.system.bodies.count) bodies · built in \(Int(model.buildMs)) ms")
+                Text(statusText)
                     .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
             .controlSize(.small)
             .padding(8)
         }
         .frame(minWidth: 700, minHeight: 440)
         .background(.black)
+        .overlay(alignment: .topLeading) {
+            if let text = model.hoverText {
+                Text(text)
+                    .font(.system(.caption, design: .monospaced))
+                    .padding(6)
+                    .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 5))
+                    .foregroundStyle(.white)
+                    .padding(10)
+                    .allowsHitTesting(false)
+            }
+        }
         .focusedSceneValue(\.systemDocument, model)
         .sheet(isPresented: $editingStar) { StarEditor(model: model) }
         .toolbar {
@@ -319,15 +364,33 @@ struct SystemView: View {
                 .help(model.focused == nil ? "Add the planet you are editing to this system" : "Replace the focused body with the planet you are editing")
                 Button { editingStar = true } label: { Label("Edit Star…", systemImage: "sun.max.fill") }
                     .help("Edit the host star's temperature, radius, mass and luminosity")
-                Button { model.resetToSol() } label: { Label("Sol", systemImage: "sun.max") }
-                    .help("Load the Sol sample system")
-                Button { model.loadSample(.plutoCharon) } label: { Label("Pluto–Charon", systemImage: "circle.grid.2x2") }
+                Button { openWindow(id: "star") } label: { Label("Star Close-up", systemImage: "sun.haze") }
+                    .help("The star's surface up close: granulation, spots, flares and corona (⌥⌘K)")
+                Menu {
+                    ForEach(Array(SystemSample.groups.enumerated()), id: \.offset) { i, group in
+                        if i > 0 { Divider() }
+                        ForEach(group) { sample in Button(sample.rawValue) { model.loadSample(sample.system) } }
+                    }
+                } label: { Label("Samples", systemImage: "sparkles") }
+                    .help("Load a sample system: Sol, debris disks, variable stars")
                 Button { model.open() } label: { Label("Open System…", systemImage: "folder") }
                 Button { model.save() } label: { Label("Save System", systemImage: "square.and.arrow.down") }
                 Button { model.save(asNewFile: true) } label: { Label("Save System As…", systemImage: "square.and.arrow.down.on.square") }
                 DarkModeButton()
             }
         }
+    }
+}
+
+extension SystemView {
+    private var statusText: String {
+        var parts = ["\(model.system.bodies.count) bodies"]
+        if !model.system.belts.isEmpty { parts.append("\(model.system.belts.count) belt\(model.system.belts.count == 1 ? "" : "s")") }
+        if let v = model.system.variability {
+            parts.append("\(v.kind.label) \(LightCurveView.period(v.periodDays))")
+        }
+        parts.append("built in \(Int(model.buildMs)) ms")
+        return parts.joined(separator: " · ")
     }
 }
 
