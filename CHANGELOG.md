@@ -12,6 +12,9 @@ All notable changes to this project are documented here. The format follows
   style for the physical look. Choose it in the inspector; the choice is
   remembered. Prominences are now 3D loops on the rotating surface
   (PlanetKit 0.14.0).
+- Star System: the bodies list marks planets in the habitable zone with a
+  leaf (filled for the conservative zone, outlined for the optimistic
+  margin).
 
 ### Changed
 - One window instead of five. A sidebar switches between Planet, Map, Star

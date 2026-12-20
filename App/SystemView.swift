@@ -400,7 +400,7 @@ struct SystemInspector: View {
                 BodyRow(title: "Whole system", detail: "", selected: model.focused == nil) { model.focus(nil) }
                 ForEach(Array(model.system.bodies.enumerated()), id: \.offset) { i, b in
                     BodyRow(title: b.spec.name, detail: bodyDetail(b), selected: model.focused == i,
-                            indent: b.parentId != nil) { model.focus(i) }
+                            indent: b.parentId != nil, habitability: habitability(b)) { model.focus(i) }
                 }
                 HStack(spacing: 4) {
                     Button(model.focused == nil ? "Add Current Planet" : "Replace with Current Planet") {
@@ -420,7 +420,7 @@ struct SystemInspector: View {
                 }
                 if model.system.blackHole == nil {
                     CompactToggle("Habitable zone", $model.showHabitableZone,
-                                  help: "Where liquid water is possible (Kopparapu et al. 2014); planets inside get a green ring")
+                                  help: "Where liquid water is possible (Kopparapu et al. 2014); planets inside are marked with a leaf in the bodies list")
                 }
                 InspectorNote(String(format: "Built in %.0f ms.", model.buildMs))
             }
@@ -431,6 +431,11 @@ struct SystemInspector: View {
         var parts = ["\(model.system.bodies.count) bodies"]
         if !model.system.belts.isEmpty { parts.append("\(model.system.belts.count) belt\(model.system.belts.count == 1 ? "" : "s")") }
         return parts.joined(separator: ", ")
+    }
+
+    /// 1 conservative, 0.5 optimistic, 0 outside; nothing around a black hole.
+    private func habitability(_ b: SystemBody) -> Double {
+        model.system.blackHole == nil ? model.system.habitability(of: b) : 0
     }
 
     private func bodyDetail(_ b: SystemBody) -> String {
@@ -446,12 +451,20 @@ private struct BodyRow: View {
     let detail: String
     let selected: Bool
     var indent = false
+    var habitability = 0.0
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Text(title).font(.system(size: 11, weight: selected ? .semibold : .regular))
+                if habitability > 0 {
+                    // Filled: conservative habitable zone; outlined: optimistic margin.
+                    Image(systemName: habitability >= 1 ? "leaf.fill" : "leaf")
+                        .font(.system(size: 9)).foregroundStyle(.green)
+                        .help(habitability >= 1 ? "In the habitable zone" : "In the optimistic habitable zone")
+                        .accessibilityLabel(habitability >= 1 ? "habitable zone" : "optimistic habitable zone")
+                }
                 Spacer()
                 Text(detail).font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary)
             }
