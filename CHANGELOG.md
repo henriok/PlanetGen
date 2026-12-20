@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] (11) – 2026-12-20
+
 ### Added
 - Star Close-up: a Cinematic style (new default) with churning plasma, a
   burning limb, flame tongues and bright erupting loops, and a Realistic
@@ -25,6 +27,15 @@ All notable changes to this project are documented here. The format follows
   margin). The green rings around those planets in the view are gone.
 
 ### Changed
+- One window instead of five. A sidebar switches between Planet, Map, Star
+  System, Star Close-up and Black Holes (⌘1–⌘5, also in the View menu), and
+  every view has its controls in the inspector on the right (⌥⌘I), like the
+  planet editor. The bottom bars are gone.
+- Star System inspector: the system file, the star's values with Edit in
+  Close-up, a list of the bodies to follow, and speed, orbits, belts and
+  habitable zone. The light curve of a variable star sits in the view.
+- The Planet menu holds only planet commands (New Seed, Revert to Preset,
+  Stand on Surface); the window commands moved to the View menu.
 - The star editor is now a section in the Star Close-up inspector instead
   of a dialog. Edit in Close-up in the Star System inspector goes there;
   Apply or Return commits the draft, Revert discards it.
@@ -37,17 +48,6 @@ All notable changes to this project are documented here. The format follows
   the light curve, so the brightest moment matches the curve's peak.
 - The dot on the light curve moves with the star again; it stood still
   because the curve was not redrawn.
-
-### Changed
-- One window instead of five. A sidebar switches between Planet, Map, Star
-  System, Star Close-up and Black Holes (⌘1–⌘5, also in the View menu), and
-  every view has its controls in the inspector on the right (⌥⌘I), like the
-  planet editor. The bottom bars are gone.
-- Star System inspector: the system file, the star's values with Edit Star…
-  and Close-up, a list of the bodies to follow, and speed, orbits, belts and
-  habitable zone. The light curve of a variable star sits in the view.
-- The Planet menu holds only planet commands (New Seed, Revert to Preset,
-  Stand on Surface); the window commands moved to the View menu.
 
 ## [0.9.0] (10) – 2026-12-20
 
