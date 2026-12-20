@@ -98,7 +98,7 @@ final class PlanetModel: ObservableObject {
 
     // MARK: Undo
     //
-    // The model owns the undo stack, shared by the main and map windows; the
+    // The model owns the undo stack, shared by the planet and map views; the
     // Edit menu's Undo/Redo items are bound to it (see PlanetGenApp).
     // A slider drag produces many changes; the first one registers an undo step
     // that restores the value from before the drag, and further changes join it

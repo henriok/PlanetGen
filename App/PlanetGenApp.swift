@@ -47,18 +47,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct PlanetGenApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    // One planet per app; the main window and the map window share it.
+    // One planet per app; the planet, map and system views share it.
     @StateObject private var model = PlanetModel()
     @StateObject private var systemModel = SystemModel()
     @StateObject private var blackHoleModel = BlackHoleModel()
     @StateObject private var starModel = StarCloseUpModel()
-    @FocusedValue(\.systemDocument) private var focusedSystem
+    @StateObject private var nav = AppNavigation()
+
+    /// The system document when the star system view is showing.
+    private var focusedSystem: SystemModel? { nav.mode == .system ? systemModel : nil }
 
     var body: some Scene {
         Window("PlanetGen", id: "main") {
-            ContentView(model: model)
+            ContentView(nav: nav, model: model, systemModel: systemModel,
+                        starModel: starModel, blackHoleModel: blackHoleModel)
                 .environmentObject(delegate.updater)
                 .frame(minWidth: 1000, minHeight: 640)
+                .onAppear { delegate.systemModel = systemModel }
         }
         .defaultSize(width: 1600, height: 1000)
         .windowToolbarStyle(.unifiedCompact)
@@ -89,43 +94,14 @@ struct PlanetGenApp: App {
                 Button("Export Map PNG…") { model.exportMap() }.keyboardShortcut("e", modifiers: [.command, .shift])
                 Button("Save Screenshot") { model.saveScreenshot() }.keyboardShortcut("3", modifiers: [.command, .shift])
             }
+            CommandGroup(before: .toolbar) { ModeCommands(nav: nav) }
             CommandMenu("Planet") {
-                Button("New Seed") { model.newSeed() }.keyboardShortcut("r")
-                Button("Revert to Preset") { model.revertToPreset() }
+                Button("New Seed") { nav.mode = .planet; model.newSeed() }.keyboardShortcut("r")
+                Button("Revert to Preset") { nav.mode = .planet; model.revertToPreset() }
                 Divider()
-                SurfaceMenuButton(model: model)
-                Divider()
-                MapWindowButton()
-                SystemWindowButton()
-                StarWindowButton()
-                BlackHoleWindowButton()
+                SurfaceMenuButton(model: model, nav: nav)
             }
         }
-
-        Window("Map", id: "map") {
-            MapView(model: model)
-        }
-        .defaultSize(width: 1200, height: 660)
-        .windowToolbarStyle(.unifiedCompact)
-
-        Window("System", id: "system") {
-            SystemView(planet: model, model: systemModel)
-                .onAppear { delegate.systemModel = systemModel }
-        }
-        .defaultSize(width: 1280, height: 800)
-        .windowToolbarStyle(.unifiedCompact)
-
-        Window("Star Close-up", id: "star") {
-            StarCloseUpView(systemModel: systemModel, model: starModel)
-        }
-        .defaultSize(width: 1100, height: 760)
-        .windowToolbarStyle(.unifiedCompact)
-
-        Window("Black Holes", id: "blackhole") {
-            BlackHoleView(model: blackHoleModel)
-        }
-        .defaultSize(width: 1280, height: 800)
-        .windowToolbarStyle(.unifiedCompact)
 
         Window("PlanetGen Help", id: "help") {
             HelpView()
@@ -153,14 +129,6 @@ struct UndoCommands: View {
             .keyboardShortcut("z").disabled(!model.undoManager.canUndo)
         Button(model.undoManager.canRedo ? model.undoManager.redoMenuItemTitle : "Redo") { model.redo() }
             .keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!model.undoManager.canRedo)
-    }
-}
-
-struct MapWindowButton: View {
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        Button("Show Map") { openWindow(id: "map") }.keyboardShortcut("m", modifiers: [.command, .option])
     }
 }
 

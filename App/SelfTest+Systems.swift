@@ -1,9 +1,12 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import Metal
 import PlanetCore
 import PlanetRender
 import simd
+import SwiftUI
+import UpgradeKit
 
 /// PlanetKit 0.11–0.13 features: belts, habitable zone, variable stars,
 /// star close-up and the coupled black hole examples.
@@ -109,5 +112,23 @@ extension SelfTest {
         bh.example = .accretionDisk
         if br.quality != .fast { report += "Black hole quality lost on preset change\n" }
         bh.fastQuality = false
+
+        // One window: every view and its inspector render, and the mode persists.
+        let nav = AppNavigation()
+        let saved = nav.mode
+        let planet = PlanetModel()
+        for mode in AppMode.allCases {
+            nav.mode = mode
+            if AppNavigation().mode != mode { report += "View \(mode.title) not remembered\n" }
+            let view = ContentView(nav: nav, model: planet, systemModel: model, starModel: star, blackHoleModel: bh)
+                .environmentObject(Updater())
+                .frame(width: 1400, height: 900)
+            let host = NSHostingView(rootView: view)
+            host.frame = CGRect(x: 0, y: 0, width: 1400, height: 900)
+            host.layoutSubtreeIfNeeded()
+            if host.fittingSize.width <= 0 { report += "View \(mode.title) has no layout\n" }
+        }
+        if Set(AppMode.allCases.map(\.shortcut)).count != AppMode.allCases.count { report += "View shortcuts collide\n" }
+        nav.mode = saved
     }
 }

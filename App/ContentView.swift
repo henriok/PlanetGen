@@ -1,39 +1,103 @@
 import PlanetCore
 import SwiftUI
 
+/// The one main window: sidebar of views, the selected view, and its inspector.
 struct ContentView: View {
+    @ObservedObject var nav: AppNavigation
     @ObservedObject var model: PlanetModel
-    @AppStorage("inspector.visible") private var inspectorVisible = true
+    @ObservedObject var systemModel: SystemModel
+    @ObservedObject var starModel: StarCloseUpModel
+    @ObservedObject var blackHoleModel: BlackHoleModel
 
     var body: some View {
-        HStack(spacing: 0) {
-            ZStack(alignment: .topLeading) {
-                if model.renderer != nil {
-                    PlanetView(model: model)
-                } else {
-                    Text("Metal is not available on this Mac.").frame(maxWidth: .infinity, maxHeight: .infinity)
+        NavigationSplitView {
+            List(selection: Binding(get: { nav.mode }, set: { if let m = $0 { nav.mode = m } })) {
+                ForEach(AppMode.groups, id: \.0) { title, modes in
+                    Section(title) {
+                        ForEach(modes) { m in
+                            Label(m.title, systemImage: m.symbol).tag(m)
+                                .help("\(m.title) (⌘\(String(m.shortcut.character)))")
+                        }
+                    }
                 }
-                StatsOverlay(model: model)
             }
-            if inspectorVisible {
-                Divider()
-                EditorPanel(model: model)
-                    .frame(width: 290)
-            }
+            .navigationSplitViewColumnWidth(min: 150, ideal: 170, max: 220)
+        } detail: {
+            detail
+                .inspector(isPresented: $nav.inspectorVisible) {
+                    inspector.inspectorColumnWidth(min: 260, ideal: 290, max: 360)
+                }
         }
         .toolbar {
-            ToolbarItemGroup {
-                ToolbarButtons(model: model, inspectorVisible: $inspectorVisible)
+            ToolbarItemGroup(placement: .primaryAction) { modeToolbar }
+            ToolbarItemGroup(placement: .primaryAction) {
+                DarkModeButton()
+                Button { nav.inspectorVisible.toggle() } label: { Label("Inspector", systemImage: "sidebar.right") }
+                    .help("Show or hide the inspector (⌥⌘I)")
             }
         }
-        .navigationSubtitle("\(model.spec.name) · \(model.spec.fab.description)")
+        .background(SystemDocumentWindowGuard(model: systemModel))
+        .navigationTitle(nav.mode.title)
+        .navigationSubtitle(subtitle)
+    }
+
+    @ViewBuilder private var detail: some View {
+        if model.renderer == nil {
+            Text("Metal is not available on this Mac.").frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            switch nav.mode {
+            case .planet:
+                ZStack(alignment: .topLeading) {
+                    PlanetView(model: model)
+                    StatsOverlay(model: model)
+                }
+            case .map: MapView(model: model)
+            case .system:
+                SystemView(planet: model, model: systemModel) { nav.mode = .planet }
+            case .star: StarCloseUpView(systemModel: systemModel, model: starModel)
+            case .blackHoles: BlackHoleView(model: blackHoleModel)
+            }
+        }
+    }
+
+    @ViewBuilder private var inspector: some View {
+        switch nav.mode {
+        case .planet: EditorPanel(model: model)
+        case .map: MapInspector(model: model)
+        case .system: SystemInspector(planet: model, model: systemModel) { nav.mode = .star }
+        case .star: StarInspector(model: starModel) { nav.mode = .system }
+        case .blackHoles: BlackHoleInspector(model: blackHoleModel)
+        }
+    }
+
+    @ViewBuilder private var modeToolbar: some View {
+        switch nav.mode {
+        case .planet: PlanetToolbarButtons(model: model)
+        case .map:
+            Button { model.exportMap() } label: { Label("Export PNG", systemImage: "square.and.arrow.up") }
+                .help("Export the map as a PNG (⇧⌘E)")
+        case .system: SystemToolbarButtons(model: systemModel)
+        case .star:
+            Button { starModel.resetView() } label: { Label("Reset View", systemImage: "scope") }
+                .help("Back to the default distance and angle")
+        case .blackHoles:
+            Button { blackHoleModel.load() } label: { Label("Reset View", systemImage: "scope") }
+                .help("Back to the example's camera")
+        }
+    }
+
+    private var subtitle: String {
+        switch nav.mode {
+        case .planet, .map: "\(model.spec.name) · \(model.spec.fab.description)"
+        case .system: systemModel.system.name + (systemModel.isDirty ? " · edited" : "")
+        case .star: starModel.system?.name ?? systemModel.system.name
+        case .blackHoles: blackHoleModel.example.rawValue
+        }
     }
 }
 
-struct ToolbarButtons: View {
+struct PlanetToolbarButtons: View {
     @ObservedObject var model: PlanetModel
-    @Binding var inspectorVisible: Bool
-    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         let _ = model.undoRevision
@@ -43,11 +107,14 @@ struct ToolbarButtons: View {
         Button { model.redo() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
             .help(model.undoManager.canRedo ? "\(model.undoManager.redoMenuItemTitle) (⇧⌘Z)" : "Nothing to redo")
             .disabled(!model.undoManager.canRedo)
-        Button { openWindow(id: "map") } label: { Label("Map", systemImage: "map") }
-            .help("Flat map of the whole planet (⌥⌘M)")
-        Button { inspectorVisible.toggle() } label: { Label("Inspector", systemImage: "sidebar.right") }
-            .help("Show or hide the inspector (⌥⌘I)")
-        DarkModeButton()
+        Button {
+            if model.standing == nil { model.land() } else { model.returnToOrbit() }
+        } label: {
+            Label(model.standing == nil ? "Stand on Surface" : "Back to Orbit",
+                  systemImage: model.standing == nil ? "figure.stand" : "arrow.up.to.line")
+        }
+        .help(model.spec.fab.isGiant ? "Giants have no solid surface" : "Stand on the surface, or back to orbit (⌘L)")
+        .disabled(model.surfaceTransitioning || (model.standing == nil && model.spec.fab.isGiant))
     }
 }
 
@@ -77,12 +144,14 @@ struct StatsOverlay: View {
     }
 }
 
-/// Planet ▸ Stand on Surface / Back to Orbit (⌘L).
+/// Planet ▸ Stand on Surface / Back to Orbit (⌘L); switches to the planet view first.
 struct SurfaceMenuButton: View {
     @ObservedObject var model: PlanetModel
+    @ObservedObject var nav: AppNavigation
 
     var body: some View {
         Button(model.standing == nil ? "Stand on Surface" : "Back to Orbit") {
+            nav.mode = .planet
             if model.standing == nil { model.land() } else { model.returnToOrbit() }
         }
         .keyboardShortcut("l")

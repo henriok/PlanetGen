@@ -143,50 +143,49 @@ struct BlackHoleView: View {
     @ObservedObject var model: BlackHoleModel
 
     var body: some View {
-        VStack(spacing: 0) {
-            if model.renderer != nil {
-                BlackHoleMetalView(model: model)
-            } else {
-                Text("Metal is not available on this Mac.").frame(maxWidth: .infinity, maxHeight: .infinity)
+        BlackHoleMetalView(model: model)
+            .frame(minWidth: 500, minHeight: 360)
+            .background(.black)
+            .overlay(alignment: .topLeading) {
+                Text(String(format: "camera %.0f Rs · %.0f fps", model.distanceRs, model.fps))
+                    .font(.system(.caption, design: .monospaced))
+                    .padding(6)
+                    .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 5))
+                    .foregroundStyle(.white)
+                    .padding(10)
+                    .allowsHitTesting(false)
             }
-            Divider()
-            HStack(spacing: 12) {
-                Picker("Example", selection: $model.example) {
-                    ForEach(BlackHoleExample.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .frame(maxWidth: 280)
-                Button("Reset View") { model.load() }
-                Toggle("Fast", isOn: $model.fastQuality).toggleStyle(.checkbox)
-                    .help("Ray-march at half resolution: about five times faster, slightly softer")
-                if model.example != .isolated && model.example != .accretionDisk {
-                    Toggle("Orbit", isOn: $model.orbitRunning).toggleStyle(.checkbox)
-                        .help("Let the companion move along its orbit; it soon leaves the line of sight behind the hole")
-                }
-                Text(model.example.summary)
-                    .font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                Text(scaleText)
-                    .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
-            }
-            .controlSize(.small)
-            .padding(8)
-        }
-        .frame(minWidth: 700, minHeight: 440)
-        .background(.black)
-    }
-
-    /// Real scale: the horizon is only tens of kilometres across.
-    private var scaleText: String {
-        let rs = model.horizonKm
-        return String(format: "Rs %.0f km · camera %.0f Rs (%.0f km) · %.0f fps",
-                      rs, model.distanceRs, model.distanceRs * rs, model.fps)
     }
 }
 
-struct BlackHoleWindowButton: View {
-    @Environment(\.openWindow) private var openWindow
+/// Black hole inspector: example, scale and rendering.
+struct BlackHoleInspector: View {
+    @ObservedObject var model: BlackHoleModel
 
     var body: some View {
-        Button("Show Black Holes") { openWindow(id: "blackhole") }.keyboardShortcut("b", modifiers: [.command, .option])
+        InspectorScroll {
+            InspectorSection("Example", symbol: "circle.dashed.inset.filled") {
+                Picker("Example", selection: $model.example) {
+                    ForEach(BlackHoleExample.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .labelsHidden().controlSize(.small)
+                InspectorNote(model.example.summary)
+                if model.example != .isolated && model.example != .accretionDisk {
+                    CompactToggle("Orbit", $model.orbitRunning,
+                                  help: "Let the companion move along its orbit; it soon leaves the line of sight behind the hole")
+                }
+                Button("Reset View") { model.load() }.controlSize(.small)
+            }
+            InspectorSection("Scale", symbol: "ruler") {
+                InspectorValue("Horizon Rs", String(format: "%.0f km", model.horizonKm))
+                InspectorValue("Camera", String(format: "%.0f Rs (%.0f km)", model.distanceRs, model.distanceRs * model.horizonKm))
+                InspectorNote("A stellar-mass hole is tiny, so the view is measured in Schwarzschild radii. The companion's size and distance are scaled for display.")
+            }
+            InspectorSection("Rendering", symbol: "speedometer") {
+                CompactToggle("Fast", $model.fastQuality,
+                              help: "Ray-march at half resolution: about five times faster, slightly softer")
+                InspectorValue("Frame rate", String(format: "%.0f fps", model.fps))
+            }
+        }
     }
 }

@@ -16,8 +16,10 @@ documents the `.planet` file format.
 
 - Planet window: orbit to ~20 m above the ground, editor with every
   parameter, presets for every FAB class and the named-body catalogue, undo.
-- Map window: equirectangular colour map, PNG export.
-- System window: a star and its planets on their orbits.
+- One window with a sidebar of views (⌘1–⌘5): Planet, Map, Star System,
+  Star Close-up and Black Holes, each with its controls in the inspector.
+- Map: equirectangular colour map, PNG export.
+- Star System: a star and its planets on their orbits.
 - Help window with the full FAB system, illustrated, and every control.
 - Quick Look previews and Finder thumbnails for `.planet` files.
 

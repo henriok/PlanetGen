@@ -4,7 +4,7 @@ import PlanetCore
 import PlanetRender
 import SwiftUI
 
-/// Star close-up (PlanetKit `StarSurfaceRenderer`): the System window's star
+/// Star close-up (PlanetKit `StarSurfaceRenderer`): the Star System view's star
 /// with granulation, spots, flares, prominences, chromosphere and corona.
 final class StarMTKView: MTKView {
     var renderer: StarSurfaceRenderer?
@@ -78,53 +78,65 @@ struct StarCloseUpView: View {
     @ObservedObject var model: StarCloseUpModel
 
     var body: some View {
-        VStack(spacing: 0) {
-            if model.renderer != nil {
-                StarMetalView(model: model)
-            } else {
-                Text("Metal is not available on this Mac.").frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            Divider()
-            HStack(spacing: 12) {
-                Text(starTitle).font(.system(size: 12, weight: .semibold))
-                if let r = model.renderer, r.surface.convective {
-                    HStack(spacing: 4) {
-                        Text("Activity").foregroundStyle(.secondary)
-                        Slider(value: $model.activity, in: 0...1).frame(width: 110)
-                    }
-                    .help("Magnetic activity: sunspots, faculae and flares. M dwarfs are very active, the Sun moderate")
-                }
-                Toggle("Rotate", isOn: $model.rotating).toggleStyle(.checkbox)
-                    .help("Differential rotation: the equator turns faster than the poles")
+        StarMetalView(model: model)
+            .frame(minWidth: 500, minHeight: 360)
+            .background(.black)
+            .overlay(alignment: .bottomLeading) {
                 if let v = model.system?.variability, let r = model.renderer {
-                    LightCurveView(variability: v) { r.time }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(v.kind.label) · \(LightCurveView.period(v.periodDays))")
+                            .font(.system(size: 10, design: .monospaced)).foregroundStyle(.white.opacity(0.8))
+                        LightCurveView(variability: v) { r.time }
+                    }
+                    .padding(8)
+                    .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))
+                    .padding(10)
                 }
-                Button("Reset View") { model.resetView() }
-                Spacer()
-                Text(String(format: "%.1f R★ · %.0f fps", model.distanceRadii, model.fps))
-                    .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
             }
-            .controlSize(.small)
-            .padding(8)
-        }
-        .frame(minWidth: 640, minHeight: 440)
-        .background(.black)
-        .onAppear { model.show(systemModel.system) }
-        .onChange(of: systemModel.system) { _, s in model.show(s) }
-    }
-
-    private var starTitle: String {
-        guard let s = model.system else { return "" }
-        let cls = s.spectralClass.map { " · \($0)" } ?? ""
-        var text = String(format: "%@%@ · %.0f K · %.3g R☉", s.name, cls, Double(s.starTemperatureK), s.starRadiusSolar)
-        if let r = model.renderer, !r.surface.convective { text += " · radiative, no spots" }
-        return text
+            .overlay(alignment: .topLeading) {
+                Text(String(format: "%.1f R★ · %.0f fps", model.distanceRadii, model.fps))
+                    .font(.system(.caption, design: .monospaced))
+                    .padding(6)
+                    .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 5))
+                    .foregroundStyle(.white)
+                    .padding(10)
+                    .allowsHitTesting(false)
+            }
+            .onAppear { model.show(systemModel.system) }
+            .onChange(of: systemModel.system) { _, s in model.show(s) }
     }
 }
 
-struct StarWindowButton: View {
-    @Environment(\.openWindow) private var openWindow
+/// Star close-up inspector: which star, and how active it is.
+struct StarInspector: View {
+    @ObservedObject var model: StarCloseUpModel
+    var onShowSystem: () -> Void
+
     var body: some View {
-        Button("Show Star Close-up") { openWindow(id: "star") }.keyboardShortcut("k", modifiers: [.command, .option])
+        InspectorScroll {
+            InspectorSection("Star", symbol: "sun.max") {
+                if let s = model.system {
+                    InspectorValue("System", s.name)
+                    InspectorValue("Class", s.spectralClass ?? "—")
+                    InspectorValue("Temperature", String(format: "%.0f K", Double(s.starTemperatureK)))
+                    InspectorValue("Radius", String(format: "%.3g R☉", s.starRadiusSolar))
+                    if let v = s.variability {
+                        InspectorValue("Variability", "\(v.kind.label), \(LightCurveView.period(v.periodDays))")
+                    }
+                }
+                Button("Choose in Star System…") { onShowSystem() }.controlSize(.small)
+                    .help("The close-up shows the star of the Star System view (⌘3)")
+            }
+            InspectorSection("Surface", symbol: "circle.hexagongrid") {
+                if let r = model.renderer, r.surface.convective {
+                    CompactSlider("Activity", $model.activity, 0...1,
+                                  help: "Magnetic activity: sunspots, faculae and flares. M dwarfs are very active, the Sun moderate")
+                } else {
+                    InspectorNote("Radiative surface: stars of type A and hotter have no convection cells or spots.")
+                }
+                CompactToggle("Rotate", $model.rotating, help: "Differential rotation: the equator turns faster than the poles")
+                InspectorNote("Drag to orbit, scroll or pinch to zoom. Granulation shows within about 40 star radii.")
+            }
+        }
     }
 }

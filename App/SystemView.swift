@@ -6,31 +6,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Hosts the system renderer: drag orbits, scroll zooms, click focuses a
-/// planet, double-click opens it in the planet window.
+/// planet, double-click opens it in the planet editor.
 final class SystemMTKView: MTKView {
     var renderer: SystemRenderer?
     var onOpen: ((Int) -> Void)?
     var onFocus: ((Int?) -> Void)?
     var onHover: ((String?) -> Void)?
-    var documentModel: SystemModel?
-    private var closeGuard: SystemWindowCloseGuard?
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        guard let window, let documentModel else { return }
-        if closeGuard == nil {
-            let guardDelegate = SystemWindowCloseGuard(model: documentModel, original: window.delegate)
-            closeGuard = guardDelegate
-            window.delegate = guardDelegate
-        }
-        updateDocumentWindow()
-    }
-
-    func updateDocumentWindow() {
-        window?.isDocumentEdited = documentModel?.isDirty ?? false
-        window?.representedURL = documentModel?.documentURL
-        window?.title = documentModel?.documentURL?.lastPathComponent ?? "System"
-    }
 
     override var acceptsFirstResponder: Bool { true }
 
@@ -80,7 +61,6 @@ struct SystemMetalView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> SystemMTKView {
         let v = SystemMTKView()
-        v.documentModel = model
         if let r = model.renderer { try? r.configure(view: v); v.renderer = r }
         v.onOpen = onOpen
         v.onFocus = { i in model.focused = i }
@@ -90,8 +70,35 @@ struct SystemMetalView: NSViewRepresentable {
 
     func updateNSView(_ v: SystemMTKView, context: Context) {
         v.onOpen = onOpen
-        v.updateDocumentWindow()
     }
+}
+
+/// Installs the system document's close guard on the main window and marks
+/// it edited while the system has unsaved changes, whichever view is showing.
+struct SystemDocumentWindowGuard: NSViewRepresentable {
+    @ObservedObject var model: SystemModel
+
+    final class GuardView: NSView {
+        var model: SystemModel?
+        private var closeGuard: SystemWindowCloseGuard?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window, let model, closeGuard == nil else { return }
+            let g = SystemWindowCloseGuard(model: model, original: window.delegate)
+            closeGuard = g
+            window.delegate = g
+            window.isDocumentEdited = model.isDirty
+        }
+    }
+
+    func makeNSView(context: Context) -> GuardView {
+        let v = GuardView()
+        v.model = model
+        return v
+    }
+
+    func updateNSView(_ v: GuardView, context: Context) { v.window?.isDocumentEdited = model.isDirty }
 }
 
 /// Preserve SwiftUI's window delegate while intercepting destructive closes.
@@ -135,6 +142,8 @@ final class SystemModel: ObservableObject {
     @Published var showHabitableZone = false { didSet { renderer?.showHabitableZone = showHabitableZone } }
     /// Label for what is under the cursor (body, belt or habitable zone).
     @Published var hoverText: String?
+    /// The star editor sheet, opened from the inspector.
+    @Published var editingStar = false
     let renderer: SystemRenderer?
 
     init() {
@@ -291,57 +300,19 @@ final class SystemModel: ObservableObject {
     }
 }
 
-/// Sample integration of the view 1 API: one star system with its planets.
+/// The star system view: the renderer with a hover label and the light curve.
 struct SystemView: View {
     @ObservedObject var planet: PlanetModel
     @ObservedObject var model: SystemModel
-    @State private var editingStar = false
-    @Environment(\.openWindow) private var openWindow
+    /// Called after a double-clicked body was opened in the planet editor.
+    var onOpenPlanet: () -> Void = {}
 
     var body: some View {
-        VStack(spacing: 0) {
-            SystemMetalView(model: model) { i in
-                planet.apply(model.system.spec(of: model.system.bodies[i]))
-                openWindow(id: "main")
-            }
-            Divider()
-            HStack(spacing: 12) {
-                Picker("Focus", selection: Binding(get: { model.focused ?? -1 }, set: {
-                    model.focus($0 < 0 ? nil : $0)
-                    if $0 == -2 { editingStar = true }
-                })) {
-                    Text(model.system.name + " (whole system)").tag(-1)
-                    Text("Star…").tag(-2)
-                    ForEach(Array(model.system.bodies.enumerated()), id: \.offset) { i, b in
-                        Text("\(b.spec.name) · \(b.spec.fab.description) · \(b.component != nil ? "pair component" : b.orbitKm.map { String(format: "%.0f km", $0) } ?? String(format: "%.2f AU", b.orbitAU))").tag(i)
-                    }
-                }
-                .frame(maxWidth: 320)
-                Toggle("Orbits", isOn: $model.showOrbits).toggleStyle(.checkbox)
-                if !model.system.belts.isEmpty {
-                    Toggle("Belts", isOn: $model.showBelts).toggleStyle(.checkbox)
-                        .help("Asteroid belts, Kuiper belts and debris disks")
-                }
-                if model.system.blackHole == nil {
-                    Toggle("Habitable zone", isOn: $model.showHabitableZone).toggleStyle(.checkbox)
-                        .help("Where liquid water is possible (Kopparapu et al. 2014); planets inside get a green ring")
-                }
-                HStack(spacing: 4) {
-                    Text("Speed").foregroundStyle(.secondary)
-                    Slider(value: $model.speed, in: 0...0.5).frame(width: 110)
-                }
-                if let v = model.system.variability, let r = model.renderer {
-                    LightCurveView(variability: v) { r.variabilityTime }
-                }
-                Spacer()
-                Text(statusText)
-                    .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .controlSize(.small)
-            .padding(8)
+        SystemMetalView(model: model) { i in
+            planet.apply(model.system.spec(of: model.system.bodies[i]))
+            onOpenPlanet()
         }
-        .frame(minWidth: 700, minHeight: 440)
+        .frame(minWidth: 500, minHeight: 360)
         .background(.black)
         .overlay(alignment: .topLeading) {
             if let text = model.hoverText {
@@ -354,43 +325,142 @@ struct SystemView: View {
                     .allowsHitTesting(false)
             }
         }
-        .focusedSceneValue(\.systemDocument, model)
-        .sheet(isPresented: $editingStar) { StarEditor(model: model) }
-        .toolbar {
-            ToolbarItemGroup {
-                Button { model.insert(planet.spec) } label: {
-                    Label(model.focused == nil ? "Add Current Planet" : "Replace with Current Planet", systemImage: "plus.circle")
+        .overlay(alignment: .bottomLeading) {
+            if let v = model.system.variability, let r = model.renderer {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(v.kind.label) · \(LightCurveView.period(v.periodDays))")
+                        .font(.system(size: 10, design: .monospaced)).foregroundStyle(.white.opacity(0.8))
+                    LightCurveView(variability: v) { r.variabilityTime }
                 }
-                .help(model.focused == nil ? "Add the planet you are editing to this system" : "Replace the focused body with the planet you are editing")
-                Button { editingStar = true } label: { Label("Edit Star…", systemImage: "sun.max.fill") }
-                    .help("Edit the host star's temperature, radius, mass and luminosity")
-                Button { openWindow(id: "star") } label: { Label("Star Close-up", systemImage: "sun.haze") }
-                    .help("The star's surface up close: granulation, spots, flares and corona (⌥⌘K)")
-                Menu {
-                    ForEach(Array(SystemSample.groups.enumerated()), id: \.offset) { i, group in
-                        if i > 0 { Divider() }
-                        ForEach(group) { sample in Button(sample.rawValue) { model.loadSample(sample.system) } }
-                    }
-                } label: { Label("Samples", systemImage: "sparkles") }
-                    .help("Load a sample system: Sol, debris disks, variable stars")
-                Button { model.open() } label: { Label("Open System…", systemImage: "folder") }
-                Button { model.save() } label: { Label("Save System", systemImage: "square.and.arrow.down") }
-                Button { model.save(asNewFile: true) } label: { Label("Save System As…", systemImage: "square.and.arrow.down.on.square") }
-                DarkModeButton()
+                .padding(8)
+                .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))
+                .padding(10)
             }
         }
+        .focusedSceneValue(\.systemDocument, model)
+        .sheet(isPresented: $model.editingStar) { StarEditor(model: model) }
     }
 }
 
-extension SystemView {
-    private var statusText: String {
+struct SystemToolbarButtons: View {
+    @ObservedObject var model: SystemModel
+
+    var body: some View {
+        Menu {
+            ForEach(Array(SystemSample.groups.enumerated()), id: \.offset) { i, group in
+                if i > 0 { Divider() }
+                ForEach(group) { sample in Button(sample.rawValue) { model.loadSample(sample.system) } }
+            }
+        } label: { Label("Samples", systemImage: "sparkles") }
+            .help("Load a sample system: Sol, debris disks, variable stars")
+        Button { model.open() } label: { Label("Open System…", systemImage: "folder") }
+            .help("Open a .planetsystem file (⌘O)")
+        Button { model.save() } label: { Label("Save System", systemImage: "square.and.arrow.down") }
+            .help("Save the system (⌘S)")
+    }
+}
+
+/// System inspector: document, star, bodies and what the view shows.
+struct SystemInspector: View {
+    @ObservedObject var planet: PlanetModel
+    @ObservedObject var model: SystemModel
+    var onShowStar: () -> Void
+
+    var body: some View {
+        InspectorScroll {
+            InspectorSection("System", symbol: "circle.circle") {
+                InspectorValue("Name", model.system.name)
+                InspectorValue("Contents", contents)
+                if let url = model.documentURL { InspectorValue("File", url.lastPathComponent) }
+                HStack(spacing: 4) {
+                    Button("Open…") { model.open() }
+                    Button("Save") { model.save() }
+                    Button("Save As…") { model.save(asNewFile: true) }
+                }
+                .controlSize(.small)
+                if model.isDirty { InspectorNote("Unsaved changes.") }
+            }
+            InspectorSection("Star", symbol: "sun.max") {
+                InspectorValue("Class", model.system.spectralClass ?? "—")
+                InspectorValue("Temperature", String(format: "%.0f K", Double(model.system.starTemperatureK)))
+                InspectorValue("Radius", String(format: "%.3g R☉", model.system.starRadiusSolar))
+                InspectorValue("Luminosity", String(format: "%.3g L☉", model.system.starLuminositySolar))
+                InspectorValue("Mass", String(format: "%.3g M☉", model.system.starMassSolar))
+                if let v = model.system.variability {
+                    InspectorValue("Variability", "\(v.kind.label), \(LightCurveView.period(v.periodDays)), \(String(format: "%.1f", v.amplitudeMag)) mag")
+                }
+                HStack(spacing: 4) {
+                    Button("Edit Star…") { model.editingStar = true }
+                    Button("Close-up") { onShowStar() }
+                        .help("The star's surface: granulation, spots, flares and corona (⌘4)")
+                }
+                .controlSize(.small)
+            }
+            InspectorSection("Bodies", symbol: "list.bullet") {
+                BodyRow(title: "Whole system", detail: "", selected: model.focused == nil) { model.focus(nil) }
+                ForEach(Array(model.system.bodies.enumerated()), id: \.offset) { i, b in
+                    BodyRow(title: b.spec.name, detail: bodyDetail(b), selected: model.focused == i,
+                            indent: b.parentId != nil) { model.focus(i) }
+                }
+                HStack(spacing: 4) {
+                    Button(model.focused == nil ? "Add Current Planet" : "Replace with Current Planet") {
+                        model.insert(planet.spec)
+                    }
+                    .help(model.focused == nil ? "Add the planet you are editing to this system"
+                          : "Replace the selected body with the planet you are editing")
+                }
+                .controlSize(.small).padding(.top, 4)
+                InspectorNote("Click a body in the view to follow it, double-click to edit it.")
+            }
+            InspectorSection("Display", symbol: "eye") {
+                CompactSlider("Speed", $model.speed, 0...0.5, help: "Simulated years per second")
+                CompactToggle("Orbits", $model.showOrbits)
+                if !model.system.belts.isEmpty {
+                    CompactToggle("Belts", $model.showBelts, help: "Asteroid belts, Kuiper belts and debris disks")
+                }
+                if model.system.blackHole == nil {
+                    CompactToggle("Habitable zone", $model.showHabitableZone,
+                                  help: "Where liquid water is possible (Kopparapu et al. 2014); planets inside get a green ring")
+                }
+                InspectorNote(String(format: "Built in %.0f ms.", model.buildMs))
+            }
+        }
+    }
+
+    private var contents: String {
         var parts = ["\(model.system.bodies.count) bodies"]
         if !model.system.belts.isEmpty { parts.append("\(model.system.belts.count) belt\(model.system.belts.count == 1 ? "" : "s")") }
-        if let v = model.system.variability {
-            parts.append("\(v.kind.label) \(LightCurveView.period(v.periodDays))")
+        return parts.joined(separator: ", ")
+    }
+
+    private func bodyDetail(_ b: SystemBody) -> String {
+        if b.component != nil { return "\(b.spec.fab.description) · pair" }
+        if let km = b.orbitKm { return String(format: "%@ · %.0f km", b.spec.fab.description, km) }
+        return String(format: "%@ · %.2f AU", b.spec.fab.description, b.orbitAU)
+    }
+}
+
+/// Selectable row in the bodies list.
+private struct BodyRow: View {
+    let title: String
+    let detail: String
+    let selected: Bool
+    var indent = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Text(title).font(.system(size: 11, weight: selected ? .semibold : .regular))
+                Spacer()
+                Text(detail).font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 2).padding(.horizontal, 4)
+            .padding(.leading, indent ? 10 : 0)
+            .background(selected ? Color.accentColor.opacity(0.25) : .clear, in: RoundedRectangle(cornerRadius: 4))
+            .contentShape(Rectangle())
         }
-        parts.append("built in \(Int(model.buildMs)) ms")
-        return parts.joined(separator: " · ")
+        .buttonStyle(.plain)
     }
 }
 
@@ -574,13 +644,5 @@ extension FocusedValues {
     var systemDocument: SystemModel? {
         get { self[SystemDocumentKey.self] }
         set { self[SystemDocumentKey.self] = newValue }
-    }
-}
-
-struct SystemWindowButton: View {
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        Button("Show System") { openWindow(id: "system") }.keyboardShortcut("y", modifiers: [.command, .option])
     }
 }

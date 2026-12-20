@@ -131,3 +131,51 @@ struct CompactToggle: View {
             .help(help ?? title)
     }
 }
+
+/// Scrolling inspector column with the same padding as the planet editor.
+struct InspectorScroll<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) { content() }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+        }
+        .background(.background)
+    }
+}
+
+/// Read-only label and value row.
+struct InspectorValue: View {
+    let title: String
+    let value: String
+
+    init(_ title: String, _ value: String) {
+        self.title = title
+        self.value = value
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(title).font(.system(size: 11)).foregroundStyle(.secondary)
+                .frame(width: 92, alignment: .leading)
+            Text(value).font(.system(size: 11, design: .monospaced))
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+/// Explanatory note under a section's controls.
+struct InspectorNote: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.system(size: 10)).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 2)
+    }
+}

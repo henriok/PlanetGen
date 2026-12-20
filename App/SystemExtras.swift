@@ -2,7 +2,7 @@ import PlanetCore
 import PlanetRender
 import SwiftUI
 
-/// Sample systems in the System window (PlanetKit presets).
+/// Sample systems in the Star System view (PlanetKit presets).
 enum SystemSample: String, CaseIterable, Identifiable {
     case sol = "Sol"
     case solWithBelts = "Sol with belts"

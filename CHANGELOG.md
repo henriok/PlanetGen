@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- One window instead of five. A sidebar switches between Planet, Map, Star
+  System, Star Close-up and Black Holes (⌘1–⌘5, also in the View menu), and
+  every view has its controls in the inspector on the right (⌥⌘I), like the
+  planet editor. The bottom bars are gone.
+- Star System inspector: the system file, the star's values with Edit Star…
+  and Close-up, a list of the bodies to follow, and speed, orbits, belts and
+  habitable zone. The light curve of a variable star sits in the view.
+- The Planet menu holds only planet commands (New Seed, Revert to Preset,
+  Stand on Surface); the window commands moved to the View menu.
+
 ## [0.9.0] (10) – 2026-12-20
 
 ### Added
