@@ -112,29 +112,11 @@ struct LightCurveView: View {
 
     var body: some View {
         let fixed = variability.lightCurve(samples: Self.samples)
-        TimelineView(.animation) { _ in
-            Canvas { ctx, size in
-                let dir = variability.kind == .eclipsing ? viewDirection?() : nil
-                let curve = dir.map { variability.lightCurve(samples: Self.samples, viewDirection: $0,
-                                                             primaryTemperatureK: primaryTemperatureK) } ?? fixed
-                // Scale to the edge-on curve's depth too, so a shallow view reads as shallow.
-                let lo = min(curve.min() ?? 0, fixed.min() ?? 0), hi = max(curve.max() ?? 1, lo + 1e-6)
-                func pt(_ i: Double, _ v: Double) -> CGPoint {
-                    CGPoint(x: i / Double(curve.count) * size.width,
-                            y: size.height - 2 - (v - lo) / (hi - lo) * (size.height - 4))
-                }
-                var path = Path()
-                for (i, v) in curve.enumerated() {
-                    i == 0 ? path.move(to: pt(0, v)) : path.addLine(to: pt(Double(i), v))
-                }
-                ctx.stroke(path, with: .color(.yellow.opacity(0.8)), lineWidth: 1.2)
-                let phase = variability.displayPhase(seconds: time())
-                let v = dir.map { variability.observedFlux(phase: phase, viewDirection: $0,
-                                                           primaryTemperatureK: primaryTemperatureK) }
-                    ?? variability.state(phase: phase).luminosity
-                let p = pt(phase * Double(curve.count), v)
-                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(.white))
-            }
+        TimelineView(.animation) { timeline in
+            LightCurvePlot(frame: Self.frame(variability: variability, fixed: fixed,
+                                             primaryTemperatureK: primaryTemperatureK, time: time(),
+                                             viewDirection: variability.kind == .eclipsing ? viewDirection?() : nil),
+                           tick: timeline.date)
         }
         .frame(width: 120, height: 26)
         .help(String(format: "Light curve: %@, period %@, amplitude %.1f mag. One cycle takes %.0f s on screen.",
@@ -142,7 +124,50 @@ struct LightCurveView: View {
                      variability.amplitudeMag, variability.displayCycleSeconds))
     }
 
+    /// Curve, scale and marker for one frame.
+    private static func frame(variability v: StarVariability, fixed: [Double], primaryTemperatureK t: Double,
+                              time: Double, viewDirection dir: SIMD3<Double>?) -> LightCurvePlot.Frame {
+        let curve = dir.map { v.lightCurve(samples: samples, viewDirection: $0, primaryTemperatureK: t) } ?? fixed
+        // Scale to the edge-on curve's depth too, so a shallow view reads as shallow.
+        let lo = min(curve.min() ?? 0, fixed.min() ?? 0), hi = max(curve.max() ?? 1, lo + 1e-6)
+        let phase = v.displayPhase(seconds: time)
+        let flux = dir.map { v.observedFlux(phase: phase, viewDirection: $0, primaryTemperatureK: t) }
+            ?? v.state(phase: phase).luminosity
+        return .init(curve: curve, lo: lo, hi: hi, phase: phase, flux: flux)
+    }
+
     static func period(_ days: Double) -> String {
         days < 2 ? String(format: "%.1f h", days * 24) : String(format: "%.1f d", days)
+    }
+}
+
+/// One frame of the light curve. The inputs change every tick, so SwiftUI
+/// redraws it and the marker moves with the star (a Canvas inside the
+/// TimelineView reading the clock through a closure was not redrawn).
+private struct LightCurvePlot: View {
+    struct Frame: Equatable {
+        var curve: [Double]
+        var lo: Double
+        var hi: Double
+        var phase: Double
+        var flux: Double
+    }
+    let frame: Frame
+    let tick: Date
+
+    var body: some View {
+        Canvas { ctx, size in
+            func pt(_ x: Double, _ v: Double) -> CGPoint {
+                CGPoint(x: x * size.width, y: size.height - 2 - (v - frame.lo) / (frame.hi - frame.lo) * (size.height - 4))
+            }
+            var path = Path()
+            for (i, v) in frame.curve.enumerated() {
+                let p = pt(Double(i) / Double(frame.curve.count), v)
+                if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
+            }
+            ctx.stroke(path, with: .color(.yellow.opacity(0.8)), lineWidth: 1.2)
+            let m = pt(frame.phase, frame.flux)
+            ctx.fill(Path(ellipseIn: CGRect(x: m.x - 3, y: m.y - 3, width: 6, height: 6)), with: .color(.white))
+        }
     }
 }

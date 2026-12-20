@@ -35,6 +35,8 @@ All notable changes to this project are documented here. The format follows
   for the current view instead of a fixed one.
 - Pulsating stars (δ Cephei and others): brightness in the view follows
   the light curve, so the brightest moment matches the curve's peak.
+- The dot on the light curve moves with the star again; it stood still
+  because the curve was not redrawn.
 
 ### Changed
 - One window instead of five. A sidebar switches between Planet, Map, Star
