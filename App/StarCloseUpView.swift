@@ -115,9 +115,10 @@ struct StarCloseUpView: View {
     }
 }
 
-/// Star close-up inspector: which star, and how active it is.
+/// Star close-up inspector: which star, its editor, and how the surface is drawn.
 struct StarInspector: View {
     @ObservedObject var model: StarCloseUpModel
+    @ObservedObject var systemModel: SystemModel
     var onShowSystem: () -> Void
 
     var body: some View {
@@ -135,6 +136,7 @@ struct StarInspector: View {
                 Button("Choose in Star System…") { onShowSystem() }.controlSize(.small)
                     .help("The close-up shows the star of the Star System view (⌘3)")
             }
+            StarEditorSection(model: systemModel)
             InspectorSection("Surface", symbol: "circle.hexagongrid") {
                 Picker("Style", selection: $model.style) {
                     Text("Cinematic").tag(StarRenderStyle.cinematic)

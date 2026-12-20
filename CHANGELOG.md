@@ -17,6 +17,11 @@ All notable changes to this project are documented here. The format follows
   margin).
 
 ### Changed
+- The star editor is now a section in the Star Close-up inspector instead
+  of a dialog. Edit in Close-up in the Star System inspector goes there;
+  Apply or Return commits the draft, Revert discards it.
+
+### Changed
 - One window instead of five. A sidebar switches between Planet, Map, Star
   System, Star Close-up and Black Holes (⌘1–⌘5, also in the View menu), and
   every view has its controls in the inspector on the right (⌥⌘I), like the

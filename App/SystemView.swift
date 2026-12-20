@@ -142,8 +142,6 @@ final class SystemModel: ObservableObject {
     @Published var showHabitableZone = false { didSet { renderer?.showHabitableZone = showHabitableZone } }
     /// Label for what is under the cursor (body, belt or habitable zone).
     @Published var hoverText: String?
-    /// The star editor sheet, opened from the inspector.
-    @Published var editingStar = false
     let renderer: SystemRenderer?
 
     init() {
@@ -338,7 +336,6 @@ struct SystemView: View {
             }
         }
         .focusedSceneValue(\.systemDocument, model)
-        .sheet(isPresented: $model.editingStar) { StarEditor(model: model) }
     }
 }
 
@@ -390,9 +387,8 @@ struct SystemInspector: View {
                     InspectorValue("Variability", "\(v.kind.label), \(LightCurveView.period(v.periodDays)), \(String(format: "%.1f", v.amplitudeMag)) mag")
                 }
                 HStack(spacing: 4) {
-                    Button("Edit Star…") { model.editingStar = true }
-                    Button("Close-up") { onShowStar() }
-                        .help("The star's surface: granulation, spots, flares and corona (⌘4)")
+                    Button("Edit in Close-up") { onShowStar() }
+                        .help("Edit the star and see its surface: granulation, spots, flares and corona (⌘4)")
                 }
                 .controlSize(.small)
             }
@@ -477,7 +473,7 @@ private struct BodyRow: View {
     }
 }
 
-private enum StarEditError: LocalizedError {
+enum StarEditError: LocalizedError {
     case invalidValue(String)
     case rendererUnavailable
 
@@ -485,166 +481,6 @@ private enum StarEditError: LocalizedError {
         switch self {
         case .invalidValue(let name): "\(name) must be a positive, finite number within the rendering range."
         case .rendererUnavailable: "The system renderer is unavailable. Changes have not been applied."
-        }
-    }
-}
-
-/// A draft prevents partially typed values from rebuilding the system.
-private struct StarEditor: View {
-    @ObservedObject var model: SystemModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var temperature = ""
-    @State private var radius = ""
-    @State private var mass = ""
-    @State private var luminosity = ""
-    @State private var spectralClass = ""
-    @State private var error: String?
-    @State private var modelled = false
-    @State private var stage: StellarStage = .mainSequence
-    @State private var driver = "temperatureRadius"
-
-    private var stellarInput: StellarInput? {
-        guard let t = Double(temperature), let r = Double(radius),
-              let m = Double(mass), let l = Double(luminosity) else { return nil }
-        switch driver {
-        case "temperatureLuminosity": return .radiative(.temperatureLuminosity, first: t, second: l, massSolar: m)
-        case "radiusLuminosity": return .radiative(.radiusLuminosity, first: r, second: l, massSolar: m)
-        case "mass": return .mainSequenceMass(massSolar: m)
-        case "whiteDwarf": return .whiteDwarfMass(massSolar: m, temperatureK: t)
-        default: return .radiative(.temperatureRadius, first: t, second: r, massSolar: m)
-        }
-    }
-
-    private var resolution: Result<ResolvedStar, Error> {
-        Result {
-            if modelled {
-                guard let stellarInput else { throw StarEditError.invalidValue("Inputs") }
-                return try StellarModel.resolve(stage: stage, input: stellarInput)
-            }
-            guard let (t, r, m, l) = values,
-                  let star = StellarModel.check(stage: stage, temperatureK: t, radiusSolar: r,
-                                                luminositySolar: l, massSolar: m) else {
-                throw StarEditError.invalidValue("Catalogue values")
-            }
-            return star
-        }
-    }
-
-    private var resolved: ResolvedStar? { try? resolution.get() }
-
-    private var validationMessage: String? {
-        for (name, text) in [("Temperature", temperature), ("Radius", radius),
-                             ("Mass", mass), ("Luminosity", luminosity)] {
-            guard let value = Double(text), value.isFinite, value > 0,
-                  Float(value).isFinite, Float(value) > 0 else {
-                return "\(name): enter a positive number within the rendering range (for example 0.8)."
-            }
-        }
-        return nil
-    }
-
-    private var values: (Double, Double, Double, Double)? {
-        guard validationMessage == nil, let t = Double(temperature), let r = Double(radius),
-              let m = Double(mass), let l = Double(luminosity) else { return nil }
-        return (t, r, m, l)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Edit Star").font(.title2)
-            Text("Catalogue ID: \(model.system.starId ?? "—")")
-                .font(.caption).foregroundStyle(.secondary)
-            Toggle("Modelled star (derive linked values)", isOn: $modelled)
-            Form {
-                Picker("Stellar stage", selection: $stage) {
-                    Text("Main sequence").tag(StellarStage.mainSequence)
-                    Text("Giant").tag(StellarStage.giant)
-                    Text("White dwarf").tag(StellarStage.whiteDwarf)
-                }
-                if modelled {
-                    Picker("Authoritative inputs", selection: $driver) {
-                        Text("Temperature + radius").tag("temperatureRadius")
-                        Text("Temperature + luminosity").tag("temperatureLuminosity")
-                        Text("Radius + luminosity").tag("radiusLuminosity")
-                        if stage == .mainSequence { Text("Mass (approximate)").tag("mass") }
-                        if stage == .whiteDwarf { Text("Mass + temperature (approximate)").tag("whiteDwarf") }
-                    }
-                }
-                if !modelled || ["temperatureRadius", "temperatureLuminosity", "whiteDwarf"].contains(driver) {
-                    TextField("Temperature (K)", text: $temperature)
-                }
-                if !modelled || ["temperatureRadius", "radiusLuminosity"].contains(driver) {
-                    TextField("Radius (solar radii)", text: $radius)
-                }
-                TextField("Mass (solar masses)", text: $mass)
-                if !modelled || ["temperatureLuminosity", "radiusLuminosity"].contains(driver) {
-                    TextField("Luminosity (solar units)", text: $luminosity)
-                }
-                TextField("Observed spectral label", text: $spectralClass)
-            }
-            if let star = resolved {
-                Text(String(format: "T %.1f K · R %.5g R☉ · L %.5g L☉ · M %.5g M☉",
-                            star.temperatureK, star.radiusSolar, star.luminositySolar, star.massSolar))
-                    .font(.caption.monospaced())
-                Text("Approximate temperature class: \(star.temperatureClass?.description ?? "—")")
-                    .font(.caption).foregroundStyle(.secondary)
-                ForEach(Array(star.warnings.enumerated()), id: \.offset) { _, warning in
-                    Text(warning.message).font(.caption).foregroundStyle(.orange)
-                }
-            } else if case .failure(let failure) = resolution {
-                Text((failure as? StellarModelError)?.code ?? failure.localizedDescription)
-                    .font(.caption).foregroundStyle(.red)
-            }
-            Text("Catalogue values remain as entered. Modelled values use PlanetKit’s shared physics. The observed spectral label is never inferred or overwritten.")
-                .font(.caption).foregroundStyle(.secondary)
-            if let error { Text(error).font(.caption).foregroundStyle(.red) }
-            HStack {
-                Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Apply") {
-                    guard let resolved else { return }
-                    do {
-                        try model.updateStar(resolved, input: modelled ? stellarInput : nil,
-                                             spectralClass: spectralClass.trimmingCharacters(in: .whitespacesAndNewlines))
-                        dismiss()
-                    } catch { self.error = error.localizedDescription }
-                }
-                .disabled(resolved == nil).keyboardShortcut(.defaultAction)
-            }
-        }
-        .padding(24).frame(width: 540)
-        .onChange(of: stage) { _, _ in
-            if driver == "mass" && stage != .mainSequence || driver == "whiteDwarf" && stage != .whiteDwarf {
-                driver = "temperatureRadius"
-            }
-        }
-        .onAppear {
-            temperature = String(Double(model.system.starTemperatureK))
-            radius = String(model.system.starRadiusSolar)
-            mass = String(model.system.starMassSolar)
-            luminosity = String(model.system.starLuminositySolar)
-            spectralClass = model.system.spectralClass ?? ""
-            stage = model.system.starProvenance?.stage ?? .mainSequence
-            if let provenance = model.system.starProvenance, provenance.mode == .modelled {
-                do {
-                    _ = try provenance.recompute()
-                    if let input = provenance.input {
-                        switch input {
-                        case let .radiative(pair, first, second, massSolar):
-                            mass = String(massSolar)
-                            switch pair {
-                            case .temperatureRadius: driver = "temperatureRadius"; temperature = String(first); radius = String(second)
-                            case .temperatureLuminosity: driver = "temperatureLuminosity"; temperature = String(first); luminosity = String(second)
-                            case .radiusLuminosity: driver = "radiusLuminosity"; radius = String(first); luminosity = String(second)
-                            }
-                        case let .mainSequenceMass(massSolar): driver = "mass"; mass = String(massSolar)
-                        case let .whiteDwarfMass(massSolar, temperatureK):
-                            driver = "whiteDwarf"; mass = String(massSolar); temperature = String(temperatureK)
-                        }
-                        modelled = true
-                    }
-                } catch { self.error = "Stored values retained: \((error as? StellarModelError)?.code ?? error.localizedDescription)" }
-            }
         }
     }
 }

@@ -65,7 +65,7 @@ struct ContentView: View {
         case .planet: EditorPanel(model: model)
         case .map: MapInspector(model: model)
         case .system: SystemInspector(planet: model, model: systemModel) { nav.mode = .star }
-        case .star: StarInspector(model: starModel) { nav.mode = .system }
+        case .star: StarInspector(model: starModel, systemModel: systemModel) { nav.mode = .system }
         case .blackHoles: BlackHoleInspector(model: blackHoleModel)
         }
     }
