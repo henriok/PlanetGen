@@ -39,12 +39,20 @@ final class StarCloseUpModel: ObservableObject {
     @Published private(set) var system: PlanetSystem?
     @Published var activity = 0.5 { didSet { if activity != renderer?.surface.activity { renderer?.surface.activity = activity } } }
     @Published var rotating = true { didSet { renderer?.rotationTimeScale = rotating ? 1 : 0 } }
+    /// Cinematic (PlanetKit's default, dramatic) or realistic (physical reference); remembered.
+    @Published var style = StarRenderStyle(rawValue: UserDefaults.standard.string(forKey: "star.style") ?? "") ?? .cinematic {
+        didSet {
+            renderer?.style = style
+            UserDefaults.standard.set(style.rawValue, forKey: "star.style")
+        }
+    }
     @Published private(set) var fps = 0.0
     @Published private(set) var distanceRadii = 0.0
     private var timer: Timer?
 
     init() {
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? StarSurfaceRenderer(device: $0) }
+        renderer?.style = style
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self, let r = self.renderer else { return }
@@ -128,6 +136,12 @@ struct StarInspector: View {
                     .help("The close-up shows the star of the Star System view (⌘3)")
             }
             InspectorSection("Surface", symbol: "circle.hexagongrid") {
+                Picker("Style", selection: $model.style) {
+                    Text("Cinematic").tag(StarRenderStyle.cinematic)
+                    Text("Realistic").tag(StarRenderStyle.realistic)
+                }
+                .pickerStyle(.segmented).labelsHidden().controlSize(.small)
+                .help("Cinematic: churning plasma, a burning limb and flame-like corona. Realistic: limb darkening, granulation and spots as a reference")
                 if let r = model.renderer, r.surface.convective {
                     CompactSlider("Activity", $model.activity, 0...1,
                                   help: "Magnetic activity: sunspots, faculae and flares. M dwarfs are very active, the Sun moderate")

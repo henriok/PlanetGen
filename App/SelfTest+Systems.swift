@@ -84,6 +84,14 @@ extension SelfTest {
         let star = StarCloseUpModel()
         guard let sr = star.renderer else { return }
         star.show(.sol)
+        for style in StarRenderStyle.allCases {
+            star.style = style
+            if sr.style != style { report += "Star style \(style.rawValue) not applied\n" }
+            let shot = try sr.capture(width: 480, height: 300)
+            if meanLuminance(shot) < 20 { report += String(format: "Star close-up (%@) too dark (%.0f)\n", style.rawValue, meanLuminance(shot)) }
+            try sr.capturePNG(to: outputDir.appendingPathComponent("star-sol-\(style.rawValue).png"), width: 1280, height: 800)
+        }
+        star.style = .cinematic
         let sun = try sr.capture(width: 480, height: 300)
         try sr.capturePNG(to: outputDir.appendingPathComponent("star-sol.png"), width: 1280, height: 800)
         if meanLuminance(sun) < 20 { report += String(format: "Star close-up too dark (%.0f)\n", meanLuminance(sun)) }

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Star Close-up: a Cinematic style (new default) with churning plasma, a
+  burning limb, flame tongues and bright erupting loops, and a Realistic
+  style for the physical look. Choose it in the inspector; the choice is
+  remembered. Prominences are now 3D loops on the rotating surface
+  (PlanetKit 0.14.0).
+
 ### Changed
 - One window instead of five. A sidebar switches between Planet, Map, Star
   System, Star Close-up and Black Holes (⌘1–⌘5, also in the View menu), and
