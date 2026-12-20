@@ -39,7 +39,7 @@ final class StarCloseUpModel: ObservableObject {
     @Published private(set) var system: PlanetSystem?
     @Published var activity = 0.5 { didSet { if activity != renderer?.surface.activity { renderer?.surface.activity = activity } } }
     @Published var rotating = true { didSet { renderer?.rotationTimeScale = rotating ? 1 : 0 } }
-    /// Cinematic (PlanetKit's default, dramatic) or realistic (physical reference); remembered.
+    /// Cinematic (PlanetKit's default, dramatic), realistic (physical reference) or as in the system view; remembered.
     @Published var style = StarRenderStyle(rawValue: UserDefaults.standard.string(forKey: "star.style") ?? "") ?? .cinematic {
         didSet {
             renderer?.style = style
@@ -94,7 +94,8 @@ struct StarCloseUpView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(v.kind.label) · \(LightCurveView.period(v.periodDays))")
                             .font(.system(size: 10, design: .monospaced)).foregroundStyle(.white.opacity(0.8))
-                        LightCurveView(variability: v) { r.time }
+                        LightCurveView(variability: v, primaryTemperatureK: Double(model.system?.starTemperatureK ?? 5772),
+                                       time: { r.time }, viewDirection: { r.camera.position })
                     }
                     .padding(8)
                     .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))
@@ -141,9 +142,10 @@ struct StarInspector: View {
                 Picker("Style", selection: $model.style) {
                     Text("Cinematic").tag(StarRenderStyle.cinematic)
                     Text("Realistic").tag(StarRenderStyle.realistic)
+                    Text("System").tag(StarRenderStyle.system)
                 }
                 .pickerStyle(.segmented).labelsHidden().controlSize(.small)
-                .help("Cinematic: churning plasma, a burning limb and flame-like corona. Realistic: limb darkening, granulation and spots as a reference")
+                .help("Cinematic: churning plasma, a burning limb and flame-like corona. Realistic: limb darkening, granulation and spots. System: the smooth glowing disc of the Star System view")
                 if let r = model.renderer, r.surface.convective {
                     CompactSlider("Activity", $model.activity, 0...1,
                                   help: "Magnetic activity: sunspots, faculae and flares. M dwarfs are very active, the Sun moderate")

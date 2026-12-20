@@ -82,7 +82,7 @@ enum SelfTest {
             }
             let systemEditor = SystemModel()
             if systemEditor.isDirty { report += "New system unexpectedly dirty\n" }
-            systemEditor.focus(0)
+            systemEditor.focus(body: 0)
             systemEditor.speed = 0.1
             systemEditor.showOrbits = false
             if systemEditor.isDirty { report += "System presentation controls changed dirty state\n" }

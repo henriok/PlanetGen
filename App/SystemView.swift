@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 final class SystemMTKView: MTKView {
     var renderer: SystemRenderer?
     var onOpen: ((Int) -> Void)?
-    var onFocus: ((Int?) -> Void)?
+    var onFocus: ((SystemFocus?) -> Void)?
     var onHover: ((String?) -> Void)?
 
     override var acceptsFirstResponder: Bool { true }
@@ -48,10 +48,11 @@ final class SystemMTKView: MTKView {
         let pt = CGPoint(x: p.x, y: bounds.height - p.y)
         let hit = r.body(at: pt, viewSize: bounds.size)
         if event.clickCount == 2, let hit { onOpen?(hit); return }
-        if event.clickCount == 1 && hit != nil || event.clickCount == 1 && hit == nil && r.focus != nil {
-            // Ignore clicks that ended a drag.
-            if event.deltaX == 0 && event.deltaY == 0 { r.focus(on: hit); onFocus?(hit) }
-        }
+        // Ignore clicks that ended a drag.
+        guard event.clickCount == 1, event.deltaX == 0, event.deltaY == 0 else { return }
+        // A body wins; otherwise a pair's centre or orbit (Pluto–Charon); otherwise the whole system.
+        let target: SystemFocus? = hit.map { .body($0) } ?? r.barycentre(at: pt, viewSize: bounds.size).map { .barycentre($0) }
+        if target != nil || r.focusTarget != nil { onFocus?(target) }
     }
 }
 
@@ -63,7 +64,7 @@ struct SystemMetalView: NSViewRepresentable {
         let v = SystemMTKView()
         if let r = model.renderer { try? r.configure(view: v); v.renderer = r }
         v.onOpen = onOpen
-        v.onFocus = { i in model.focused = i }
+        v.onFocus = { target in model.focus(target) }
         v.onHover = { text in if model.hoverText != text { model.hoverText = text } }
         return v
     }
@@ -135,6 +136,8 @@ final class SystemModel: ObservableObject {
     @Published private(set) var savedSystem: PlanetSystem = .sol
     var isDirty: Bool { system != savedSystem }
     @Published var focused: Int?
+    /// Barycentre the camera holds (e.g. "pluto-charon"); exclusive with `focused`.
+    @Published var focusedBarycentre: String?
     @Published var buildMs: Double = 0
     @Published var speed: Double = 0.05 { didSet { renderer?.yearsPerSecond = speed } }
     @Published var showOrbits = true { didSet { renderer?.showOrbits = showOrbits } }
@@ -146,6 +149,8 @@ final class SystemModel: ObservableObject {
 
     init() {
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? SystemRenderer(device: $0, system: .sol) }
+        // The zone itself shows which planets lie in it; the bodies list marks them.
+        renderer?.showsHabitableMarkers = false
         buildMs = renderer?.buildMs ?? 0
     }
 
@@ -157,6 +162,7 @@ final class SystemModel: ObservableObject {
             r.frameSystem()
             system = s
             focused = nil
+            focusedBarycentre = nil
             buildMs = r.buildMs
             return true
         } catch {
@@ -188,7 +194,21 @@ final class SystemModel: ObservableObject {
         }
     }
 
-    func focus(_ i: Int?) { renderer?.focus(on: i); focused = i }
+    func focus(body i: Int) { focus(.body(i)) }
+
+    func focus(_ target: SystemFocus?) {
+        renderer?.focus(on: target)
+        switch target {
+        case .body(let i)?: focused = i; focusedBarycentre = nil
+        case .barycentre(let id)?: focused = nil; focusedBarycentre = id
+        case nil: focused = nil; focusedBarycentre = nil
+        }
+    }
+
+    /// Re-applies the focus after the system was rebuilt.
+    private func refocus() {
+        if let id = focusedBarycentre { renderer?.focus(on: .barycentre(id)) } else { renderer?.focus(on: focused) }
+    }
 
     func updateStar(_ star: ResolvedStar, input: StellarInput?, spectralClass: String) throws {
         for value in [star.temperatureK, star.radiusSolar, star.massSolar, star.luminositySolar] {
@@ -202,7 +222,7 @@ final class SystemModel: ObservableObject {
         try renderer.setSystem(updated)
         system = updated
         buildMs = renderer.buildMs
-        renderer.focus(on: focused)
+        refocus()
     }
 
     /// Updates only the host star, preserving body specs, seeds and orbital elements.
@@ -225,7 +245,7 @@ final class SystemModel: ObservableObject {
         try renderer.setSystem(updated)
         system = updated
         buildMs = renderer.buildMs
-        renderer.focus(on: focused)
+        refocus()
     }
 
     /// Puts the planet currently being edited into the system (replacing the
@@ -240,7 +260,7 @@ final class SystemModel: ObservableObject {
         }
         let keep = focused
         load(s)
-        if let keep { focus(keep) }
+        if let keep { focus(body: keep) }
     }
 
     func open() {
@@ -328,7 +348,8 @@ struct SystemView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(v.kind.label) · \(LightCurveView.period(v.periodDays))")
                         .font(.system(size: 10, design: .monospaced)).foregroundStyle(.white.opacity(0.8))
-                    LightCurveView(variability: v) { r.variabilityTime }
+                    LightCurveView(variability: v, primaryTemperatureK: Double(model.system.starTemperatureK),
+                                   time: { r.variabilityTime }, viewDirection: { r.camera.position })
                 }
                 .padding(8)
                 .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))
@@ -393,10 +414,17 @@ struct SystemInspector: View {
                 .controlSize(.small)
             }
             InspectorSection("Bodies", symbol: "list.bullet") {
-                BodyRow(title: "Whole system", detail: "", selected: model.focused == nil) { model.focus(nil) }
+                BodyRow(title: "Whole system", detail: "",
+                        selected: model.focused == nil && model.focusedBarycentre == nil) { model.focus(SystemFocus?.none) }
+                ForEach(model.system.barycentres, id: \.id) { bc in
+                    BodyRow(title: bc.name, detail: "barycentre", selected: model.focusedBarycentre == bc.id) {
+                        model.focus(.barycentre(bc.id))
+                    }
+                    .help("Hold the camera on the pair's common centre of mass")
+                }
                 ForEach(Array(model.system.bodies.enumerated()), id: \.offset) { i, b in
                     BodyRow(title: b.spec.name, detail: bodyDetail(b), selected: model.focused == i,
-                            indent: b.parentId != nil, habitability: habitability(b)) { model.focus(i) }
+                            indent: b.parentId != nil, habitability: habitability(b)) { model.focus(body: i) }
                 }
                 HStack(spacing: 4) {
                     Button(model.focused == nil ? "Add Current Planet" : "Replace with Current Planet") {
@@ -406,7 +434,7 @@ struct SystemInspector: View {
                           : "Replace the selected body with the planet you are editing")
                 }
                 .controlSize(.small).padding(.top, 4)
-                InspectorNote("Click a body in the view to follow it, double-click to edit it.")
+                InspectorNote("Click a body in the view to follow it, double-click to edit it. Click between a pair to follow its barycentre.")
             }
             InspectorSection("Display", symbol: "eye") {
                 CompactSlider("Speed", $model.speed, 0...0.5, help: "Simulated years per second")

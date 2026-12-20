@@ -96,17 +96,29 @@ extension SystemRenderer {
     }
 }
 
-/// Light curve of a variable star with a marker at the current phase.
+/// Light curve of a variable star with a marker at the current phase. For an
+/// eclipsing pair the curve is the one seen from the camera (PlanetKit #54), so
+/// the dips follow the companion as the view turns; edge-on it is the classic curve.
 struct LightCurveView: View {
     let variability: StarVariability
+    /// Primary's temperature, for the companion's share of the light.
+    var primaryTemperatureK: Double = 5772
     /// Seconds on the renderer's variability clock.
     let time: () -> Double
+    /// Direction from the star to the camera; nil uses Earth's line of sight.
+    var viewDirection: (() -> SIMD3<Double>)?
+
+    private static let samples = 96
 
     var body: some View {
-        let curve = variability.lightCurve(samples: 96)
-        let lo = curve.min() ?? 0, hi = max(curve.max() ?? 1, lo + 1e-6)
+        let fixed = variability.lightCurve(samples: Self.samples)
         TimelineView(.animation) { _ in
             Canvas { ctx, size in
+                let dir = variability.kind == .eclipsing ? viewDirection?() : nil
+                let curve = dir.map { variability.lightCurve(samples: Self.samples, viewDirection: $0,
+                                                             primaryTemperatureK: primaryTemperatureK) } ?? fixed
+                // Scale to the edge-on curve's depth too, so a shallow view reads as shallow.
+                let lo = min(curve.min() ?? 0, fixed.min() ?? 0), hi = max(curve.max() ?? 1, lo + 1e-6)
                 func pt(_ i: Double, _ v: Double) -> CGPoint {
                     CGPoint(x: i / Double(curve.count) * size.width,
                             y: size.height - 2 - (v - lo) / (hi - lo) * (size.height - 4))
@@ -117,7 +129,9 @@ struct LightCurveView: View {
                 }
                 ctx.stroke(path, with: .color(.yellow.opacity(0.8)), lineWidth: 1.2)
                 let phase = variability.displayPhase(seconds: time())
-                let v = variability.state(phase: phase).luminosity
+                let v = dir.map { variability.observedFlux(phase: phase, viewDirection: $0,
+                                                           primaryTemperatureK: primaryTemperatureK) }
+                    ?? variability.state(phase: phase).luminosity
                 let p = pt(phase * Double(curve.count), v)
                 ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(.white))
             }

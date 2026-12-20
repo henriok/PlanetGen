@@ -12,17 +12,29 @@ All notable changes to this project are documented here. The format follows
   style for the physical look. Choose it in the inspector; the choice is
   remembered. Prominences are now 3D loops on the rotating surface
   (PlanetKit 0.14.0).
+- Star Close-up: a third style, System, draws the star as the Star System
+  view does (PlanetKit 0.15.0).
+- Star System: binary pairs such as Pluto–Charon have a barycentre row in
+  the bodies list; selecting it, or clicking between the pair, holds the
+  camera on their common centre of mass.
 - Stars have the same colour in every view (PlanetKit 0.14.1): the Sun is
   yellow-white with a warm rim in the System view and in both close-up
   styles, instead of red-orange with grey patches.
 - Star System: the bodies list marks planets in the habitable zone with a
   leaf (filled for the conservative zone, outlined for the optimistic
-  margin).
+  margin). The green rings around those planets in the view are gone.
 
 ### Changed
 - The star editor is now a section in the Star Close-up inspector instead
   of a dialog. Edit in Close-up in the Star System inspector goes there;
   Apply or Return commits the draft, Revert discards it.
+
+### Fixed
+- Eclipsing binaries (Algol): the companion covers the star when it passes
+  in front as seen from the camera, and the light curve shows the eclipse
+  for the current view instead of a fixed one.
+- Pulsating stars (δ Cephei and others): brightness in the view follows
+  the light curve, so the brightest moment matches the curve's peak.
 
 ### Changed
 - One window instead of five. A sidebar switches between Planet, Map, Star

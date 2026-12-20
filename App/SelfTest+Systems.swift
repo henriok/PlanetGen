@@ -80,6 +80,28 @@ extension SelfTest {
             if a == r.starState?.luminosity { report += "Variable star state does not follow its clock\n" }
         } else { report += "δ Cephei has no variability\n" }
 
+        // PlanetKit 0.15: habitable rings off (the list marks planets), Algol's
+        // eclipse depends on the viewing direction, barycentre focus.
+        if r.showsHabitableMarkers { report += "Habitable-zone rings still drawn around planets\n" }
+        model.loadSample(.algol)
+        if let v = model.system.variability {
+            let t = Double(model.system.starTemperatureK)
+            let edgeOn = v.lightCurve(samples: 96, viewDirection: StarVariability.observerDirection, primaryTemperatureK: t)
+            let pole = v.lightCurve(samples: 96, viewDirection: SIMD3(0, 1, 0), primaryTemperatureK: t)
+            if (edgeOn.min() ?? 1) > 0.6 { report += "Algol shows no eclipse edge-on\n" }
+            if (pole.max() ?? 1) - (pole.min() ?? 0) > 0.05 { report += "Algol eclipses seen pole-on\n" }
+        }
+        model.loadSample(.plutoCharon)
+        if let bc = model.system.barycentres.first {
+            model.focus(.barycentre(bc.id))
+            if r.focusTarget != .barycentre(bc.id) || model.focusedBarycentre != bc.id || model.focused != nil {
+                report += "Barycentre focus not applied\n"
+            }
+            model.focus(body: 0)
+            if model.focusedBarycentre != nil || r.focusTarget != .body(0) { report += "Body focus did not clear the barycentre\n" }
+            model.focus(SystemFocus?.none)
+        } else { report += "Pluto–Charon has no barycentre\n" }
+
         // Star close-up: the Sun is bright, a radiative A star has no spots, Algol shows its eclipse.
         let star = StarCloseUpModel()
         guard let sr = star.renderer else { return }
