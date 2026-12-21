@@ -3,6 +3,20 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.12.0</title>
+            <pubDate>Mon, 21 Dec 2026 19:22:47 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>13</sparkle:version>
+            <sparkle:shortVersionString>0.12.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Places: the inspector lists up to ten remarkable spots on the planet – highest summit, deepest trench, great river mouth, largest city and more. Click one to fly there. Giants list their storms, auroras and rings.
+- Planet ▸ Expedition Report… (⇧⌘R) writes a short survey of the planet, with links to its places; copy it or export it as Markdown.
+- Help has new pages for every view, with pictures and short explanations of the science behind them.
+- Ice giants and cooler or hotter gas giants no longer look like Jupiter: dark spots with bright clouds, a polar hexagon on Saturn-like worlds, and a red spot only where it belongs.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.12.0/PlanetGen-0.12.0.zip" length="7374162" type="application/octet-stream" sparkle:edSignature="BENum7Bcdx0TbLByfSecvtB7oO7dLxP3bdDcXU6HqlcWL3GcqgWr84EempJC5OeKq7wBBF1sQTUOo/8W4CYyBg=="/>
+        </item>
+        <item>
             <title>0.11.0</title>
             <pubDate>Mon, 21 Dec 2026 12:08:59 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
