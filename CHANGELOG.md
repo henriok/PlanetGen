@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Places lists the named features stored in a planet: continents,
+  mountain ranges and trenches, regions, ice caps and storms, each with its
+  note, before the spots PlanetGen finds itself. Pluto shows Sputnik
+  Planitia, Cthulhu Macula and Tenzing Montes; Charon shows Mordor Macula.
+- File ▸ Open… and Finder open Galaxy Simulator's own system files
+  (`data/systems/*.json`). Names, descriptions, spin poles, continents,
+  ranges, regions and storms come along, and saving writes the shared
+  `.planetsystem` format with nothing lost.
+
+### Changed
+- PlanetKit 0.18.0: one file format shared with Galaxy Simulator, and the
+  renderer draws stored features (continents, ranges, regions, storms, ice
+  caps) and stored band and ring colours.
+- Giant storm places come from PlanetKit's own storm list, so markers sit
+  on the drawn storms, including storms stored in the file.
+
+### Fixed
+- Pluto is bright and Charon dark grey, not the other way round.
+
+### Known issues
+- Earth-like planets draw 15–40 % slower than in 0.12.0 at full screen,
+  because of the new city detail in PlanetKit (PlanetKit #100).
+
 ## [0.12.0] (13) – 2026-12-21
 
 ### Added

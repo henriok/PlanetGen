@@ -2,51 +2,14 @@ import Foundation
 import PlanetCore
 import simd
 
-/// Places on gas and ice giants: storms, auroral ovals and rings. Mirrors the
-/// storm placement in PlanetKit's `giantColor` and the auroral oval in the
-/// atmosphere shell, so markers sit on what is drawn.
+/// Places on gas and ice giants: storms, auroral ovals and rings. Storms
+/// come from PlanetKit's `GiantStorms`, the list the shader draws, so markers
+/// sit on what is drawn; the auroral oval mirrors the atmosphere shell.
 enum GiantSurvey {
-    /// PlanetKit's `SplitMix`, used for `seedOffset`.
-    struct SplitMix {
-        var state: UInt64
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-            return z ^ (z >> 31)
-        }
-        mutating func unit() -> Double { Double(next() >> 11) / Double(UInt64(1) << 53) }
-    }
-
-    /// Shader class index (`giantClass` as `giantColor` sees it).
+    /// Shader class index, 0...6 = Q...W; protoplanets draw as U.
     static func shaderClass(_ spec: PlanetSpec) -> Int {
         if spec.fab.isProtoplanet { return 4 }
-        // 0...6 = Q...W; a giant without a class letter draws as T (Jupiter),
-        // as in PlanetKit 0.15.1 (before that Q, R and S were clamped to T).
         return Array("QRSTUVW").firstIndex(of: spec.fab.physical) ?? 3
-    }
-
-    struct Storm { let direction: SIMD3<Double>; let size: Double; let red: Bool }
-
-    /// Storm centres and sizes exactly as `giantColor` places them.
-    static func storms(_ spec: PlanetSpec) -> [Storm] {
-        var rng = SplitMix(state: spec.seed)
-        let sx = Float(rng.unit() * 200)
-        let sd = Int32(bitPattern: UInt32(sx * 10))
-        let gc = shaderClass(spec)
-        let n = gc <= 1 ? 2 : (gc == 5 ? 1 : 5)
-        return (0..<n).map { i in
-            let h = hash3(sd &+ Int32(i), 3, 9)
-            var lat = (Float(h & 255) / 255 - 0.5) * 1.1
-            if gc == 3 && i == 0 { lat = -0.36 }
-            let lon = Float((h >> 8) & 1023) / 1023 * 6.2832
-            let c = (1 - lat * lat).squareRoot()
-            var size = i == 0 ? 0.11 : 0.035 + 0.03 * Float((h >> 20) & 15) / 15
-            if gc == 3 && i == 0 { size *= 1.2 }
-            return Storm(direction: SIMD3(Double(cos(lon) * c), Double(lat), Double(sin(lon) * c)),
-                         size: Double(size), red: gc == 3 && i == 0)
-        }
     }
 
     /// Magnetic north pole in the planet frame, as in the atmosphere shell.
@@ -120,20 +83,33 @@ enum GiantSurvey {
         var out: [PointOfInterest] = []
         let gc = shaderClass(spec)
         let radiusKm = spec.radiusKm
-        for (i, s) in storms(spec).enumerated() {
+        // Authored storms (features) come first in the list, in feature order.
+        var named = spec.features.filter { $0.kind == .storm && ($0.shape.center?.count ?? 0) >= 2 }.makeIterator()
+        var ovals = 0, spots = 0
+        for s in GiantStorms.storms(for: spec) {
             // Ellipse half-widths: the shader squashes storms 2:1 north–south.
             let eastKm = s.size * radiusKm * 1.2, northKm = eastKm / 2
             let size = String(format: "about %@ × %@ km", PlanetSurvey.rounded(eastKm * 2), PlanetSurvey.rounded(northKm * 2))
-            let (title, detail): (String, String) = if s.red {
-                ("Great red storm", "An anticyclone \(size), red from sunlight-cooked ammonia and phosphorus compounds")
-            } else if gc <= 1 {
-                (i == 0 ? "Great dark spot" : "Dark spot", "A dark vortex \(size), with bright methane clouds at its edge")
+            let (title, detail): (String, String)
+            if let f = named.next() {
+                (title, detail) = (f.name, f.note ?? "A storm \(size)")
+            } else if s.isGreat {
+                (title, detail) = (Self.isReddish(s.color) ? "Great red storm" : "Great storm",
+                                   Self.isReddish(s.color)
+                                       ? "An anticyclone \(size), red from sunlight-cooked ammonia and phosphorus compounds"
+                                       : "An anticyclone \(size), the largest on the planet")
+            } else if s.style == .darkSpot {
+                spots += 1
+                (title, detail) = (spots == 1 ? "Great dark spot" : "Dark spot",
+                                   "A dark vortex \(size), with bright methane clouds at its edge")
             } else if gc == 5 {
-                ("Hot-spot storm", "A vortex \(size) carried by winds that circle the planet from the day side")
+                (title, detail) = ("Hot-spot storm", "A vortex \(size) carried by winds that circle the planet from the day side")
             } else {
-                (i == 0 ? "Great white oval" : "White oval \(i)", "An anticyclone \(size) of fresh ammonia cloud")
+                ovals += 1
+                (title, detail) = (ovals == 1 ? "Great white oval" : "White oval \(ovals)",
+                                   "An anticyclone \(size) of fresh ammonia cloud")
             }
-            out.append(.init(kind: .storm, title: title, detail: detail, coordinate: GeoCoordinate(direction: s.direction)))
+            out.append(.init(kind: .storm, title: title, detail: detail, coordinate: s.coordinate))
         }
         if spec.aurora > 0.05 {
             for north in [true, false] {
@@ -154,10 +130,6 @@ enum GiantSurvey {
         return Array(out.prefix(PlanetSurvey.maxPoints))
     }
 
-    /// The shader's `hash3` for integer cells.
-    static func hash3(_ x: Int32, _ y: Int32, _ z: Int32) -> UInt32 {
-        var h = UInt32(bitPattern: x) &* 0x8DA6_B343 ^ UInt32(bitPattern: y) &* 0xD816_3841 ^ UInt32(bitPattern: z) &* 0xCB1A_B31F
-        h ^= h >> 16; h = h &* 0x7FEB_352D; h ^= h >> 15; h = h &* 0x846C_A68B; h ^= h >> 16
-        return h
-    }
+    /// Red more than blue by a clear margin (Jupiter's spot, not a white oval).
+    static func isReddish(_ c: SIMD3<Float>) -> Bool { c.x > c.z * 1.4 }
 }

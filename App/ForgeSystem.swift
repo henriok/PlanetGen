@@ -24,8 +24,15 @@ enum DocumentKind {
         case let f? where f == PlanetDocument.formatIdentifier || PlanetDocument.legacyFormatIdentifiers.contains(f):
             self = .planet
         case nil where header["bodies"] != nil: self = .system // legacy raw system JSON
+        case nil where Self.isGalaxySimulatorLegacy(header): self = .system
         default: return nil
         }
+    }
+
+    /// Galaxy Simulator's own system file (schema_version 1, before the shared format).
+    static func isGalaxySimulatorLegacy(_ header: [String: Any]?) -> Bool {
+        guard let header, header["format"] == nil else { return false }
+        return header["schema_version"] != nil || (header["star"] != nil && header["planets"] != nil)
     }
 }
 

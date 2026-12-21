@@ -9,6 +9,13 @@ set -euo pipefail
 APP="${1:?usage: app-selftest.sh <PlanetGen.app> [output-dir]}"
 OUT="${2:-${0:A:h:h}/builds/selftest}"
 rm -rf "$OUT" && mkdir -p "$OUT"
+# Galaxy Simulator's old Sol file from PlanetKit's tests (shared-format check);
+# taken from the resolved package checkout, or PLANETKIT_DIR.
+ROOT="${0:A:h:h}"
+for kit in "${PLANETKIT_DIR:-}" "$ROOT/builds/DerivedData/SourcePackages/checkouts/PlanetKit" "${APP:A:h:h:h}/DerivedData/SourcePackages/checkouts/PlanetKit"; do
+  f="$kit/Tests/PlanetForgeTests/Fixtures/galaxysimulator-sol.json"
+  [[ -n "$kit" && -f "$f" ]] && { export PLANETGEN_GS_LEGACY_FIXTURE="$f"; break; }
+done
 PLANETGEN_SELFTEST="$OUT" "$APP/Contents/MacOS/PlanetGen" >"$OUT/stdout.log" 2>&1 || {
   print -u2 "Self-test: app exited with status $? (see $OUT/stdout.log)"; exit 1
 }

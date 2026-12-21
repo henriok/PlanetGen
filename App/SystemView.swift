@@ -1,6 +1,7 @@
 import AppKit
 import MetalKit
 import PlanetCore
+import PlanetForge
 import PlanetRender
 import SwiftUI
 import UniformTypeIdentifiers
@@ -295,12 +296,13 @@ final class SystemModel: ObservableObject {
         }
     }
 
-    /// Versioned `.planetsystem` envelopes must validate; legacy raw system JSON remains readable.
+    /// Versioned `.planetsystem` envelopes must validate; legacy raw system JSON
+    /// and Galaxy Simulator's old `data/systems/*.json` (schema_version 1) remain readable.
     nonisolated static func readSystem(_ data: Data) throws -> PlanetSystem {
         let header = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-        return header?["format"] != nil
-            ? try PlanetSystemDocument.decode(data).system
-            : try JSONDecoder().decode(PlanetSystem.self, from: data)
+        if header?["format"] != nil { return try PlanetSystemDocument.decode(data).system }
+        if DocumentKind.isGalaxySimulatorLegacy(header) { return try GalaxySimulatorLegacy.system(from: data) }
+        return try JSONDecoder().decode(PlanetSystem.self, from: data)
     }
 
     /// Shows File ▸ New System from Star… (PlanetForge).

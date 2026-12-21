@@ -39,6 +39,20 @@ extension SelfTest {
         } else { report += "Places: no summit found\n" }
         if !points.contains(where: { $0.kind == .trench }) { report += "Places: ocean world without a trench\n" }
 
+        // Authored features (shared format) are listed first, by name, and keep their note.
+        var featured = model.spec
+        featured.features = [
+            PlanetFeature(id: "test-range", kind: .range, name: "Test Range", note: "A ridge from the file",
+                          shape: .init(path: [[10, 20], [12, 30]]), height: 0.6, widthDeg: 2),
+            PlanetFeature(id: "test-desert", kind: .region, name: "Test Desert", shape: .init(center: [-20, -60], extentDeg: 10),
+                          biome: "desert")
+        ]
+        let authored = PlanetSurvey.merged(authored: PlanetSurvey.authored(spec: featured), surveyed: points)
+        if authored.prefix(2).map(\.title) != ["Test Range", "Test Desert"] || authored[0].detail != "A ridge from the file"
+            || authored[0].featureId != "test-range" || authored[1].detail != "Desert" || authored.count > PlanetSurvey.maxPoints {
+            report += "Places: authored features not listed first (\(authored.map(\.title)))\n"
+        }
+
         // Visiting a place puts it under the centre of the view.
         if let p = points.last {
             model.visit(p)
@@ -104,6 +118,19 @@ extension SelfTest {
         if icy.contains(where: { $0.title == "Great red storm" }) || !icy.contains(where: { $0.title == "Great dark spot" }) {
             report += "Places: Q giant storms do not match the drawn dark spots (\(icy.map(\.title)))\n"
         }
+        // A stored storm (Galaxy Simulator's Great Red Spot) is listed by name where it is drawn.
+        var stormy = PlanetSpec.preset(FABCode("TFA")!)
+        stormy.features = [PlanetFeature(id: "grs", kind: .storm, name: "Great Red Spot", note: "Stored storm",
+                                         shape: .init(center: [-22, 40], extentDeg: 14), color: [0.75, 0.35, 0.22])]
+        model.apply(stormy)
+        let named = model.pointsOfInterest
+        if let grs = named.first(where: { $0.title == "Great Red Spot" }) {
+            let c = grs.coordinate
+            if abs(c.latitudeDeg + 22) > 0.01 || abs(c.longitudeDeg - 40) > 0.01 || grs.detail != "Stored storm" {
+                report += "Places: stored storm not at its stored place (\(grs.coordinateText))\n"
+            }
+            if named.filter({ $0.kind == .storm }).count > GiantStorms.maxCount { report += "Places: stored storm listed twice\n" }
+        } else { report += "Places: stored storm missing (\(named.map(\.title)))\n" }
         model.apply(PlanetSpec.preset(FABCode("TFA")!))
         let giant = model.expeditionReport
         if giant.sections.contains(where: { $0.heading == "Surface" }) || !giant.markdown.contains("no surface")

@@ -182,6 +182,18 @@ extension SelfTest {
             report += "Sol with belts lost Pluto or its belts\n"
         }
         if PlanetSystemDocument(system: sol).version != 2 { report += "Sol with Pluto not written as version 2\n" }
+        // PlanetKit#98: Pluto is bright, Charon dark grey; both carry named features.
+        let pc = PlanetSystem.plutoCharon.bodies
+        if pc.count >= 2 {
+            let luma = { (c: SIMD3<Float>) in 0.2126 * c.x + 0.7152 * c.y + 0.0722 * c.z }
+            if pc[0].spec.features.isEmpty || pc[1].spec.features.isEmpty
+                || !pc[0].spec.features.contains(where: { $0.name == "Sputnik Planitia" }) {
+                report += "Pluto–Charon lost its named features\n"
+            }
+            if pc[1].spec.iceCoverage >= pc[0].spec.iceCoverage && luma(pc[1].spec.rockColor) >= luma(pc[0].spec.rockColor) {
+                report += "Charon is not darker than Pluto\n"
+            }
+        }
 
         // PlanetForge: deterministic, contract seeds, keeps the star, survives saving.
         var form = ForgeStarForm()
@@ -220,6 +232,42 @@ extension SelfTest {
             report += "Opening a system file by URL failed\n"
         }
         if try SystemModel.readSystem(Data(contentsOf: rawURL)) != forged { report += "Raw system JSON not readable\n" }
+
+        // Shared format (PlanetKit#94): Galaxy Simulator's old files open, and
+        // everything in them (features, descriptions, poles, extensions) survives a save.
+        if let legacyPath = ProcessInfo.processInfo.environment["PLANETGEN_GS_LEGACY_FIXTURE"] {
+            let legacyURL = URL(fileURLWithPath: legacyPath)
+            if DocumentKind(url: legacyURL) != .system { report += "Galaxy Simulator file not detected as a system\n" }
+            let gs = try SystemModel.readSystem(Data(contentsOf: legacyURL))
+            let venus = gs.bodies.first { $0.id == "venus" }
+            if gs.bodies.count < 8 || venus?.description == nil || venus?.spec.features.isEmpty != false || gs.starNorthPole == nil {
+                report += "Galaxy Simulator file lost descriptions, features or poles\n"
+            }
+            let roundTrip = outputDir.appendingPathComponent("galaxysimulator-sol.\(PlanetSystemDocument.fileExtension)")
+            model.loadSample(gs)
+            try model.write(to: roundTrip)
+            let back = try SystemModel.readSystem(Data(contentsOf: roundTrip))
+            if back != gs { report += "Shared-format system changed on save\n" }
+            // Editing one body changes only that body.
+            model.loadSample(back)
+            if let i = model.system.bodies.firstIndex(where: { $0.id == "venus" }) {
+                var spec = model.system.bodies[i].spec
+                spec.cloudCoverage = 0.5
+                model.focus(body: i)
+                model.insert(spec)
+                let after = model.system.bodies
+                let others = zip(after, back.bodies).enumerated().filter { $0.offset != i }.allSatisfy { $0.element.0 == $0.element.1 }
+                if !others || after[i].description != back.bodies[i].description || after[i].spec.features != back.bodies[i].spec.features
+                    || after[i].extensions != back.bodies[i].extensions || after[i].id != back.bodies[i].id {
+                    report += "Editing Venus changed other bodies or lost its stored data\n"
+                }
+                // Saved, so the next sample load does not ask to discard the edit.
+                try model.write(to: roundTrip)
+            }
+            print("Galaxy Simulator Sol: \(gs.bodies.count) bodies, \(gs.bodies.reduce(0) { $0 + $1.spec.features.count }) features")
+        } else {
+            print("PLANETGEN_GS_LEGACY_FIXTURE not set; skipping the Galaxy Simulator file check")
+        }
 
         let delegate = AppDelegate()
         let planet = PlanetModel()

@@ -5,12 +5,13 @@ import PlanetRender
 import simd
 import SwiftUI
 
-/// One remarkable place on a planet (#32), found in the global layer.
-/// Temporary app-side model until PlanetKit's authored `PlanetFeature` (PlanetKit#94).
+/// One remarkable place on a planet (#32): an authored `PlanetFeature` stored
+/// in the spec (shared with Galaxy Simulator), or a spot found in the global layer.
 struct PointOfInterest: Identifiable, Equatable {
     enum Kind: String, CaseIterable {
         case summit, trench, river, lake, city, desert, forest, ice, hottest, coldest, crater
         case storm, aurora, rings
+        case landmass, range, region
 
         var symbol: String {
             switch self {
@@ -28,6 +29,9 @@ struct PointOfInterest: Identifiable, Equatable {
             case .storm: "hurricane"
             case .aurora: "sparkles"
             case .rings: "circle.circle"
+            case .landmass: "map"
+            case .range: "triangle"
+            case .region: "square.dashed"
             }
         }
     }
@@ -36,7 +40,9 @@ struct PointOfInterest: Identifiable, Equatable {
     let title: String
     let detail: String
     let coordinate: GeoCoordinate
-    var id: String { "\(kind.rawValue)-\(title)" }
+    /// Set for authored places: the feature's stable id.
+    var featureId: String?
+    var id: String { featureId.map { "feature-\($0)" } ?? "\(kind.rawValue)-\(title)" }
 
     var direction: SIMD3<Double> { coordinate.direction }
 
@@ -54,6 +60,42 @@ enum PlanetSurvey {
     static let maxPoints = 10
     /// Places closer than this (degrees of arc) count as the same spot.
     static let minSeparationDeg = 4.0
+
+    /// Authored places (`spec.features`, except storms, which `GiantSurvey`
+    /// lists where they are drawn), in file order.
+    static func authored(spec: PlanetSpec) -> [PointOfInterest] {
+        spec.features.compactMap { f in
+            guard f.kind != .storm, let c = f.location else { return nil }
+            let kind: PointOfInterest.Kind = switch f.kind {
+            case .landmass: (f.elevation ?? 0) < 0 ? .lake : .landmass
+            case .range: (f.height ?? 0) < 0 ? .trench : .range
+            case .region: .region
+            case .iceCap: .ice
+            case .storm: .storm
+            }
+            let fallback: String = switch f.kind {
+            case .landmass: (f.elevation ?? 0) < 0 ? "Basin" : "Landmass"
+            case .range: (f.height ?? 0) < 0 ? "Trench or canyon" : "Mountain range"
+            case .region: f.biome.map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "Region"
+            case .iceCap: f.latitudeDeg.map { String(format: "Polar caps down to %.0f°", $0) } ?? "Polar ice caps"
+            case .storm: "Storm"
+            }
+            return PointOfInterest(kind: kind, title: f.name, detail: f.note ?? fallback, coordinate: c, featureId: f.id)
+        }
+    }
+
+    /// Authored places first, then surveyed spots that are not on top of them.
+    static func merged(authored: [PointOfInterest], surveyed: [PointOfInterest]) -> [PointOfInterest] {
+        let first = Array(authored.prefix(maxPoints))
+        var out = first
+        for p in surveyed where out.count < maxPoints {
+            let tooClose = first.contains {
+                acos(min(max(simd_dot($0.direction, p.direction), -1), 1)) * 180 / .pi < minSeparationDeg
+            }
+            if !tooClose { out.append(p) }
+        }
+        return out
+    }
 
     static func points(spec: PlanetSpec, fields f: GlobalFields) -> [PointOfInterest] {
         guard !spec.fab.isGiant else { return [] }
@@ -186,10 +228,14 @@ extension PlanetModel {
     /// Remarkable places for the current spec; empty until the global layer is ready.
     var pointsOfInterest: [PointOfInterest] {
         if let cached = poiCache, cached.spec == spec { return cached.points }
+        let authored = PlanetSurvey.authored(spec: spec)
         let giant = GiantSurvey.points(spec: spec)
-        if !giant.isEmpty { poiCache = (spec, giant); return giant }
-        guard let r = renderer, let f = r.globalFields else { return [] }
-        let points = PlanetSurvey.points(spec: spec, fields: f)
+        if !giant.isEmpty {
+            let points = PlanetSurvey.merged(authored: authored, surveyed: giant)
+            poiCache = (spec, points); return points
+        }
+        guard let r = renderer, let f = r.globalFields else { return authored }
+        let points = PlanetSurvey.merged(authored: authored, surveyed: PlanetSurvey.points(spec: spec, fields: f))
         poiCache = (spec, points)
         return points
     }
