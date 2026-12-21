@@ -3,6 +3,21 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.13.0</title>
+            <pubDate>Mon, 21 Dec 2026 21:43:02 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>14</sparkle:version>
+            <sparkle:shortVersionString>0.13.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Places now lists the named features stored in a planet – continents, mountain ranges, regions, ice caps and storms – with their notes. Pluto shows Sputnik Planitia, Cthulhu Macula and Tenzing Montes; Charon shows Mordor Macula.
+- Open Galaxy Simulator's own system files directly. Names, descriptions and places come along, and saving writes the shared .planetsystem format with nothing lost.
+- Planets can carry their own continents, ranges, regions, storms and ring and band colours, and they are drawn as stored.
+- Pluto is bright and Charon dark grey, as they really are.
+- Known issue: Earth-like planets draw somewhat slower at full screen than in 0.12.0, because of the new city detail; a fix is on its way.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.13.0/PlanetGen-0.13.0.zip" length="7561194" type="application/octet-stream" sparkle:edSignature="UAdE0jl2erC10vOIiHlMKi9DE6KhtSd1Cd4RXT09dSheko98GSyj0fr6e7OzYp9LHjYS74i1pWgghprM+t7eDg=="/>
+        </item>
+        <item>
             <title>0.12.0</title>
             <pubDate>Mon, 21 Dec 2026 19:22:47 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
