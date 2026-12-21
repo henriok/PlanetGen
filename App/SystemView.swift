@@ -99,7 +99,11 @@ struct SystemDocumentWindowGuard: NSViewRepresentable {
         return v
     }
 
-    func updateNSView(_ v: GuardView, context: Context) { v.window?.isDocumentEdited = model.isDirty }
+    func updateNSView(_ v: GuardView, context: Context) {
+        // Only on change: redundant window property writes fed AppKit title
+        // notifications back into SwiftUI and starved rendering (0.8 hang).
+        if let window = v.window, window.isDocumentEdited != model.isDirty { window.isDocumentEdited = model.isDirty }
+    }
 }
 
 /// Preserve SwiftUI's window delegate while intercepting destructive closes.
