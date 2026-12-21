@@ -46,8 +46,8 @@ final class StarCloseUpModel: ObservableObject {
             UserDefaults.standard.set(style.rawValue, forKey: "star.style")
         }
     }
-    @Published private(set) var fps = 0.0
-    @Published private(set) var distanceRadii = 0.0
+    /// Frame rate and camera distance (`distanceRadii`), observed only by the overlay.
+    let stats = FrameStats()
     private var timer: Timer?
 
     init() {
@@ -56,8 +56,7 @@ final class StarCloseUpModel: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self, let r = self.renderer else { return }
-                self.fps = r.fps
-                self.distanceRadii = r.camera.distanceRadii
+                self.stats.update(fps: r.fps, ["distanceRadii": r.camera.distanceRadii])
             }
         }
     }
@@ -103,13 +102,7 @@ struct StarCloseUpView: View {
                 }
             }
             .overlay(alignment: .topLeading) {
-                Text(String(format: "%.1f R★ · %.0f fps", model.distanceRadii, model.fps))
-                    .font(.system(.caption, design: .monospaced))
-                    .padding(6)
-                    .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 5))
-                    .foregroundStyle(.white)
-                    .padding(10)
-                    .allowsHitTesting(false)
+                StatsLabel(stats: model.stats) { String(format: "%.1f R★ · %.0f fps", $0["distanceRadii"], $0.fps) }
             }
             .onAppear { model.show(systemModel.system) }
             .onChange(of: systemModel.system) { _, s in model.show(s) }

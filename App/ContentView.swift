@@ -123,15 +123,23 @@ struct PlanetToolbarButtons: View {
 
 struct StatsOverlay: View {
     @ObservedObject var model: PlanetModel
+    @ObservedObject var stats: FrameStats
+
+    init(model: PlanetModel) {
+        self.model = model
+        stats = model.stats
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(String(format: "%.0f fps", model.fps))
-                .foregroundStyle(model.fps < 30 ? .red : (model.fps < 60 ? .yellow : .green))
-            Text("\(model.patches) patches")
+            Text(String(format: "%.0f fps", stats.fps))
+                .foregroundStyle(stats.fps < 30 ? .red : (stats.fps < 60 ? .yellow : .green))
+            Text("\(Int(stats["patches"])) patches")
             Text(altitudeText)
             if let place = model.surfaceLocationText { Text(place) }
-            if let sky = model.surfaceSkyText { Text(sky) }
+            if model.standing != nil, stats.values["sunAltitudeDeg"] != nil {
+                Text(String(format: "sun %+.0f° az %.0f°", stats["sunAltitudeDeg"], stats["sunAzimuthDeg"]))
+            }
         }
         .font(.system(.caption, design: .monospaced))
         .padding(8)
@@ -141,7 +149,7 @@ struct StatsOverlay: View {
     }
 
     private var altitudeText: String {
-        let km = model.altitudeKm
+        let km = stats["altitudeKm"]
         let label = model.standing != nil ? "eye height" : "altitude"
         return km < 10 ? String(format: "%@ %.0f m", label, km * 1000) : String(format: "%@ %.0f km", label, km)
     }

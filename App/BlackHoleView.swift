@@ -109,8 +109,8 @@ final class BlackHoleModel: ObservableObject {
             UserDefaults.standard.set(fastQuality, forKey: "blackHole.fastQuality")
         }
     }
-    @Published private(set) var distanceRs = 0.0
-    @Published private(set) var fps = 0.0
+    /// Frame rate and camera distance (`distanceRs`), observed only by the readouts.
+    let stats = FrameStats()
     let renderer: BlackHoleRenderer?
     private var timer: Timer?
 
@@ -118,12 +118,13 @@ final class BlackHoleModel: ObservableObject {
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? BlackHoleRenderer(device: $0) }
         load()
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                guard let self, let r = self.renderer else { return }
-                self.distanceRs = r.camera.distanceRs
-                self.fps = r.fps
-            }
+            Task { @MainActor in self?.refreshStats() }
         }
+    }
+
+    private func refreshStats() {
+        guard let r = renderer else { return }
+        stats.update(fps: r.fps, ["distanceRs": r.camera.distanceRs])
     }
 
     func load() {
@@ -132,7 +133,7 @@ final class BlackHoleModel: ObservableObject {
         r.quality = fastQuality ? .fast : .full
         orbitRunning = example.orbitsByDefault
         r.orbitTimeScale = orbitRunning ? 1 : 0
-        distanceRs = r.camera.distanceRs
+        refreshStats()
     }
 
     /// Schwarzschild radius of the current hole in km.
@@ -147,13 +148,7 @@ struct BlackHoleView: View {
             .frame(minWidth: 500, minHeight: 360)
             .background(.black)
             .overlay(alignment: .topLeading) {
-                Text(String(format: "camera %.0f Rs · %.0f fps", model.distanceRs, model.fps))
-                    .font(.system(.caption, design: .monospaced))
-                    .padding(6)
-                    .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 5))
-                    .foregroundStyle(.white)
-                    .padding(10)
-                    .allowsHitTesting(false)
+                StatsLabel(stats: model.stats) { String(format: "camera %.0f Rs · %.0f fps", $0["distanceRs"], $0.fps) }
             }
     }
 }
@@ -178,13 +173,15 @@ struct BlackHoleInspector: View {
             }
             InspectorSection("Scale", symbol: "ruler") {
                 InspectorValue("Horizon Rs", String(format: "%.0f km", model.horizonKm))
-                InspectorValue("Camera", String(format: "%.0f Rs (%.0f km)", model.distanceRs, model.distanceRs * model.horizonKm))
+                StatsValue("Camera", stats: model.stats) { [km = model.horizonKm] in
+                    String(format: "%.0f Rs (%.0f km)", $0["distanceRs"], $0["distanceRs"] * km)
+                }
                 InspectorNote("A stellar-mass hole is tiny, so the view is measured in Schwarzschild radii. The companion's size and distance are scaled for display.")
             }
             InspectorSection("Rendering", symbol: "speedometer") {
                 CompactToggle("Fast", $model.fastQuality,
                               help: "Ray-march at half resolution: about five times faster, slightly softer")
-                InspectorValue("Frame rate", String(format: "%.0f fps", model.fps))
+                StatsValue("Frame rate", stats: model.stats) { String(format: "%.0f fps", $0.fps) }
             }
         }
     }

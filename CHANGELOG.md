@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.1] (15) – 2026-12-21
+
+### Fixed
+- The whole app was slow and stuttered, often under 10 fps in every view.
+  The frame rate readout rebuilt the entire window (sidebar, inspector and
+  toolbar) four times a second, which kept the main thread busy and starved
+  the 3D view. Now only the readout itself redraws. On an M1, Earth from
+  orbit went from about 8–26 fps to 60 fps.
+
 ## [0.13.0] (14) – 2026-12-21
 
 ### Added

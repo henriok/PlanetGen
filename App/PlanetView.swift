@@ -177,9 +177,8 @@ final class PlanetModel: ObservableObject {
         let changed = fields.filter(\.1).map(\.0)
         return changed.count == 1 ? changed[0] : "Planet Edit"
     }
-    @Published var fps: Double = 0
-    @Published var patches = 0
-    @Published var altitudeKm: Double = 0
+    /// fps, patch count and altitude for the stats overlay (not published here; see `FrameStats`).
+    let stats = FrameStats()
     @Published var horizonTilt: Double = 0 { didSet { renderer?.camera.horizonTilt = horizonTilt } }
     @Published var spin = true {
         didSet {
@@ -220,9 +219,14 @@ final class PlanetModel: ObservableObject {
 
     private func refreshStats() {
         guard let r = renderer else { return }
-        fps = r.fps
-        patches = r.patchCount
-        altitudeKm = r.surface.map { $0.heightAboveGroundM / 1000 } ?? r.camera.altitude * spec.radiusKm
+        var values = ["patches": Double(r.patchCount),
+                      "altitudeKm": r.surface.map { $0.heightAboveGroundM / 1000 } ?? r.camera.altitude * spec.radiusKm]
+        // The sky readout moves with the spinning planet; keep it live while standing.
+        if standing != nil, let sky = r.skyState() {
+            values["sunAltitudeDeg"] = sky.sunAltitudeDeg.rounded()
+            values["sunAzimuthDeg"] = sky.sunAzimuthDeg.rounded()
+        }
+        stats.update(fps: r.fps, values)
         let ready = r.globalFields != nil
         if ready != globalLayerReady { globalLayerReady = ready }
     }
