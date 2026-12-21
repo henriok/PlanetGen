@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] (14) – 2026-12-21
+
 ### Added
 - Places lists the named features stored in a planet: continents,
   mountain ranges and trenches, regions, ice caps and storms, each with its
