@@ -236,5 +236,25 @@ extension SelfTest {
         if planet.spec.fab.description != "FAC" || nav.mode != .planet { report += "Finder planet file did not open in the editor\n" }
         nav.mode = savedMode
         model.loadSample(sol)
+
+        // Window sync writes only on change, however often SwiftUI updates (0.8 hang).
+        let window = EditedCountingWindow(contentRect: .init(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled],
+                                          backing: .buffered, defer: true)
+        for _ in 0..<50 { SystemDocumentWindowGuard.sync(window, edited: false) }
+        let idle = window.editedWrites
+        SystemDocumentWindowGuard.sync(window, edited: true)
+        for _ in 0..<50 { SystemDocumentWindowGuard.sync(window, edited: true) }
+        if idle != 0 || window.editedWrites != 1 || !window.isDocumentEdited {
+            report += "Window edited flag rewritten on every update (\(idle), \(window.editedWrites))\n"
+        }
+    }
+}
+
+/// Counts writes to the edited flag; see `documentChecks`.
+private final class EditedCountingWindow: NSWindow {
+    var editedWrites = 0
+    override var isDocumentEdited: Bool {
+        get { super.isDocumentEdited }
+        set { editedWrites += 1; super.isDocumentEdited = newValue }
     }
 }

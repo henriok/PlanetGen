@@ -100,9 +100,13 @@ struct SystemDocumentWindowGuard: NSViewRepresentable {
     }
 
     func updateNSView(_ v: GuardView, context: Context) {
-        // Only on change: redundant window property writes fed AppKit title
-        // notifications back into SwiftUI and starved rendering (0.8 hang).
-        if let window = v.window, window.isDocumentEdited != model.isDirty { window.isDocumentEdited = model.isDirty }
+        if let window = v.window { Self.sync(window, edited: model.isDirty) }
+    }
+
+    /// Only on change: redundant window property writes fed AppKit title
+    /// notifications back into SwiftUI and starved rendering (0.8 hang).
+    static func sync(_ window: NSWindow, edited: Bool) {
+        if window.isDocumentEdited != edited { window.isDocumentEdited = edited }
     }
 }
 
