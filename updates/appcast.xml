@@ -3,6 +3,22 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.10.0</title>
+            <pubDate>Mon, 21 Dec 2026 07:29:48 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>11</sparkle:version>
+            <sparkle:shortVersionString>0.10.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- One window instead of five: a sidebar switches between Planet, Map, Star System, Star Close-up and Black Holes (⌘1–⌘5), each with its controls in the inspector on the right.
+- Star Close-up: Cinematic, Realistic and System styles, 3D prominence loops, and the star editor right in the inspector.
+- Stars have the same colour in every view; the Sun is yellow-white again.
+- Algol's companion eclipses the star as seen from the camera, and the light curve follows the view.
+- Pulsating stars brighten with their light curve, and the dot on the curve moves with the star.
+- Follow a pair such as Pluto–Charon on its common centre of mass; habitable-zone planets are marked in the bodies list.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.10.0/PlanetGen-0.10.0.zip" length="6754510" type="application/octet-stream" sparkle:edSignature="agsbRUxlX7UmG2hDfj1lK2H3uJOKg7eibwwUqA5FyJzbM7ZTphymuQ+4hmi/WuMZW6GhkhJEA7mtlDMIwHvZCA=="/>
+        </item>
+        <item>
             <title>0.9.0</title>
             <pubDate>Sun, 20 Dec 2026 18:41:27 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
