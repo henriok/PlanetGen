@@ -234,6 +234,11 @@ enum SelfTest {
             report += "System extras failed: \(error)\n"
         }
         do {
+            try placesChecks(outputDir: outputDir, report: &report)
+        } catch {
+            report += "Places failed: \(error)\n"
+        }
+        do {
             try surfaceViewChecks(outputDir: outputDir, report: &report)
         } catch {
             report += "Surface view failed: \(error)\n"
@@ -347,6 +352,67 @@ enum SelfTest {
             } catch {
                 NSLog("PlanetGen help image %@ failed: %@", item.id, String(describing: error))
             }
+        }
+        renderViewImages(device: device, outputDir: outputDir)
+    }
+
+    /// Wide 16:10 pictures of the other views for the Help pages: `help-v-<name>.jpg`.
+    @MainActor
+    static func renderViewImages(device: MTLDevice, outputDir: URL, width: Int = 720, height: Int = 450) {
+        func write(_ image: CGImage, _ name: String) {
+            let url = outputDir.appendingPathComponent("help-v-\(name).jpg")
+            guard let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.jpeg" as CFString, 1, nil) else { return }
+            CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
+            CGImageDestinationFinalize(dest)
+        }
+        do {
+            // Star system: Sol with belts and the habitable zone, from above at an angle.
+            let system = SystemModel()
+            system.loadSample(SystemSample.solWithBelts.system)
+            system.showHabitableZone = true
+            if let r = system.renderer {
+                r.camera.pitch = 1.0
+                write(try r.capture(width: width, height: height, frames: 4).image, "system")
+            }
+            // Star close-up in all three styles.
+            let star = StarCloseUpModel()
+            star.show(.sol)
+            if let sr = star.renderer {
+                for style in StarRenderStyle.allCases {
+                    star.style = style
+                    write(try sr.capture(width: width, height: height), "star-\(style.rawValue)")
+                }
+            }
+            // Black holes: disk and lensed companion.
+            let bh = BlackHoleModel()
+            if let br = bh.renderer {
+                for example in [BlackHoleExample.accretionDisk, .companion, .rocheOverflow] {
+                    bh.example = example
+                    write(try br.capture(width: width, height: height).image, "bh-\(example)")
+                }
+            }
+            // Planet: standing on the surface at sunset, the map and a visited place.
+            let planet = PlanetModel(fab: "FAC")
+            if let r = planet.renderer {
+                r.globalLayerSynchronous = true
+                planet.apply(PlanetSpec.preset(FABCode("FAC")!, seed: 0xA71A5))
+                try r.prepareOffscreen()
+                planet.spin = false
+                r.camera.yaw = 1.3; r.camera.pitch = 0.3
+                if let place = planet.pointsOfInterest.first(where: { $0.kind == .summit }) {
+                    planet.visit(place)
+                    r.camera.altitude = 0.35
+                    write(try r.captureImage(width: width, height: height, maxFrames: 120), "places")
+                }
+                planet.land(animated: false)
+                var c = planet.standing!; c.pitchDeg = 4; planet.setStandingCamera(c)
+                planet.setSurfaceSun(altitudeDeg: 4)
+                write(try r.captureImage(width: width, height: height, maxFrames: 120), "surface")
+                planet.returnToOrbit(animated: false)
+                if let map = planet.albedoMapImage(width: width) { write(map, "map") }
+            }
+        } catch {
+            NSLog("PlanetGen help view images failed: %@", String(describing: error))
         }
     }
 }

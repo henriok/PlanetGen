@@ -229,6 +229,15 @@ final class PlanetModel: ObservableObject {
 
     /// True once rivers, climate and biomes for the current spec are on the GPU.
     @Published var globalLayerReady = false
+    /// Survey of remarkable places, keyed by the spec it was computed for.
+    var poiCache: (spec: PlanetSpec, points: [PointOfInterest])?
+    /// Last visited place, highlighted in the list and on the planet.
+    @Published var selectedPOI: String?
+    /// Expedition report sheet (#35).
+    @Published var showReport = false
+    @Published var showPOIMarkers = UserDefaults.standard.object(forKey: "poi.markers") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showPOIMarkers, forKey: "poi.markers") }
+    }
 
     /// Replaces the whole spec as one separate undo step (not merged with a slider drag).
     func apply(_ s: PlanetSpec) {

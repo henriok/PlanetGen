@@ -136,6 +136,9 @@ struct PlanetGenApp: App {
                 Button("Revert to Preset") { nav.mode = .planet; model.revertToPreset() }
                 Divider()
                 SurfaceMenuButton(model: model, nav: nav)
+                Divider()
+                Button("Expedition Report…") { nav.mode = .planet; model.showReport = true }
+                    .keyboardShortcut("r", modifiers: [.command, .shift])
             }
         }
 

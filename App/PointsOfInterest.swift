@@ -1,0 +1,293 @@
+import Foundation
+import PlanetCore
+import PlanetGen
+import PlanetRender
+import simd
+import SwiftUI
+
+/// One remarkable place on a planet (#32), found in the global layer.
+/// Temporary app-side model until PlanetKit's authored `PlanetFeature` (PlanetKit#94).
+struct PointOfInterest: Identifiable, Equatable {
+    enum Kind: String, CaseIterable {
+        case summit, trench, river, lake, city, desert, forest, ice, hottest, coldest, crater
+
+        var symbol: String {
+            switch self {
+            case .summit: "mountain.2"
+            case .trench: "arrow.down.to.line"
+            case .river: "water.waves"
+            case .lake: "drop"
+            case .city: "building.2"
+            case .desert: "sun.dust"
+            case .forest: "tree"
+            case .ice: "snowflake"
+            case .hottest: "thermometer.sun"
+            case .coldest: "thermometer.snowflake"
+            case .crater: "circle.dashed"
+            }
+        }
+    }
+
+    let kind: Kind
+    let title: String
+    let detail: String
+    let coordinate: GeoCoordinate
+    var id: String { "\(kind.rawValue)-\(title)" }
+
+    var direction: SIMD3<Double> { coordinate.direction }
+
+    var coordinateText: String {
+        let c = coordinate
+        return String(format: "%.1f°%@ %.1f°%@", abs(c.latitudeDeg), c.latitudeDeg >= 0 ? "N" : "S",
+                      abs(c.longitudeDeg), c.longitudeDeg >= 0 ? "E" : "W")
+    }
+}
+
+/// Finds 5–10 remarkable places in the global layer: highest summit, deepest
+/// trench, the largest river mouth, lake, city, desert, forest and ice sheet,
+/// and the hottest and coldest land. Deterministic for a spec and its fields.
+enum PlanetSurvey {
+    static let maxPoints = 10
+    /// Places closer than this (degrees of arc) count as the same spot.
+    static let minSeparationDeg = 4.0
+
+    static func points(spec: PlanetSpec, fields f: GlobalFields) -> [PointOfInterest] {
+        guard !spec.fab.isGiant else { return [] }
+        let grid = f.grid, n = grid.cellCount
+        guard f.heights.count == n, f.biomes.count == n else { return [] }
+        // Heights are in mountain-amplitude units: one unit is the peak height in km.
+        let kmPerUnit = spec.mountainHeightKm
+        let hasOcean = f.seaLevel > -1
+        let datum = hasOcean ? f.seaLevel : f.heights.sorted()[n / 2]
+        let land = (0..<n).filter { !hasOcean || f.heights[$0] > f.seaLevel }
+        let ocean = hasOcean ? (0..<n).filter { f.heights[$0] <= f.seaLevel } : []
+        let nb = grid.neighbours()
+        var out: [PointOfInterest] = []
+
+        func add(_ kind: PointOfInterest.Kind, _ title: String, _ detail: String, cell: Int) {
+            let c = GeoCoordinate(direction: grid.direction(cell))
+            let tooClose = out.contains {
+                acos(min(max(simd_dot($0.direction, c.direction), -1), 1)) * 180 / .pi < minSeparationDeg
+            }
+            if !tooClose && out.count < maxPoints {
+                out.append(PointOfInterest(kind: kind, title: title, detail: detail, coordinate: c))
+            }
+        }
+        func km(_ c: Int) -> Float { (f.heights[c] - datum) * kmPerUnit }
+
+        if let top = land.max(by: { f.heights[$0] < f.heights[$1] }) {
+            add(.summit, "Highest summit",
+                String(format: "About %.1f km above %@", km(top), hasOcean ? "sea level" : "the mean surface"), cell: top)
+        }
+        if let deep = ocean.min(by: { f.heights[$0] < f.heights[$1] }) {
+            add(.trench, "Deepest trench", String(format: "About %.1f km below sea level", -km(deep)), cell: deep)
+        }
+        if let city = f.settlements.cities.max(by: { $0.size < $1.size }) {
+            add(.city, "Largest city", city.coastal ? "A coastal city, the biggest settlement" : "An inland city, the biggest settlement",
+                cell: city.cell)
+        }
+        // River mouth: the river cell that drains the largest area.
+        if let mouth = (0..<n).filter({ f.river[$0] > 0 }).max(by: { f.hydrology.accumulation[$0] < f.hydrology.accumulation[$1] }) {
+            let areaKm2 = Double(f.hydrology.accumulation[mouth]) * cellAreaKm2(spec: spec, grid: grid)
+            add(.river, "Great river mouth", String(format: "Drains roughly %@ km²", rounded(areaKm2)), cell: mouth)
+        }
+        if let lake = largestRegion(n: n, neighbours: nb, where: { f.lake[$0] > -1e8 }) {
+            let areaKm2 = Double(lake.count) * cellAreaKm2(spec: spec, grid: grid)
+            add(.lake, "Largest lake", String(format: "Roughly %@ km² of standing water", rounded(areaKm2)),
+                cell: centralCell(lake, grid: grid))
+        }
+        let regions: [(PointOfInterest.Kind, String, Set<Biome>)] = [
+            (.forest, "Greatest forest", [.tropicalRainforest, .tropicalForest, .temperateRainforest, .temperateForest, .borealForest]),
+            (.desert, "Widest desert", [.desert]),
+            (.ice, "Largest ice sheet", [.iceSheet])
+        ]
+        for (kind, title, biomes) in regions {
+            guard let region = largestRegion(n: n, neighbours: nb, where: { biomes.contains(f.biomes[$0]) }),
+                  region.count > 20 else { continue }
+            let areaKm2 = Double(region.count) * cellAreaKm2(spec: spec, grid: grid)
+            let biome = f.biomes[centralCell(region, grid: grid)]
+            add(kind, title, String(format: "%@, about %@ km²", englishName(biome), rounded(areaKm2)),
+                cell: centralCell(region, grid: grid))
+        }
+        if f.climate.temperature.count == n, !land.isEmpty {
+            let hot = land.max { f.climate.temperature[$0] < f.climate.temperature[$1] }!
+            let cold = land.min { f.climate.temperature[$0] < f.climate.temperature[$1] }!
+            add(.hottest, "Hottest land", String(format: "Mean %.0f °C", f.climate.temperature[hot]), cell: hot)
+            add(.coldest, "Coldest land", String(format: "Mean %.0f °C", f.climate.temperature[cold]), cell: cold)
+        }
+        return out
+    }
+
+    /// Mean cell area; the cube grid is close enough to equal-area for estimates.
+    static func cellAreaKm2(spec: PlanetSpec, grid: CubeGrid) -> Double {
+        4 * .pi * spec.radiusKm * spec.radiusKm / Double(grid.cellCount)
+    }
+
+    /// Largest 8-connected set of cells that satisfy `predicate`.
+    static func largestRegion(n: Int, neighbours nb: [Int32], where predicate: (Int) -> Bool) -> [Int]? {
+        var seen = [Bool](repeating: false, count: n)
+        var best: [Int] = []
+        for start in 0..<n where !seen[start] && predicate(start) {
+            var region: [Int] = [], stack = [start]
+            seen[start] = true
+            while let c = stack.popLast() {
+                region.append(c)
+                for k in 0..<8 {
+                    let d = Int(nb[c * 8 + k])
+                    if !seen[d] && predicate(d) { seen[d] = true; stack.append(d) }
+                }
+            }
+            if region.count > best.count { best = region }
+        }
+        return best.isEmpty ? nil : best
+    }
+
+    /// The region's cell closest to its mean direction (inside the region, even for crescents).
+    static func centralCell(_ cells: [Int], grid: CubeGrid) -> Int {
+        let mean = cells.reduce(SIMD3<Double>.zero) { $0 + grid.direction($1) }
+        let m = simd_length(mean) > 0 ? simd_normalize(mean) : grid.direction(cells[0])
+        return cells.max { simd_dot(grid.direction($0), m) < simd_dot(grid.direction($1), m) }!
+    }
+
+    static func rounded(_ v: Double) -> String {
+        guard v >= 100 else { return String(format: "%.0f", v) }
+        let p = pow(10, floor(log10(v)) - 1)
+        return ((v / p).rounded() * p).formatted(.number.precision(.fractionLength(0)))
+    }
+
+    /// PlanetKit's biome names are Swedish; the app's interface is English.
+    static func englishName(_ b: Biome) -> String {
+        switch b {
+        case .ocean: "Ocean"
+        case .seaIce: "Sea ice"
+        case .iceSheet: "Ice sheet"
+        case .tundra: "Tundra"
+        case .borealForest: "Boreal forest"
+        case .temperateForest: "Temperate forest"
+        case .temperateRainforest: "Temperate rainforest"
+        case .grassland: "Grassland"
+        case .shrubland: "Shrubland"
+        case .desert: "Desert"
+        case .savanna: "Savanna"
+        case .tropicalForest: "Tropical dry forest"
+        case .tropicalRainforest: "Tropical rainforest"
+        case .alpine: "Alpine"
+        case .barren: "Barren ground"
+        }
+    }
+}
+
+@MainActor
+extension PlanetModel {
+    /// Remarkable places for the current spec; empty until the global layer is ready.
+    var pointsOfInterest: [PointOfInterest] {
+        guard let r = renderer, let f = r.globalFields else { return [] }
+        if let cached = poiCache, cached.spec == spec { return cached.points }
+        let points = PlanetSurvey.points(spec: spec, fields: f)
+        poiCache = (spec, points)
+        return points
+    }
+
+    /// Flies the orbit camera over a place: it fills the middle of the view, north up.
+    /// Stops the rotation so the place stays under the camera.
+    func visit(_ point: PointOfInterest) {
+        guard let r = renderer else { return }
+        if standing != nil { returnToOrbit(animated: false) }
+        spin = false
+        let d = r.worldDirection(of: point.coordinate)
+        r.camera.free = simd_quatd(ix: 0, iy: 0, iz: 0, r: 1)
+        r.camera.pitch = asin(min(max(d.y, -1), 1))
+        r.camera.yaw = atan2(d.z, d.x)
+        r.camera.altitude = min(r.camera.altitude, 0.6)
+        selectedPOI = point.id
+    }
+
+    /// Marker positions in view points for the places on the visible hemisphere.
+    func poiScreenPositions(viewSize: CGSize) -> [(PointOfInterest, CGPoint)] {
+        guard let r = renderer, viewSize.width > 0, r.surface == nil else { return [] }
+        let m = r.cameraMatrices(size: viewSize)
+        return pointsOfInterest.compactMap { p in
+            let w = r.worldDirection(of: p.coordinate)
+            // Visible when the camera is above the tangent plane of the point.
+            guard simd_dot(m.position, w) > 1.0, let s = m.project(w, viewSize: viewSize) else { return nil }
+            return (p, s)
+        }
+    }
+}
+
+/// Markers over the planet view for the places on the visible side; click to visit.
+struct POIOverlay: View {
+    @ObservedObject var model: PlanetModel
+
+    var body: some View {
+        if model.showPOIMarkers && model.globalLayerReady {
+            GeometryReader { geo in
+                // The camera moves without publishing; redraw at a modest rate.
+                TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
+                    ZStack(alignment: .topLeading) {
+                        ForEach(model.poiScreenPositions(viewSize: geo.size), id: \.0.id) { point, at in
+                            POIMarker(point: point, selected: model.selectedPOI == point.id) { model.visit(point) }
+                                .position(at)
+                        }
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+                }
+            }
+        }
+    }
+}
+
+struct POIMarker: View {
+    let point: PointOfInterest
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: point.kind.symbol)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 20, height: 20)
+                .background(selected ? Color.accentColor : Color.black.opacity(0.55), in: Circle())
+                .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .help("\(point.title): \(point.detail)")
+        .accessibilityLabel(point.title)
+    }
+}
+
+/// Inspector section: the survey's places, each a button that flies there.
+struct PointsOfInterestSection: View {
+    @ObservedObject var model: PlanetModel
+
+    var body: some View {
+        InspectorSection("Places", symbol: "mappin.and.ellipse") {
+            CompactToggle("Markers on the planet", $model.showPOIMarkers,
+                          help: "Show the places as markers on the visible side of the planet")
+            let points = model.pointsOfInterest
+            if !model.globalLayerReady {
+                InspectorNote("Surveying the surface…")
+            } else if points.isEmpty {
+                InspectorNote("No surface to survey on this world.")
+            }
+            ForEach(points) { p in
+                Button { model.visit(p) } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Image(systemName: p.kind.symbol).frame(width: 16)
+                            .foregroundStyle(model.selectedPOI == p.id ? Color.accentColor : .secondary)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(p.title).font(.system(size: 11, weight: .medium))
+                            Text("\(p.detail) · \(p.coordinateText)").font(.system(size: 10)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Fly to \(p.title.lowercased())")
+            }
+        }
+    }
+}

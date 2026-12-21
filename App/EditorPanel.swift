@@ -17,6 +17,7 @@ struct EditorPanel: View {
                     TerrainSection(model: model)
                     WaterIceSection(model: model)
                     CivilisationSection(model: model)
+                    PointsOfInterestSection(model: model)
                 }
                 AtmosphereSection(model: model)
                 OrbitLightSection(model: model)
@@ -101,6 +102,8 @@ struct ClassificationSection: View {
             HStack(spacing: 4) {
                 Button("Open…") { _ = model.openPlanet() }
                 Button("Save…") { model.savePlanet() }
+                Button("Report…") { model.showReport = true }
+                    .help("Expedition report: what a survey team would write about this planet")
                 Spacer()
                 Button("Revert to preset") { model.revertToPreset() }
                     .help("All sliders back to the values for \(model.spec.fab.description), keeping name and seed")

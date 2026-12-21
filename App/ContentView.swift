@@ -38,6 +38,7 @@ struct ContentView: View {
         }
         .background(SystemDocumentWindowGuard(model: systemModel))
         .sheet(isPresented: $systemModel.showForgeSheet) { ForgeSystemSheet(model: systemModel) }
+        .sheet(isPresented: $model.showReport) { ExpeditionReportSheet(model: model) }
         .navigationTitle(nav.mode.title)
         .navigationSubtitle(subtitle)
     }
@@ -50,6 +51,7 @@ struct ContentView: View {
             case .planet:
                 ZStack(alignment: .topLeading) {
                     PlanetView(model: model)
+                    POIOverlay(model: model)
                     StatsOverlay(model: model)
                 }
             case .map: MapView(model: model)

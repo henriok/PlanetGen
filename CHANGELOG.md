@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Planet: Places in the inspector lists up to ten remarkable spots found
+  on the surface (highest summit, deepest trench, great river mouth,
+  largest lake, city, forest, desert and ice sheet, hottest and coldest
+  land). Click a place, or its marker on the globe, to fly there.
+- Planet ▸ Expedition Report… (⇧⌘R) writes a few paragraphs about the
+  planet as a survey team would, with links to its places; copy it or
+  export it as Markdown.
+- Help: new pages for the Planet, Star System, Star Close-up and Black
+  Holes views, with pictures from each view and short explanations of
+  the science behind them (scattering, the habitable zone, resonances,
+  variable stars, convection, gravitational lensing).
+
 ## [0.11.0] (12) – 2026-12-21
 
 ### Added

@@ -8,6 +8,7 @@ enum ControlDocs {
             .init(name: "Name", text: "Free text, saved with the planet. Keep a catalogue name to revert to that body."),
             .init(name: "Seed", text: "Hexadecimal number behind all randomness. The same code and seed always give the same planet. The dice picks a new seed (⌘R)."),
             .init(name: "Open… / Save…", text: "Planets are small .planet documents (code, seed and all slider values). Finder shows them with Quick Look previews."),
+            .init(name: "Report…", text: "Expedition report: a few paragraphs about the planet as a survey team would write them, with links to its places (⇧⌘R)."),
             .init(name: "Revert to preset", text: "All sliders back to the preset, keeping name and seed. Catalogue bodies return to their own look, other planets to the FAB class defaults.")
         ]),
         .init(title: "Terrain", symbol: "mountain.2", note: "Solid bodies and F:N.", controls: [
@@ -26,6 +27,10 @@ enum ControlDocs {
         .init(title: "Civilisation", symbol: "building.2", note: "Folded by default.", controls: [
             .init(name: "Population", text: "Share of habitable land that is settled. Drives the number and size of cities, roads, farmland and night lights."),
             .init(name: "Tech level", text: "Night light character: 0 is fire and lamps (dim, orange), 1 electric (bright, white).")
+        ]),
+        .init(title: "Places", symbol: "mappin.and.ellipse", note: "Solid bodies; appears when the surface survey is done.", controls: [
+            .init(name: "Markers on the planet", text: "Shows the places as markers on the visible side of the globe. Click a marker to fly there."),
+            .init(name: "Place list", text: "Up to ten remarkable places: highest summit, deepest trench, great river mouth, largest lake, city, forest, desert and ice sheet, hottest and coldest land. Click one to fly there; the rotation stops so it stays in view.")
         ]),
         .init(title: "Giant", symbol: "circle.hexagongrid", note: "Replaces Terrain, Water & life and Civilisation for Q–W and F:O.", controls: [
             .init(name: "Radius (km)", text: "Jupiter 69 911, Saturn 58 232, Neptune 24 622."),
@@ -69,6 +74,7 @@ enum ControlDocs {
         ("Scroll or pinch", "Zoom from orbit down to the ground"),
         ("⌘L", "Stand on the surface where the view is centred, or back to orbit. On the ground: drag to look, scroll to change eye height, W A S D or arrows to walk, Esc to leave"),
         ("⌘R", "New seed"),
+        ("⇧⌘R", "Expedition report for the current planet"),
         ("⌘O / ⌘S", "Open or save a planet"),
         ("⌘Z / ⇧⌘Z", "Undo and redo slider changes"),
         ("⌘1 – ⌘5", "Switch view: Planet, Map, Star System, Star Close-up, Black Holes (also in the sidebar and the View menu)"),

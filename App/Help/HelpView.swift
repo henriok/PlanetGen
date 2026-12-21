@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Help window (Help ▸ PlanetGen Help, ⌘?): FAB system, controls and navigation.
+/// Help window (Help ▸ PlanetGen Help, ⌘?): FAB system, the views and their science, controls and navigation.
 struct HelpView: View {
     enum Page: String, CaseIterable, Identifiable {
         case overview = "FAB overview"
@@ -10,6 +10,10 @@ struct HelpView: View {
         case rules = "Rules and examples"
         case controls = "Inspector controls"
         case navigation = "Navigation and shortcuts"
+        case planetView = "Planet, places and reports"
+        case systemView = "Star systems"
+        case starView = "Star close-up"
+        case blackHoleView = "Black holes"
         var id: String { rawValue }
 
         var symbol: String {
@@ -21,6 +25,10 @@ struct HelpView: View {
             case .rules: "checklist"
             case .controls: "slider.horizontal.3"
             case .navigation: "keyboard"
+            case .planetView: "mappin.and.ellipse"
+            case .systemView: "circle.circle"
+            case .starView: "sun.max"
+            case .blackHoleView: "circle.fill"
             }
         }
     }
@@ -32,6 +40,11 @@ struct HelpView: View {
             List(selection: $page) {
                 Section("FAB system") {
                     ForEach([Page.overview, .physical, .atmosphere, .biology, .rules]) { p in
+                        Label(p.rawValue, systemImage: p.symbol).tag(p)
+                    }
+                }
+                Section("Views and the science") {
+                    ForEach([Page.planetView, .systemView, .starView, .blackHoleView]) { p in
                         Label(p.rawValue, systemImage: p.symbol).tag(p)
                     }
                 }
@@ -68,6 +81,10 @@ struct HelpView: View {
         case .rules: HelpRulesPage()
         case .controls: HelpControlsPage()
         case .navigation: HelpNavigationPage()
+        case .planetView: HelpPlanetViewPage()
+        case .systemView: HelpSystemViewPage()
+        case .starView: HelpStarViewPage()
+        case .blackHoleView: HelpBlackHoleViewPage()
         }
     }
 }
