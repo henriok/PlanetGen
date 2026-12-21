@@ -34,6 +34,7 @@ enum ExpeditionWriter {
         var sections: [ExpeditionReport.Section] = []
         sections.append(.init(heading: "Approach", text: approach(spec, gravity: gravity)))
         if !fab.isGiant { sections.append(.init(heading: "Surface", text: surface(spec, places: places))) }
+        else { sections.append(.init(heading: "Weather", text: weather(spec, places: places))) }
         sections.append(.init(heading: "Air and sky", text: air(spec)))
         if let life = life(spec, places: places) { sections.append(.init(heading: "Life", text: life)) }
         if !places.isEmpty { sections.append(.init(heading: "Places to visit", text: placeList(places))) }
@@ -69,8 +70,14 @@ extension ExpeditionWriter {
             : earth < 0.85 ? String(format: "%.0f%% of Earth's width", earth * 100) : "close to Earth's size"
         var text = "From orbit the team measured a radius of \(size), \(scale)."
         if s.fab.isGiant {
+            let chem = GiantSurvey.chemistry(s)
             text += " There is no surface to land on: the probes fell through banded cloud decks into ever denser gas."
-            if s.hasRings { text += " A ring system circles the equator out to \(String(format: "%.1f", s.ringOuterRadii)) planetary radii." }
+            text += String(format: " %@ world: the cloud tops measure about %.0f K (%.0f °C).", chem.regime,
+                           GiantSurvey.cloudTopK(s), GiantSurvey.cloudTopK(s) - 273.15)
+            if s.hasRings {
+                text += String(format: " A ring system of ice and rock circles the equator from %.1f to %.1f planetary radii.",
+                               s.ringInnerRadii, s.ringOuterRadii)
+            }
             if s.fab.physical == "W" { text += " The body glows faintly by its own heat, a failed star rather than a planet." }
         } else {
             text += String(format: " Gravity at the surface is about %.2f g, ", g)
@@ -110,12 +117,34 @@ extension ExpeditionWriter {
         return parts.joined(separator: " ")
     }
 
+    static func weather(_ s: PlanetSpec, places: [PointOfInterest]) -> String {
+        var parts: [String] = []
+        let storms = places.filter { $0.kind == .storm }
+        parts.append(s.fab.kind == .iceGiant
+            ? "The bands are faint under the haze, but the winds are the fastest in any planetary atmosphere."
+            : "Light zones of rising gas alternate with dark belts of sinking gas, sheared by jets that blow east and west in turn.")
+        if let big = storms.first {
+            parts.append("The largest storm, the \(big.title.lowercased()) at \(big.coordinateText), is \(big.detail.lowercasedFirst).")
+        }
+        if storms.count > 1 { parts.append("The team charted \(storms.count - 1) smaller storms drifting along the band edges.") }
+        if s.fab.physical == "V" {
+            parts.append("The tight orbit keeps one side facing the star; winds carry the heat round to the night side, which glows a dull red.")
+        }
+        if s.fab.physical == "W" { parts.append("Convection cells as large as continents churn up from the hot interior.") }
+        return parts.joined(separator: " ")
+    }
+
     static func air(_ s: PlanetSpec) -> String {
         let a = FABCode.atmosphereDescriptions[s.fab.atmosphere] ?? "unknown"
         var text = "Atmosphere class \(s.fab.atmosphere): \(a.lowercasedFirst)."
         let d = s.atmosphereDensity
         if s.fab.isGiant {
+            let chem = GiantSurvey.chemistry(s)
+            text += " The gas is \(chem.gas). The visible clouds are \(chem.clouds)."
             text += " Winds race along the bands; the deeper probes were crushed long before reaching anything solid."
+            if s.aurora > 0.05 { text += " Auroras glow violet around both poles, the light of hydrogen struck by charged particles." }
+            if s.haze > 0.4 { text += " A thick haze tints the light." }
+            return text
         } else if d < 0.02 {
             text += " The sky is black even at noon and the stars stay visible in daylight."
         } else if d < 0.5 {
@@ -198,7 +227,7 @@ struct ExpeditionReportSheet: View {
                             }
                         }
                     }
-                    if !model.globalLayerReady {
+                    if !model.placesReady {
                         Text("The surface survey is still running; places appear when it is done.")
                             .font(.system(size: 11)).foregroundStyle(.tertiary)
                     }

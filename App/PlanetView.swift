@@ -229,6 +229,8 @@ final class PlanetModel: ObservableObject {
 
     /// True once rivers, climate and biomes for the current spec are on the GPU.
     @Published var globalLayerReady = false
+    /// Places can be listed: giants need no global layer (their places come from the spec).
+    var placesReady: Bool { globalLayerReady || spec.fab.isGiant || spec.fab.isProtoplanet && spec.fab.kind == .gasGiant }
     /// Survey of remarkable places, keyed by the spec it was computed for.
     var poiCache: (spec: PlanetSpec, points: [PointOfInterest])?
     /// Last visited place, highlighted in the list and on the planet.

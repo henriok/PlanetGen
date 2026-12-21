@@ -71,14 +71,50 @@ extension SelfTest {
 
         print("Places on FAC: " + points.map { "\($0.title) (\($0.detail))" }.joined(separator: "; "))
 
-        // Giants have no surface; airless worlds still get relief.
+        // Giants: storms, aurora and rings instead of surface places.
         model.apply(PlanetSpec.preset(FABCode("TFA")!))
-        if !model.pointsOfInterest.isEmpty { report += "Places: a gas giant has places\n" }
+        let jovian = model.pointsOfInterest
+        if !jovian.contains(where: { $0.title == "Great red storm" }) || !jovian.contains(where: { $0.kind == .aurora }) {
+            report += "Places: Jupiter-like giant lacks red storm or aurora (\(jovian.map(\.title)))\n"
+        }
+        if let red = jovian.first(where: { $0.title == "Great red storm" }) {
+            // The marker sits on the drawn storm: find the reddest spot in PlanetKit's colour map.
+            let sum = r.summary(mapWidth: 1024)
+            var best = (score: -1.0, dir: SIMD3<Double>(1, 0, 0))
+            for y in 0..<sum.mapHeight { for x in 0..<sum.mapWidth {
+                let i = (y * sum.mapWidth + x) * 4
+                let score = Double(sum.map[i]) - Double(sum.map[i + 2])
+                guard score > best.score else { continue }
+                // Map pixel to the shader direction (z = cos·sin), then to the planet frame (z = −cos·sin).
+                let lo = (Double(x) + 0.5) / Double(sum.mapWidth) * 2 * .pi - .pi
+                let la = .pi / 2 - (Double(y) + 0.5) / Double(sum.mapHeight) * .pi
+                best = (score, SIMD3(cos(la) * cos(lo), sin(la), cos(la) * sin(lo)))
+            } }
+            let off = acos(min(simd_dot(best.dir, red.direction), 1)) * 180 / .pi
+            if off > 8 { report += String(format: "Places: red storm marker %.1f° from the drawn storm\n", off) }
+            print(String(format: "Red storm marker is %.1f° from the reddest drawn spot", off))
+            model.visit(red)
+            r.camera.altitude = 1.2
+            try r.capturePNG(to: outputDir.appendingPathComponent("places-giant-storm.png"), width: 800, height: 500, maxFrames: 60)
+        }
+        print("Places on TFA: " + jovian.map { "\($0.title) (\($0.coordinateText))" }.joined(separator: "; "))
         let giant = model.expeditionReport
-        if giant.sections.contains(where: { $0.heading == "Surface" }) || !giant.markdown.contains("no surface") {
-            report += "Report: gas giant report describes a surface\n"
+        if giant.sections.contains(where: { $0.heading == "Surface" }) || !giant.markdown.contains("no surface")
+            || !giant.markdown.contains("helium") || !giant.markdown.contains(" K (") {
+            report += "Report: gas giant report lacks composition or temperature\n"
         }
         try giant.markdown.write(to: outputDir.appendingPathComponent("report-TFA.md"), atomically: true, encoding: .utf8)
+        for code in ["SFA", "QFA", "VFA"] {
+            model.apply(PlanetSpec.preset(FABCode(code)!))
+            let places = model.pointsOfInterest
+            if code == "SFA" && !places.contains(where: { $0.kind == .rings }) { report += "Places: Saturn-like giant without rings\n" }
+            if code == "SFA", let ring = places.first(where: { $0.kind == .rings }) {
+                model.visit(ring)
+                try r.capturePNG(to: outputDir.appendingPathComponent("places-giant-rings.png"), width: 800, height: 500, maxFrames: 60)
+            }
+            try model.expeditionReport.markdown.write(to: outputDir.appendingPathComponent("report-\(code).md"),
+                                                      atomically: true, encoding: .utf8)
+        }
         model.apply(PlanetSpec.preset(FABCode("ACA")!))
         _ = try r.captureImage(width: 64, height: 64, maxFrames: 4)
         let moon = model.pointsOfInterest

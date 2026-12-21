@@ -11,9 +11,14 @@ All notable changes to this project are documented here. The format follows
   on the surface (highest summit, deepest trench, great river mouth,
   largest lake, city, forest, desert and ice sheet, hottest and coldest
   land). Click a place, or its marker on the globe, to fly there.
+  Gas and ice giants get places in the sky instead: the great storms,
+  the auroral ovals and the ring system, placed where they are drawn.
 - Planet ▸ Expedition Report… (⇧⌘R) writes a few paragraphs about the
   planet as a survey team would, with links to its places; copy it or
-  export it as Markdown.
+  export it as Markdown. For giants it covers the weather and storms,
+  what the atmosphere is made of, which clouds form at the cloud-top
+  temperature (cold ammonia, frigid methane, hot silicate and iron) and
+  whether the world is a hot Jupiter.
 - Help: new pages for the Planet, Star System, Star Close-up and Black
   Holes views, with pictures from each view and short explanations of
   the science behind them (scattering, the habitable zone, resonances,

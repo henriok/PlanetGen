@@ -10,6 +10,7 @@ import SwiftUI
 struct PointOfInterest: Identifiable, Equatable {
     enum Kind: String, CaseIterable {
         case summit, trench, river, lake, city, desert, forest, ice, hottest, coldest, crater
+        case storm, aurora, rings
 
         var symbol: String {
             switch self {
@@ -24,6 +25,9 @@ struct PointOfInterest: Identifiable, Equatable {
             case .hottest: "thermometer.sun"
             case .coldest: "thermometer.snowflake"
             case .crater: "circle.dashed"
+            case .storm: "hurricane"
+            case .aurora: "sparkles"
+            case .rings: "circle.circle"
             }
         }
     }
@@ -181,8 +185,10 @@ enum PlanetSurvey {
 extension PlanetModel {
     /// Remarkable places for the current spec; empty until the global layer is ready.
     var pointsOfInterest: [PointOfInterest] {
-        guard let r = renderer, let f = r.globalFields else { return [] }
         if let cached = poiCache, cached.spec == spec { return cached.points }
+        let giant = GiantSurvey.points(spec: spec)
+        if !giant.isEmpty { poiCache = (spec, giant); return giant }
+        guard let r = renderer, let f = r.globalFields else { return [] }
         let points = PlanetSurvey.points(spec: spec, fields: f)
         poiCache = (spec, points)
         return points
@@ -198,7 +204,9 @@ extension PlanetModel {
         r.camera.free = simd_quatd(ix: 0, iy: 0, iz: 0, r: 1)
         r.camera.pitch = asin(min(max(d.y, -1), 1))
         r.camera.yaw = atan2(d.z, d.x)
-        r.camera.altitude = min(r.camera.altitude, 0.6)
+        r.camera.altitude = point.kind == .rings
+            ? max(r.camera.altitude, Double(spec.ringOuterRadii) * 1.6)
+            : min(r.camera.altitude, 0.6)
         selectedPOI = point.id
     }
 
@@ -220,7 +228,7 @@ struct POIOverlay: View {
     @ObservedObject var model: PlanetModel
 
     var body: some View {
-        if model.showPOIMarkers && model.globalLayerReady {
+        if model.showPOIMarkers && model.placesReady {
             GeometryReader { geo in
                 // The camera moves without publishing; redraw at a modest rate.
                 TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
@@ -266,10 +274,10 @@ struct PointsOfInterestSection: View {
             CompactToggle("Markers on the planet", $model.showPOIMarkers,
                           help: "Show the places as markers on the visible side of the planet")
             let points = model.pointsOfInterest
-            if !model.globalLayerReady {
+            if !model.placesReady {
                 InspectorNote("Surveying the surface…")
             } else if points.isEmpty {
-                InspectorNote("No surface to survey on this world.")
+                InspectorNote("Nothing to survey on this world.")
             }
             ForEach(points) { p in
                 Button { model.visit(p) } label: {
