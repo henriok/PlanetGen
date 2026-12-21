@@ -3,6 +3,20 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.11.0</title>
+            <pubDate>Mon, 21 Dec 2026 12:08:59 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>12</sparkle:version>
+            <sparkle:shortVersionString>0.11.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Pluto, Charon and their four small moons are back in Sol, next to the eight planets.
+- New System from Star… (⇧⌘N) builds a whole planetary system from a star with PlanetForge – the same star gives the same planets as in Galaxy Simulator.
+- Double-click a .planetsystem or .planet file in Finder, or drop it on the Dock icon, to open it.
+- Fixed a window update loop that could freeze the Star System view.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.11.0/PlanetGen-0.11.0.zip" length="6786793" type="application/octet-stream" sparkle:edSignature="KNqVkeI0LtZ0DK9mbS9UBb2qLYW++823xONfFKBNNhF/XTgUXJzOrmCu8H5EfdGftCPZ5svgE+bvRDiBJsHTBg=="/>
+        </item>
+        <item>
             <title>0.10.0</title>
             <pubDate>Mon, 21 Dec 2026 07:29:48 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
