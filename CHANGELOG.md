@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] (12) – 2026-12-21
+
 ### Added
 - Star System: Sol includes the dwarf planet Pluto, its moon Charon and
   their four small moons alongside the eight planets (also in Sol with
@@ -16,6 +18,10 @@ All notable changes to this project are documented here. The format follows
 - Double-click a .planetsystem file in Finder, or drop it on the Dock icon,
   to open it in the Star System view; .planet files open in the planet
   editor. Files opened at launch wait for the window.
+
+### Fixed
+- The window's edited marker is set only when it changes, so SwiftUI
+  updates cannot start the window-title loop that froze 0.8.
 
 ## [0.10.0] (11) – 2026-12-20
 
