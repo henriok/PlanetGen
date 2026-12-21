@@ -131,9 +131,9 @@ private final class SystemWindowCloseGuard: NSObject, NSWindowDelegate {
 
 @MainActor
 final class SystemModel: ObservableObject {
-    @Published private(set) var system: PlanetSystem = .sol
+    @Published private(set) var system: PlanetSystem = SystemSample.sol.system
     @Published private(set) var documentURL: URL?
-    @Published private(set) var savedSystem: PlanetSystem = .sol
+    @Published private(set) var savedSystem: PlanetSystem = SystemSample.sol.system
     var isDirty: Bool { system != savedSystem }
     @Published var focused: Int?
     /// Barycentre the camera holds (e.g. "pluto-charon"); exclusive with `focused`.
@@ -148,7 +148,7 @@ final class SystemModel: ObservableObject {
     let renderer: SystemRenderer?
 
     init() {
-        renderer = MTLCreateSystemDefaultDevice().flatMap { try? SystemRenderer(device: $0, system: .sol) }
+        renderer = MTLCreateSystemDefaultDevice().flatMap { try? SystemRenderer(device: $0, system: SystemSample.sol.system) }
         // The zone itself shows which planets lie in it; the bodies list marks them.
         renderer?.showsHabitableMarkers = false
         buildMs = renderer?.buildMs ?? 0
@@ -171,7 +171,7 @@ final class SystemModel: ObservableObject {
         }
     }
 
-    func resetToSol() { loadSample(.sol) }
+    func resetToSol() { loadSample(SystemSample.sol.system) }
 
     func loadSample(_ sample: PlanetSystem) {
         guard confirmDiscardChanges(), load(sample) else { return }
@@ -267,21 +267,36 @@ final class SystemModel: ObservableObject {
         let p = NSOpenPanel()
         p.allowedContentTypes = [UTType(importedAs: PlanetSystemDocument.typeIdentifier), .json]
         guard p.runModal() == .OK, let url = p.url else { return }
+        open(url)
+    }
+
+    /// Reads a system file (Open panel, Finder, Dock). Returns false when
+    /// the file could not be read or the user kept unsaved changes.
+    @discardableResult
+    func open(_ url: URL) -> Bool {
         do {
-            let data = try Data(contentsOf: url)
-            // Legacy raw system JSON remains readable; versioned envelopes must validate.
-            let header = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            let s = header?["format"] != nil
-                ? try PlanetSystemDocument.decode(data).system
-                : try JSONDecoder().decode(PlanetSystem.self, from: data)
+            let s = try Self.readSystem(Data(contentsOf: url))
             // Decode first so an unreadable file never triggers a discard prompt.
-            guard confirmDiscardChanges(), load(s) else { return }
+            guard confirmDiscardChanges(), load(s) else { return false }
             documentURL = url
             savedSystem = system
+            return true
         } catch {
             NSAlert(error: error).runModal()
+            return false
         }
     }
+
+    /// Versioned `.planetsystem` envelopes must validate; legacy raw system JSON remains readable.
+    nonisolated static func readSystem(_ data: Data) throws -> PlanetSystem {
+        let header = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        return header?["format"] != nil
+            ? try PlanetSystemDocument.decode(data).system
+            : try JSONDecoder().decode(PlanetSystem.self, from: data)
+    }
+
+    /// Shows File ▸ New System from Star… (PlanetForge).
+    @Published var showForgeSheet = false
 
     @discardableResult
     func save(asNewFile: Bool = false) -> Bool {
@@ -369,6 +384,8 @@ struct SystemToolbarButtons: View {
                 if i > 0 { Divider() }
                 ForEach(group) { sample in Button(sample.rawValue) { model.loadSample(sample.system) } }
             }
+            Divider()
+            Button("New System from Star…") { model.showForgeSheet = true }
         } label: { Label("Samples", systemImage: "sparkles") }
             .help("Load a sample system: Sol, debris disks, variable stars")
         Button { model.open() } label: { Label("Open System…", systemImage: "folder") }

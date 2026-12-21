@@ -37,6 +37,7 @@ struct ContentView: View {
             }
         }
         .background(SystemDocumentWindowGuard(model: systemModel))
+        .sheet(isPresented: $systemModel.showForgeSheet) { ForgeSystemSheet(model: systemModel) }
         .navigationTitle(nav.mode.title)
         .navigationSubtitle(subtitle)
     }

@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Star System: Sol includes the dwarf planet Pluto, its moon Charon and
+  their four small moons alongside the eight planets (also in Sol with
+  belts).
+- File ▸ New System from Star… (⇧⌘N) builds a planetary system from a
+  star's temperature, luminosity, mass and id with PlanetKit's PlanetForge;
+  the same star gives the same planets as in Galaxy Simulator.
+- Double-click a .planetsystem file in Finder, or drop it on the Dock icon,
+  to open it in the Star System view; .planet files open in the planet
+  editor. Files opened at launch wait for the window.
+
 ## [0.10.0] (11) – 2026-12-20
 
 ### Added

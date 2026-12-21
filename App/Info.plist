@@ -54,6 +54,20 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>PlanetDocument.icns</string>
 		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>PlanetGen Star System</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>se.wannheden.planetgen.system</string>
+			</array>
+			<key>CFBundleTypeIconFile</key>
+			<string>PlanetDocument.icns</string>
+		</dict>
 	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
@@ -62,6 +76,8 @@
 			<string>se.wannheden.planetgen.system</string>
 			<key>UTTypeDescription</key>
 			<string>PlanetGen Star System</string>
+			<key>UTTypeIconFile</key>
+			<string>PlanetDocument.icns</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.json</string>

@@ -3,6 +3,7 @@ import CoreGraphics
 import Foundation
 import Metal
 import PlanetCore
+import PlanetForge
 import PlanetRender
 import simd
 import SwiftUI
@@ -143,6 +144,8 @@ extension SelfTest {
         if br.quality != .fast { report += "Black hole quality lost on preset change\n" }
         bh.fastQuality = false
 
+        try documentChecks(model: model, outputDir: outputDir, report: &report)
+
         // One window: every view and its inspector render, and the mode persists.
         let nav = AppNavigation()
         let saved = nav.mode
@@ -160,5 +163,78 @@ extension SelfTest {
         }
         if Set(AppMode.allCases.map(\.shortcut)).count != AppMode.allCases.count { report += "View shortcuts collide\n" }
         nav.mode = saved
+    }
+
+    /// Sol with Pluto, PlanetForge systems and opening files the way Finder does (#4).
+    @MainActor
+    static func documentChecks(model: SystemModel, outputDir: URL, report: inout String) throws {
+        // Default Sol: eight planets plus Pluto–Charon; PlanetKit's own Sol stays eight.
+        let sol = SystemSample.sol.system
+        try sol.validateHierarchy()
+        let pluto = PlanetSystem.plutoCharon
+        if PlanetSystem.sol.bodies.count != 8 || sol.bodies != PlanetSystem.sol.bodies + pluto.bodies ||
+            sol.barycentres != pluto.barycentres || sol.starId != "Sol" {
+            report += "Sol sample does not hold the planets plus Pluto–Charon\n"
+        }
+        if SystemModel().system != sol { report += "Default system is not Sol with Pluto\n" }
+        let belts = SystemSample.solWithBelts.system
+        if belts.belts.isEmpty || !belts.bodies.contains(where: { $0.id == "pluto" }) {
+            report += "Sol with belts lost Pluto or its belts\n"
+        }
+        if PlanetSystemDocument(system: sol).version != 2 { report += "Sol with Pluto not written as version 2\n" }
+
+        // PlanetForge: deterministic, contract seeds, keeps the star, survives saving.
+        var form = ForgeStarForm()
+        form.name = "Kepler Test"; form.starId = "HIP 12345"
+        form.temperatureK = 5200; form.luminositySolar = 0.6; form.massSolar = 0.9; form.spectralClass = "K0V"
+        let forged = form.system
+        let forge = PlanetForge.forge(form.input)
+        if forged != form.system { report += "Forged system is not deterministic\n" }
+        if forged.starId != "HIP 12345" || forged.spectralClass != "K0V" || forged.starTemperatureK != 5200 {
+            report += "Forged system lost the star\n"
+        }
+        if forged.bodies.map(\.spec.seed) != forge.planets.map(\.seed) || forged.bodies.map(\.id) != forge.planets.map(\.id) {
+            report += "Forged system does not keep PlanetForge ids and seeds\n"
+        }
+        var empty = ForgeStarForm(); empty.name = " "; empty.starId = ""
+        if empty.isValid { report += "Forge form accepts an empty name\n" }
+        var cold = ForgeStarForm(); cold.temperatureK = 500
+        if cold.isValid { report += "Forge form accepts 500 K\n" }
+        if ForgeStarForm(from: forged).effectiveStarId != "HIP 12345" { report += "Forge form does not start from the system's star\n" }
+        model.loadSample(forged)
+        if model.system != forged || model.isDirty || model.documentURL != nil { report += "Forged system did not load as a new document\n" }
+
+        // Opening a file by URL (Finder, Dock) through the delegate's path.
+        let url = outputDir.appendingPathComponent("forged.\(PlanetSystemDocument.fileExtension)")
+        try PlanetSystemDocument(system: forged).write(to: url)
+        let planetURL = outputDir.appendingPathComponent("earth.\(PlanetDocument.fileExtension)")
+        try PlanetDocument(spec: PlanetSpec.preset(FABCode("FAC")!)).write(to: planetURL)
+        let rawURL = outputDir.appendingPathComponent("raw-system.json")
+        try JSONEncoder().encode(forged).write(to: rawURL)
+        if DocumentKind(url: url) != .system || DocumentKind(url: planetURL) != .planet || DocumentKind(url: rawURL) != .system {
+            report += "Document kind detection failed\n"
+        }
+        if DocumentKind(data: Data("{\"format\":\"other\"}".utf8)) != nil { report += "Unknown JSON detected as a document\n" }
+        model.loadSample(sol)
+        if !model.open(url) || model.system != forged || model.documentURL != url || model.isDirty {
+            report += "Opening a system file by URL failed\n"
+        }
+        if try SystemModel.readSystem(Data(contentsOf: rawURL)) != forged { report += "Raw system JSON not readable\n" }
+
+        let delegate = AppDelegate()
+        let planet = PlanetModel()
+        let nav = AppNavigation()
+        let savedMode = nav.mode
+        nav.mode = .planet
+        model.loadSample(sol)
+        // Cold launch: files arrive before the window; they open once it attaches.
+        delegate.application(NSApplication.shared, open: [url])
+        if model.system != sol { report += "Finder file opened before the window was ready\n" }
+        delegate.attach(planet: planet, system: model, nav: nav)
+        if model.system != forged || nav.mode != .system { report += "Queued Finder file did not open in the system view\n" }
+        delegate.application(NSApplication.shared, open: [planetURL])
+        if planet.spec.fab.description != "FAC" || nav.mode != .planet { report += "Finder planet file did not open in the editor\n" }
+        nav.mode = savedMode
+        model.loadSample(sol)
     }
 }

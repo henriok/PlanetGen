@@ -54,6 +54,8 @@ targets:
       - package: PlanetKit
         product: PlanetCore
       - package: PlanetKit
+        product: PlanetForge
+      - package: PlanetKit
         product: PlanetRender
       - package: AppMoverKit
       - package: UpgradeKit

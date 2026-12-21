@@ -21,8 +21,8 @@ enum SystemSample: String, CaseIterable, Identifiable {
 
     var system: PlanetSystem {
         switch self {
-        case .sol: .sol
-        case .solWithBelts: .solWithBelts
+        case .sol: Self.withPluto(.sol)
+        case .solWithBelts: Self.withPluto(.solWithBelts)
         case .plutoCharon: .plutoCharon
         case .fomalhaut: .fomalhaut
         case .vega: .vega
@@ -34,6 +34,17 @@ enum SystemSample: String, CaseIterable, Identifiable {
         case .betelgeuse: .betelgeuse
         case .algol: .algol
         }
+    }
+
+    /// Sol as the app shows it: PlanetKit's eight planets plus the Pluto–Charon
+    /// pair and its four moons. Pluto is not a planet, but it is still there.
+    /// PlanetKit's `.sol` stays eight planets (render-contract fixtures).
+    static func withPluto(_ base: PlanetSystem) -> PlanetSystem {
+        var system = base
+        let pluto = PlanetSystem.plutoCharon
+        system.bodies += pluto.bodies
+        system.barycentres += pluto.barycentres
+        return system
     }
 
     /// Menu groups: planetary systems, disks, variable stars.

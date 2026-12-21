@@ -313,6 +313,12 @@ final class PlanetModel: ObservableObject {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.planetDocument, .json]
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        return openPlanet(url)
+    }
+
+    /// Reads a `.planet` file (Open panel, Finder, Dock); returns its FAB code when loaded.
+    @discardableResult
+    func openPlanet(_ url: URL) -> String? {
         do {
             let doc = try PlanetDocument.decode(try Data(contentsOf: url))
             if let error = doc.spec.findings.errors.first {

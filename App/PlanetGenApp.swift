@@ -8,6 +8,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // One updater for the whole app; views observe it through the environment.
     let updater = Updater()
     weak var systemModel: SystemModel?
+    weak var planetModel: PlanetModel?
+    weak var nav: AppNavigation?
+    /// Files from Finder that arrived before the window's models were attached (cold launch).
+    private var pendingURLs: [URL] = []
+
+    /// Called once the main window exists; opens files Finder sent before that.
+    func attach(planet: PlanetModel, system: SystemModel, nav: AppNavigation) {
+        planetModel = planet; systemModel = system; self.nav = nav
+        let urls = pendingURLs
+        pendingURLs = []
+        urls.forEach(openDocument)
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard planetModel != nil else { pendingURLs += urls; return }
+        urls.forEach(openDocument)
+    }
+
+    /// `.planetsystem` opens in the Star System view, `.planet` in the planet editor.
+    func openDocument(_ url: URL) {
+        guard let planetModel, let systemModel, let nav else { return }
+        switch DocumentKind(url: url) {
+        case .system:
+            if systemModel.open(url) { nav.mode = .system }
+        case .planet:
+            if planetModel.openPlanet(url) != nil { nav.mode = .planet }
+        case nil:
+            NSSound.beep()
+        }
+        NSApp.activate()
+    }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         systemModel?.confirmDiscardChanges() == false ? .terminateCancel : .terminateNow
@@ -63,7 +94,7 @@ struct PlanetGenApp: App {
                         starModel: starModel, blackHoleModel: blackHoleModel)
                 .environmentObject(delegate.updater)
                 .frame(minWidth: 1000, minHeight: 640)
-                .onAppear { delegate.systemModel = systemModel }
+                .onAppear { delegate.attach(planet: model, system: systemModel, nav: nav) }
         }
         .defaultSize(width: 1600, height: 1000)
         .windowToolbarStyle(.unifiedCompact)
@@ -80,6 +111,11 @@ struct PlanetGenApp: App {
             CommandGroup(replacing: .undoRedo) { UndoCommands(model: model) }
             CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .newItem) {
+                Button("New System from Star…") {
+                    nav.mode = .system
+                    systemModel.showForgeSheet = true
+                }.keyboardShortcut("n", modifiers: [.command, .shift])
+                Divider()
                 Button(focusedSystem == nil ? "Open Planet…" : "Open System…") {
                     if let focusedSystem { focusedSystem.open() } else { _ = model.openPlanet() }
                 }.keyboardShortcut("o")
