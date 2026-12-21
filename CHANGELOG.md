@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] (13) – 2026-12-21
+
 ### Added
 - Planet: Places in the inspector lists up to ten remarkable spots found
   on the surface (highest summit, deepest trench, great river mouth,
@@ -23,6 +25,12 @@ All notable changes to this project are documented here. The format follows
   Holes views, with pictures from each view and short explanations of
   the science behind them (scattering, the habitable zone, resonances,
   variable stars, convection, gravitational lensing).
+
+### Changed
+- PlanetKit 0.15.1: gas and ice giants of class Q, R and S no longer look
+  like Jupiter. Ice giants get dark spots with bright companion clouds,
+  Saturn-like giants a polar hexagon, and only Jupiter-like giants a red
+  spot. Storm places in the inspector still line up with the storms.
 
 ## [0.11.0] (12) – 2026-12-21
 

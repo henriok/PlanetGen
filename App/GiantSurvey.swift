@@ -22,9 +22,9 @@ enum GiantSurvey {
     /// Shader class index (`giantClass` as `giantColor` sees it).
     static func shaderClass(_ spec: PlanetSpec) -> Int {
         if spec.fab.isProtoplanet { return 4 }
-        let i = Array("QRSTUVW").firstIndex(of: spec.fab.physical) ?? 3
-        // PlanetKit clamps with max(giantClass, 3): Q, R and S draw like T for now.
-        return max(i, 3)
+        // 0...6 = Q...W; a giant without a class letter draws as T (Jupiter),
+        // as in PlanetKit 0.15.1 (before that Q, R and S were clamped to T).
+        return Array("QRSTUVW").firstIndex(of: spec.fab.physical) ?? 3
     }
 
     struct Storm { let direction: SIMD3<Double>; let size: Double; let red: Bool }

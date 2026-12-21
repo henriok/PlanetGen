@@ -98,6 +98,13 @@ extension SelfTest {
             try r.capturePNG(to: outputDir.appendingPathComponent("places-giant-storm.png"), width: 800, height: 500, maxFrames: 60)
         }
         print("Places on TFA: " + jovian.map { "\($0.title) (\($0.coordinateText))" }.joined(separator: "; "))
+        // PlanetKit 0.15.1 (#95): only Jupiter-like giants have a red spot; Q draws dark spots.
+        model.apply(PlanetSpec.preset(FABCode("QFA")!))
+        let icy = model.pointsOfInterest
+        if icy.contains(where: { $0.title == "Great red storm" }) || !icy.contains(where: { $0.title == "Great dark spot" }) {
+            report += "Places: Q giant storms do not match the drawn dark spots (\(icy.map(\.title)))\n"
+        }
+        model.apply(PlanetSpec.preset(FABCode("TFA")!))
         let giant = model.expeditionReport
         if giant.sections.contains(where: { $0.heading == "Surface" }) || !giant.markdown.contains("no surface")
             || !giant.markdown.contains("helium") || !giant.markdown.contains(" K (") {
