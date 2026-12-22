@@ -6,8 +6,8 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.13.1
-    CURRENT_PROJECT_VERSION: 15
+    MARKETING_VERSION: 0.13.2
+    CURRENT_PROJECT_VERSION: 16
     SWIFT_VERSION: "6.0"
     ARCHS: arm64
     # Local builds are signed ad hoc (no Team ID). With the hardened runtime,
@@ -18,7 +18,7 @@ settings:
 packages:
   PlanetKit:
     url: https://github.com/henriok/PlanetKit.git
-    minorVersion: 0.18.0
+    minorVersion: 0.18.2
   AppMoverKit:
     url: https://gitea.stendahls.net/IO-IT/AppMoverKit.git
     minorVersion: 0.3.0

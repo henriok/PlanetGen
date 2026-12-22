@@ -22,8 +22,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
+        receive(urls)
+    }
+
+    private func receive(_ urls: [URL]) {
         guard planetModel != nil else { pendingURLs += urls; return }
         urls.forEach(openDocument)
+    }
+
+    /// Files dropped on the Dock icon or opened from Finder arrive as an
+    /// "open documents" Apple event. Left to SwiftUI, it routes them to the
+    /// single `Window("main")` scene, which closes the existing main window;
+    /// with no window left the app quits. Handling the event here keeps the
+    /// window and opens the file in it (warm and cold launch alike).
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        installOpenDocumentsHandler()
+    }
+
+    /// SwiftUI installs its own handler while launching; ours is set both
+    /// before (cold launch: the event arrives during launch) and after (so it wins).
+    private func installOpenDocumentsHandler() {
+        NSAppleEventManager.shared().setEventHandler(
+            self, andSelector: #selector(handleOpenDocuments(_:withReplyEvent:)),
+            forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEOpenDocuments))
+    }
+
+    @objc private func handleOpenDocuments(_ event: NSAppleEventDescriptor, withReplyEvent reply: NSAppleEventDescriptor) {
+        guard let list = event.paramDescriptor(forKeyword: keyDirectObject) else { return }
+        let items = list.numberOfItems > 0 ? (1...list.numberOfItems).compactMap { list.atIndex($0) } : [list]
+        let urls = items.compactMap(\.fileURLValue)
+        // Let the Apple event return before any alert or discard prompt runs.
+        DispatchQueue.main.async { self.receive(urls) }
     }
 
     /// `.planetsystem` opens in the Star System view, `.planet` in the planet editor.
@@ -45,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        installOpenDocumentsHandler()
         AppAppearance.apply()
         // Headless self-test used by scripts/app-selftest.sh: renders through
         // the app's renderer, writes a PNG and frame timings, then quits.

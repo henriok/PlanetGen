@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.2] (16) – 2026-12-22
+
+### Fixed
+- The Star System view kept a whole CPU core busy (about 85–95 %) for
+  systems with moons or pairs, such as Sol with Pluto–Charon: every orbit
+  line was recalculated on every frame. PlanetKit 0.18.2 calculates them once;
+  on an M1 the same view now uses about 15–30 %.
+- Pluto–Charon (and any other pair around the star) now has its own orbit
+  ring around the Sun.
+- PlanetGen quit when a `.planetsystem` or `.planet` file was dropped on its
+  Dock icon or opened from Finder, both while running and at launch. SwiftUI
+  routed the file to the single main window and closed it, and the app quits
+  with its last window. The app now handles the open request itself and opens
+  the file in the existing window.
+
 ## [0.13.1] (15) – 2026-12-21
 
 ### Fixed
