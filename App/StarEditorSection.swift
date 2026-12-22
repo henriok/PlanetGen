@@ -50,7 +50,7 @@ struct StarEditorSection: View {
         }
     }
 
-    private var resolved: ResolvedStar? { try? resolution.get() }
+    private var resolved: ResolvedStar? { validationMessage == nil ? try? resolution.get() : nil }
 
     private var validationMessage: String? {
         for (name, text) in [("Temperature", temperature), ("Radius", radius),
@@ -60,7 +60,16 @@ struct StarEditorSection: View {
                 return "\(name): enter a positive number within the rendering range (for example 0.8)."
             }
         }
+        // The temperature field is hidden when it is derived; check what will be applied.
+        if let t = modelled ? resolvedTemperature : Double(temperature), let message = StarLimits.message(temperatureK: t, stage: stage) {
+            return message
+        }
         return nil
+    }
+
+    private var resolvedTemperature: Double? {
+        guard let stellarInput else { return nil }
+        return try? StellarModel.resolve(stage: stage, input: stellarInput).temperatureK
     }
 
     private var values: (Double, Double, Double, Double)? {
@@ -115,8 +124,8 @@ struct StarEditorSection: View {
                     Text(warning.message).font(.system(size: 10)).foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-            } else if case .failure(let failure) = resolution {
-                Text(validationMessage ?? (failure as? StellarModelError)?.code ?? failure.localizedDescription)
+            } else if let message = validationMessage ?? resolution.failureText {
+                Text(message)
                     .font(.system(size: 10)).foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -203,5 +212,38 @@ struct StarEditorSection: View {
             } catch { self.error = "Stored values retained: \((error as? StellarModelError)?.code ?? error.localizedDescription)" }
         }
         loaded = draft
+    }
+}
+
+/// Temperatures PlanetGen draws as a star. Below about 2 000 K a body is a
+/// brown dwarf (a FAB W planet here) and gives off almost no visible light; at
+/// 20 K it would be dark. Main-sequence and giant stars top out near 50 000 K
+/// (the hottest O stars). White dwarfs are born much hotter and stay visible
+/// as blue-white points. Beyond that are neutron stars and stellar remnants,
+/// which PlanetGen does not model.
+enum StarLimits {
+    static func range(for stage: StellarStage) -> ClosedRange<Double> {
+        stage == .whiteDwarf ? 3_000...150_000 : 2_000...50_000
+    }
+
+    static func message(temperatureK t: Double, stage: StellarStage) -> String? {
+        let r = range(for: stage)
+        if t < r.lowerBound {
+            return String(format: "Temperature: %.0f K is too cool for a star (minimum %.0f K). Cooler bodies are brown dwarfs, which barely glow in visible light.", t, r.lowerBound)
+        }
+        if t > r.upperBound {
+            return stage == .whiteDwarf
+                ? String(format: "Temperature: %.0f K is beyond the hottest white dwarfs (maximum %.0f K).", t, r.upperBound)
+                : String(format: "Temperature: %.0f K is hotter than any %@ (maximum %.0f K). Only stellar remnants such as neutron stars get hotter.",
+                         t, stage == .giant ? "giant" : "main-sequence star", r.upperBound)
+        }
+        return nil
+    }
+}
+
+private extension Result where Failure == Error {
+    var failureText: String? {
+        guard case .failure(let f) = self else { return nil }
+        return (f as? StellarModelError)?.code ?? f.localizedDescription
     }
 }

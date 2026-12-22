@@ -17,8 +17,8 @@ struct EditorPanel: View {
                     TerrainSection(model: model)
                     WaterIceSection(model: model)
                     CivilisationSection(model: model)
-                    PointsOfInterestSection(model: model)
                 }
+                PointsOfInterestSection(model: model)
                 AtmosphereSection(model: model)
                 OrbitLightSection(model: model)
                 ColourSection(model: model)

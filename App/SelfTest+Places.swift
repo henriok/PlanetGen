@@ -156,5 +156,32 @@ extension SelfTest {
             report += "Places: airless world places wrong (\(moon.map(\.title)))\n"
         }
         print("Places on ACA: " + moon.map(\.title).joined(separator: ", "))
+
+        // Magma ocean (F:N): no deserts or Earth-like temperatures; hot spots sit on the glow.
+        model.apply(PlanetSpec.preset(FABCode("NEA")!, seed: 0x3a074dbcac2212f7))
+        _ = try r.captureImage(width: 64, height: 64, maxFrames: 4)
+        let magma = model.pointsOfInterest
+        print("Places on NEA: " + magma.map { "\($0.title) (\($0.detail))" }.joined(separator: "; "))
+        if magma.contains(where: { [.desert, .forest, .ice, .lake, .river, .trench].contains($0.kind) }) {
+            report += "Places: magma ocean lists Earth-like places (\(magma.map(\.title)))\n"
+        }
+        for kind in [PointOfInterest.Kind.hottest, .coldest] {
+            guard let p = magma.first(where: { $0.kind == kind }),
+                  let c = Int(p.detail.split(separator: " ").first { Int($0) != nil } ?? "") else {
+                report += "Places: magma ocean lacks \(kind.rawValue) place (\(magma.map(\.detail)))\n"; continue
+            }
+            if c < 300 { report += "Places: magma ocean \(kind.rawValue) at only \(c) °C\n" }
+        }
+        if !magma.contains(where: { $0.kind == .lava }) { report += "Places: magma ocean without a magma sea\n" }
+
+        // Map labels sit where the albedo map draws the place.
+        let mapSize = CGSize(width: 2048, height: 1024)
+        for p in points {
+            let at = MapPlaces.position(of: p.coordinate, in: mapSize)
+            let lo = at.x / mapSize.width * 2 * .pi - .pi, la = .pi / 2 - at.y / mapSize.height * .pi
+            let d = SIMD3(cos(la) * cos(lo), sin(la), cos(la) * sin(lo))
+            let off = acos(min(simd_dot(d, p.direction), 1)) * 180 / .pi
+            if off > 0.5 { report += String(format: "Places: map label for %@ is %.1f° off\n", p.title, off) }
+        }
     }
 }

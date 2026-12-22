@@ -118,7 +118,7 @@ enum SelfTest {
             _ = systemEditor.load(baseline)
             if systemEditor.isDirty { report += "System baseline restoration failed\n" }
             let validSystem = systemEditor.system
-            for invalid in [Double.nan, Double.infinity, -1, 0, 1e100, 1e-100] {
+            for invalid in [Double.nan, Double.infinity, -1, 0, 1e100, 1e-100, 20, 10_000_000] {
                 do {
                     try systemEditor.updateStar(temperature: invalid, radius: 1, mass: 1,
                                                 luminosity: 1, spectralClass: "")

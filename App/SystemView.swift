@@ -225,6 +225,9 @@ final class SystemModel: ObservableObject {
                 throw StarEditError.invalidValue("Resolved star")
             }
         }
+        if let message = StarLimits.message(temperatureK: star.temperatureK, stage: star.stage) {
+            throw StarEditError.outOfRange(message)
+        }
         guard let renderer else { throw StarEditError.rendererUnavailable }
         var updated = system.applying(star, input: input)
         updated.spectralClass = spectralClass.isEmpty ? nil : spectralClass
@@ -242,6 +245,9 @@ final class SystemModel: ObservableObject {
             guard value.isFinite, value > 0, Float(value).isFinite, Float(value) > 0 else {
                 throw StarEditError.invalidValue(name)
             }
+        }
+        if let message = StarLimits.message(temperatureK: temperature, stage: system.starProvenance?.stage ?? .mainSequence) {
+            throw StarEditError.outOfRange(message)
         }
         guard let renderer else { throw StarEditError.rendererUnavailable }
         var updated = system
@@ -531,9 +537,11 @@ private struct BodyRow: View {
 enum StarEditError: LocalizedError {
     case invalidValue(String)
     case rendererUnavailable
+    case outOfRange(String)
 
     var errorDescription: String? {
         switch self {
+        case .outOfRange(let message): message
         case .invalidValue(let name): "\(name) must be a positive, finite number within the rendering range."
         case .rendererUnavailable: "The system renderer is unavailable. Changes have not been applied."
         }

@@ -6,6 +6,7 @@ import SwiftUI
 struct MapView: View {
     @ObservedObject var model: PlanetModel
     @AppStorage("map.grid") private var showGrid = true
+    @AppStorage("map.places") private var showPlaces = true
     @State private var image: CGImage?
     @State private var pending: Task<Void, Never>?
 
@@ -20,6 +21,7 @@ struct MapView: View {
                     ProgressView().controlSize(.small)
                 }
                 if showGrid { MapGrid().stroke(.white.opacity(0.25), lineWidth: 0.5) }
+                if showPlaces && model.placesReady { MapPlaces(model: model) }
             }
             .frame(width: w, height: w / 2)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -45,6 +47,7 @@ struct MapView: View {
 struct MapInspector: View {
     @ObservedObject var model: PlanetModel
     @AppStorage("map.grid") private var showGrid = true
+    @AppStorage("map.places") private var showPlaces = true
 
     var body: some View {
         InspectorScroll {
@@ -53,11 +56,13 @@ struct MapInspector: View {
                 InspectorValue("FAB code", model.spec.fab.description)
                 InspectorValue("Seed", "0x" + String(model.spec.seed, radix: 16, uppercase: true))
                 CompactToggle("30° grid", $showGrid, help: "Graticule every 30°, with the equator and prime meridian")
+                CompactToggle("Places", $showPlaces, help: "Mark the surveyed places on the map, each with a small label")
                 Text("Equirectangular projection of the whole surface. It follows the planet editor as you change it.")
                     .font(.system(size: 10)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Export PNG…") { model.exportMap() }.controlSize(.small)
             }
+            PointsOfInterestSection(model: model, showsMarkerToggle: false)
         }
     }
 }
@@ -75,5 +80,53 @@ struct MapGrid: Shape {
             p.move(to: CGPoint(x: rect.minX, y: y)); p.addLine(to: CGPoint(x: rect.maxX, y: y))
         }
         return p
+    }
+}
+
+/// The surveyed places on the flat map: an icon and a small label each.
+/// Clicking one selects it and turns the globe towards it for the Planet view.
+struct MapPlaces: View {
+    @ObservedObject var model: PlanetModel
+
+    var body: some View {
+        GeometryReader { geo in
+            ForEach(model.pointsOfInterest) { p in
+                MapPlaceLabel(point: p, selected: model.selectedPOI == p.id) { model.visit(p) }
+                    .position(Self.position(of: p.coordinate, in: geo.size))
+            }
+        }
+    }
+
+    /// Same projection as PlanetKit's `albedoMap`: x runs over the map's
+    /// longitude atan2(z, x) from −180° to 180°, north at the top. In the
+    /// planet frame east is −z, so geographic longitude grows to the left.
+    static func position(of c: GeoCoordinate, in size: CGSize) -> CGPoint {
+        let d = c.direction
+        let lon = atan2(d.z, d.x)
+        return CGPoint(x: (lon + .pi) / (2 * .pi) * size.width,
+                       y: (90 - c.latitudeDeg) / 180 * size.height)
+    }
+}
+
+struct MapPlaceLabel: View {
+    let point: PointOfInterest
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 3) {
+                Image(systemName: point.kind.symbol).font(.system(size: 9, weight: .semibold))
+                Text(point.title).font(.system(size: 10, weight: .medium)).lineLimit(1)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 5).padding(.vertical, 2)
+            .background(selected ? Color.accentColor : Color.black.opacity(0.6), in: Capsule())
+            .overlay(Capsule().stroke(.white.opacity(0.7), lineWidth: 0.5))
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .help("\(point.title): \(point.detail) · \(point.coordinateText)")
+        .accessibilityLabel(point.title)
     }
 }

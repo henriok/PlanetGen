@@ -65,7 +65,7 @@ struct ForgeStarForm: Equatable {
     var isValid: Bool {
         !effectiveStarId.isEmpty && !name.trimmingCharacters(in: .whitespaces).isEmpty &&
             [temperatureK, luminositySolar, massSolar].allSatisfy { $0.isFinite && $0 > 0 } &&
-            (2000...60000).contains(temperatureK)
+            StarLimits.range(for: .mainSequence).contains(temperatureK)
     }
 
     var input: StarInput {

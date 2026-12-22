@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.0] (17) – 2026-12-22
+
 ### Added
 - Quick Look for star systems: Finder thumbnails and the space-bar preview
   now work for `.planetsystem` files too, including systems from Galaxy
@@ -13,13 +15,27 @@ All notable changes to this project are documented here. The format follows
   its orbits, belts and habitable zone. The preview lists the star, planets,
   moons, pairs, belts and habitable zone, plus one row per body with moons
   indented.
+- The map can show the surveyed places: a "Places" switch in the map
+  inspector puts a small label with an icon and name on each place, and the
+  map inspector lists them too. Click a label to select it and turn the
+  globe there.
 
 ### Changed
+- Star temperatures are limited to what PlanetGen can draw as a star:
+  2 000–50 000 K for main-sequence stars and giants, 3 000–150 000 K for
+  white dwarfs. Colder bodies are brown dwarfs, hotter ones stellar remnants;
+  the editor explains why a value is refused.
 - Quick Look images and facts now come from PlanetKit 0.19.0
   (`DocumentSnapshot` and `PlanetFileContent`), so they match the app.
   PlanetGen's own snapshot and fact code is gone.
 
 ### Fixed
+- The Places section is shown for gas and ice giants too (storms, aurora,
+  rings); before it only appeared for rocky worlds.
+- Magma-ocean protoplanets (F:N) no longer get Earth-like places: instead of
+  "widest desert" and a hottest spot of 34 °C they list the largest magma sea,
+  crust rafts and temperatures read from the glowing melt (about
+  400–1 300 °C).
 - Thumbnails are built from the extension's drawing queue instead of
   assuming the main thread.
 

@@ -9,7 +9,7 @@ import SwiftUI
 /// in the spec (shared with Galaxy Simulator), or a spot found in the global layer.
 struct PointOfInterest: Identifiable, Equatable {
     enum Kind: String, CaseIterable {
-        case summit, trench, river, lake, city, desert, forest, ice, hottest, coldest, crater
+        case summit, trench, river, lake, city, desert, forest, ice, hottest, coldest, crater, lava
         case storm, aurora, rings
         case landmass, range, region
 
@@ -26,6 +26,7 @@ struct PointOfInterest: Identifiable, Equatable {
             case .hottest: "thermometer.sun"
             case .coldest: "thermometer.snowflake"
             case .crater: "circle.dashed"
+            case .lava: "flame"
             case .storm: "hurricane"
             case .aurora: "sparkles"
             case .rings: "circle.circle"
@@ -97,10 +98,13 @@ enum PlanetSurvey {
         return out
     }
 
-    static func points(spec: PlanetSpec, fields f: GlobalFields) -> [PointOfInterest] {
+    static func points(spec: PlanetSpec, fields f: GlobalFields, molten: [Float]? = nil) -> [PointOfInterest] {
         guard !spec.fab.isGiant else { return [] }
         let grid = f.grid, n = grid.cellCount
         guard f.heights.count == n, f.biomes.count == n else { return [] }
+        if spec.fab.physical == "N", let molten, molten.count == n {
+            return magmaPoints(spec: spec, fields: f, molten: molten)
+        }
         // Heights are in mountain-amplitude units: one unit is the peak height in km.
         let kmPerUnit = spec.mountainHeightKm
         let hasOcean = f.seaLevel > -1
@@ -162,6 +166,52 @@ enum PlanetSurvey {
             add(.coldest, "Coldest land", String(format: "Mean %.0f °C", f.climate.temperature[cold]), cell: cold)
         }
         return out
+    }
+
+    /// Places on a solid protoplanet (F:N): the climate model knows nothing of
+    /// formation heat, so temperatures and "deserts" come from the magma glow
+    /// instead. `molten` is 0 (cooled crust) … 1 (open melt) per grid cell.
+    static func magmaPoints(spec: PlanetSpec, fields f: GlobalFields, molten: [Float]) -> [PointOfInterest] {
+        let grid = f.grid, n = grid.cellCount, nb = grid.neighbours()
+        let datum = f.heights.sorted()[n / 2]
+        var out: [PointOfInterest] = []
+        func add(_ kind: PointOfInterest.Kind, _ title: String, _ detail: String, cell: Int) {
+            let c = GeoCoordinate(direction: grid.direction(cell))
+            let tooClose = out.contains {
+                acos(min(max(simd_dot($0.direction, c.direction), -1), 1)) * 180 / .pi < minSeparationDeg
+            }
+            if !tooClose && out.count < maxPoints {
+                out.append(PointOfInterest(kind: kind, title: title, detail: detail, coordinate: c))
+            }
+        }
+        if let sea = largestRegion(n: n, neighbours: nb, where: { molten[$0] > 0.6 }), sea.count > 20 {
+            let area = Double(sea.count) * cellAreaKm2(spec: spec, grid: grid)
+            add(.lava, "Largest magma sea", String(format: "Open molten rock, roughly %@ km²", rounded(area)),
+                cell: centralCell(sea, grid: grid))
+        }
+        if let raft = largestRegion(n: n, neighbours: nb, where: { molten[$0] < 0.15 }), raft.count > 20 {
+            let area = Double(raft.count) * cellAreaKm2(spec: spec, grid: grid)
+            add(.landmass, "Largest crust raft", String(format: "Dark, thin crust drifting on the melt, roughly %@ km²", rounded(area)),
+                cell: centralCell(raft, grid: grid))
+        }
+        if let top = (0..<n).max(by: { f.heights[$0] < f.heights[$1] }) {
+            add(.summit, "Highest crust", String(format: "About %.1f km above the mean surface",
+                                                 (f.heights[top] - datum) * spec.mountainHeightKm), cell: top)
+        }
+        if let hot = (0..<n).max(by: { molten[$0] < molten[$1] }) {
+            add(.hottest, "Hottest spot", String(format: "Molten silicate, about %.0f °C", magmaTemperatureC(molten[hot])), cell: hot)
+        }
+        if let cold = (0..<n).min(by: { molten[$0] < molten[$1] }) {
+            add(.coldest, "Coolest crust", String(format: "Still about %.0f °C under the steam", magmaTemperatureC(molten[cold])), cell: cold)
+        }
+        return out
+    }
+
+    /// Rough surface temperature of a magma-ocean world from the melt share:
+    /// cooled crust rafts a few hundred °C, open basaltic melt about 1 300 °C.
+    static func magmaTemperatureC(_ molten: Float) -> Float {
+        let t = 400 + 900 * min(max(molten, 0), 1)
+        return (t / 50).rounded() * 50
     }
 
     /// Mean cell area; the cube grid is close enough to equal-area for estimates.
@@ -235,9 +285,27 @@ extension PlanetModel {
             poiCache = (spec, points); return points
         }
         guard let r = renderer, let f = r.globalFields else { return authored }
-        let points = PlanetSurvey.merged(authored: authored, surveyed: PlanetSurvey.points(spec: spec, fields: f))
+        let molten = spec.fab.physical == "N" ? meltShare(on: f.grid, renderer: r) : nil
+        let points = PlanetSurvey.merged(authored: authored, surveyed: PlanetSurvey.points(spec: spec, fields: f, molten: molten))
         poiCache = (spec, points)
         return points
+    }
+
+    /// Melt share 0…1 per grid cell of a magma-ocean world, read back from the
+    /// renderer's emission map (the same glow the planet view draws).
+    func meltShare(on grid: CubeGrid, renderer r: PlanetRenderer) -> [Float]? {
+        let s = r.summary(mapWidth: 512)
+        let w = s.mapWidth, h = s.mapHeight
+        guard s.emission.count == w * h * 4 else { return nil }
+        return (0..<grid.cellCount).map { c in
+            // Summary maps: longitude −π…π left to right with d = (cos φ cos λ, sin φ, cos φ sin λ).
+            let d = grid.direction(c)
+            let lon = atan2(d.z, d.x), lat = asin(min(max(d.y, -1), 1))
+            let x = min(w - 1, max(0, Int((lon + .pi) / (2 * .pi) * Double(w))))
+            let y = min(h - 1, max(0, Int((.pi / 2 - lat) / .pi * Double(h))))
+            let red = Float(s.emission[(y * w + x) * 4]) / 255
+            return min(1, pow(red, 2.2) / 1.2)
+        }
     }
 
     /// Flies the orbit camera over a place: it fills the middle of the view, north up.
@@ -314,11 +382,14 @@ struct POIMarker: View {
 /// Inspector section: the survey's places, each a button that flies there.
 struct PointsOfInterestSection: View {
     @ObservedObject var model: PlanetModel
+    var showsMarkerToggle = true
 
     var body: some View {
         InspectorSection("Places", symbol: "mappin.and.ellipse") {
-            CompactToggle("Markers on the planet", $model.showPOIMarkers,
-                          help: "Show the places as markers on the visible side of the planet")
+            if showsMarkerToggle {
+                CompactToggle("Markers on the planet", $model.showPOIMarkers,
+                              help: "Show the places as markers on the visible side of the planet")
+            }
             let points = model.pointsOfInterest
             if !model.placesReady {
                 InspectorNote("Surveying the surface…")
