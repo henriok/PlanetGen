@@ -3,6 +3,21 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.14.0</title>
+            <pubDate>Tue, 22 Dec 2026 19:38:45 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>17</sparkle:version>
+            <sparkle:shortVersionString>0.14.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Quick Look for star systems: Finder thumbnails and the space-bar preview now work for .planetsystem files too, including Galaxy Simulator systems and black holes.
+- The map can show places: turn on "Places" in the map inspector to put a small label on each place. Click a label to turn the globe there.
+- The Places section now also appears for gas and ice giants (storms, aurora, rings).
+- Magma-ocean protoplanets get believable places: the largest magma sea, crust rafts, and temperatures of about 400–1 300 °C instead of "widest desert" and 34 °C.
+- Star temperatures are limited to real stars: 2 000–50 000 K, and up to 150 000 K for white dwarfs. The editor explains why a value is refused.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.14.0/PlanetGen-0.14.0.zip" length="7635840" type="application/octet-stream" sparkle:edSignature="5uTL/+o45+fvWf5xJUL095VnFbDaW8izNg6JqZ27OAYKZYvCqcyAjtQ695vewypA0JAiBH8S+MBUb2YB9aY1Bw=="/>
+        </item>
+        <item>
             <title>0.13.2</title>
             <pubDate>Tue, 22 Dec 2026 18:14:08 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
