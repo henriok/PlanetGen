@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] (18) – 2026-12-22
+
+### Added
+- Sol now has the large moons of its planets: the Moon, Phobos and Deimos,
+  Jupiter's four Galilean moons, Titan, Uranus's five major moons (Miranda,
+  Ariel, Umbriel, Titania, Oberon) and Triton. Each one is drawn from its
+  FAB class and orbits in its planet's equatorial plane at its real
+  distance. Triton orbits backwards. The moons PlanetKit's catalogue lacks
+  (Deimos, Ganymede, Callisto, the Uranian moons, Triton) are now in the
+  planet view's Catalogue › Sol menu too.
+
+### Changed
+- Editing a planet now updates its FAB class when the edits no longer fit
+  it: an ACA world grown to 11 000 km with a 1 bar atmosphere becomes IDA,
+  and the expedition report follows (size, gravity, air and sky). A letter
+  that still fits is kept, so small edits, presets and catalogue bodies keep
+  their code. Giants, micro bodies and protoplanets are not reclassified.
+- PlanetKit 0.21: the faint rings around small bodies in the system view
+  (at whole-system zoom, the rocky planets) are gone; tiny bodies keep a
+  minimum size so they stay visible and clickable.
+- Map place labels no longer cover the place: a dot marks the spot and a
+  short line leads to the label, which sits beside it (flipped near the map's
+  edges).
+
 ## [0.14.0] (17) – 2026-12-22
 
 ### Added

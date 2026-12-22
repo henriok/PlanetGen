@@ -36,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// with no window left the app quits. Handling the event here keeps the
     /// window and opens the file in it (warm and cold launch alike).
     func applicationWillFinishLaunching(_ notification: Notification) {
+        SolMoons.registerCatalogue()
         installOpenDocumentsHandler()
     }
 

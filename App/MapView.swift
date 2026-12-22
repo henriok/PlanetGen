@@ -83,17 +83,40 @@ struct MapGrid: Shape {
     }
 }
 
-/// The surveyed places on the flat map: an icon and a small label each.
-/// Clicking one selects it and turns the globe towards it for the Planet view.
+/// The surveyed places on the flat map: a dot on the place and a small label
+/// beside it, joined by a short leader line, so the label never covers what it
+/// names. Clicking a label selects the place and turns the globe towards it.
 struct MapPlaces: View {
     @ObservedObject var model: PlanetModel
 
     var body: some View {
         GeometryReader { geo in
-            ForEach(model.pointsOfInterest) { p in
-                MapPlaceLabel(point: p, selected: model.selectedPOI == p.id) { model.visit(p) }
-                    .position(Self.position(of: p.coordinate, in: geo.size))
+            let placed = model.pointsOfInterest.map { p in
+                let at = Self.position(of: p.coordinate, in: geo.size)
+                return (p, at, Self.labelPosition(for: at, in: geo.size))
             }
+            ZStack(alignment: .topLeading) {
+                Canvas { ctx, _ in
+                    for (_, at, label) in placed {
+                        var line = Path()
+                        line.move(to: at); line.addLine(to: label)
+                        ctx.stroke(line, with: .color(.white.opacity(0.85)), lineWidth: 1)
+                        let dot = CGRect(x: at.x - 2.5, y: at.y - 2.5, width: 5, height: 5)
+                        ctx.fill(Path(ellipseIn: dot), with: .color(.white))
+                        ctx.stroke(Path(ellipseIn: dot), with: .color(.black.opacity(0.6)), lineWidth: 0.75)
+                    }
+                }
+                .allowsHitTesting(false)
+                ForEach(placed, id: \.0.id) { p, at, label in
+                    // The leader line ends at the label's near edge.
+                    Color.clear.frame(width: 1, height: 1)
+                        .overlay(alignment: label.x >= at.x ? .leading : .trailing) {
+                            MapPlaceLabel(point: p, selected: model.selectedPOI == p.id) { model.visit(p) }
+                        }
+                        .position(label)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
         }
     }
 
@@ -105,6 +128,16 @@ struct MapPlaces: View {
         let lon = atan2(d.z, d.x)
         return CGPoint(x: (lon + .pi) / (2 * .pi) * size.width,
                        y: (90 - c.latitudeDeg) / 180 * size.height)
+    }
+
+    /// End of the leader line, where the label's near edge sits: up and to
+    /// the right of the place, flipped near the map's edges so the label
+    /// stays inside the map.
+    static let labelOffset = CGSize(width: 16, height: 18)
+    static func labelPosition(for at: CGPoint, in size: CGSize) -> CGPoint {
+        let dx = at.x > size.width - 150 ? -labelOffset.width : labelOffset.width
+        let dy = at.y < 40 ? labelOffset.height : -labelOffset.height
+        return CGPoint(x: at.x + dx, y: at.y + dy)
     }
 }
 

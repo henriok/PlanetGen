@@ -138,6 +138,31 @@ extension SelfTest {
             report += "Report: gas giant report lacks composition or temperature\n"
         }
         try giant.markdown.write(to: outputDir.appendingPathComponent("report-TFA.md"), atomically: true, encoding: .utf8)
+        // Hand edits move the class: ACA grown to 11 000 km with air, clouds and volcanoes.
+        model.apply(PlanetSpec.preset(FABCode("ACA")!))
+        model.spec.volcanism = 0.6
+        model.spec.radiusKm = 11_000
+        model.spec.atmosphereDensity = 1.0
+        model.spec.cloudCoverage = 0.5
+        model.spec.mountainHeightKm = 12
+        let edited = model.expeditionReport.markdown
+        if model.spec.fab.physical != "I" || model.spec.fab.atmosphere == "C" {
+            report += "Report: edited ACA kept class \(model.spec.fab.description)\n"
+        }
+        if edited.contains("practically vacuum") || edited.contains("black even at noon") || edited.contains("mini, solid rock") {
+            report += "Report: edited ACA still reads as an airless mini world\n"
+        }
+        model.apply(PlanetSpec.preset(FABCode("ACA")!))
+        if model.spec.fab.description != "ACA" { report += "Report: preset ACA reclassified on load\n" }
+        model.spec.craterDensity = 0.2
+        if model.spec.fab.description != "ACA" { report += "Report: crater edit changed the class\n" }
+        if let io = Catalogue.entry(named: "Io") {
+            model.load(entry: io)
+            if model.spec.fab != io.code { report += "Report: catalogue Io reclassified on load\n" }
+        }
+        if Catalogue.entry(named: "Ganymede") == nil || Catalogue.entry(named: "Triton") == nil {
+            report += "Catalogue: Sol moons missing from the menu\n"
+        }
         for code in ["SFA", "QFA", "VFA"] {
             model.apply(PlanetSpec.preset(FABCode(code)!))
             let places = model.pointsOfInterest
@@ -173,6 +198,20 @@ extension SelfTest {
             if c < 300 { report += "Places: magma ocean \(kind.rawValue) at only \(c) °C\n" }
         }
         if !magma.contains(where: { $0.kind == .lava }) { report += "Places: magma ocean without a magma sea\n" }
+
+        // Map with place labels, for a look (FAC again).
+        model.apply(PlanetSpec.preset(FABCode("FAC")!, seed: 0xA71A5))
+        _ = try r.captureImage(width: 64, height: 64, maxFrames: 4)
+        if let map = model.albedoMapImage(width: 1600) {
+            let view = ZStack {
+                Image(decorative: map, scale: 1).resizable()
+                MapPlaces(model: model)
+            }.frame(width: 1600, height: 800)
+            if let img = ImageRenderer(content: view).nsImage?.tiffRepresentation, let rep = NSBitmapImageRep(data: img),
+               let png = rep.representation(using: .png, properties: [:]) {
+                try png.write(to: outputDir.appendingPathComponent("map-places.png"))
+            }
+        }
 
         // Map labels sit where the albedo map draws the place.
         let mapSize = CGSize(width: 2048, height: 1024)

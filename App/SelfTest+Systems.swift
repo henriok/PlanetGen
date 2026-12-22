@@ -84,6 +84,7 @@ extension SelfTest {
         // PlanetKit 0.15: habitable rings off (the list marks planets), Algol's
         // eclipse depends on the viewing direction, barycentre focus.
         if r.showsHabitableMarkers { report += "Habitable-zone rings still drawn around planets\n" }
+        if r.showsSmallBodyMarkers { report += "Small-body rings still drawn in the system view\n" }
         model.loadSample(.algol)
         if let v = model.system.variability {
             let t = Double(model.system.starTemperatureK)
@@ -168,13 +169,60 @@ extension SelfTest {
     /// Sol with Pluto, PlanetForge systems and opening files the way Finder does (#4).
     @MainActor
     static func documentChecks(model: SystemModel, outputDir: URL, report: inout String) throws {
-        // Default Sol: eight planets plus Pluto–Charon; PlanetKit's own Sol stays eight.
+        // Default Sol: eight planets plus Pluto–Charon and the large moons; PlanetKit's own Sol stays eight.
         let sol = SystemSample.sol.system
         try sol.validateHierarchy()
         let pluto = PlanetSystem.plutoCharon
-        if PlanetSystem.sol.bodies.count != 8 || sol.bodies != PlanetSystem.sol.bodies + pluto.bodies ||
-            sol.barycentres != pluto.barycentres || sol.starId != "Sol" {
+        let planetsOnly = sol.bodies.filter { $0.parentId == nil }.map { var b = $0; b.massKg = nil; return b }
+        if PlanetSystem.sol.bodies.count != 8 || planetsOnly != PlanetSystem.sol.bodies
+            || !pluto.bodies.allSatisfy(sol.bodies.contains) || sol.barycentres != pluto.barycentres || sol.starId != "Sol" {
             report += "Sol sample does not hold the planets plus Pluto–Charon\n"
+        }
+        // A handful of large moons per planet, each drawn from its FAB class.
+        let moonsOf = { (host: String) in sol.bodies.filter { $0.parentId == host }.map(\.spec.name) }
+        let expected: [String: [String]] = [
+            "earth": ["Moon"], "mars": ["Phobos", "Deimos"], "jupiter": ["Io", "Europa", "Ganymede", "Callisto"],
+            "saturn": ["Titan"], "uranus": ["Miranda", "Ariel", "Umbriel", "Titania", "Oberon"], "neptune": ["Triton"]
+        ]
+        for (host, names) in expected where moonsOf(host) != names {
+            report += "Sol: \(host) has moons \(moonsOf(host)), expected \(names)\n"
+        }
+        for m in sol.bodies where m.orbitKm != nil && m.parentId != "pluto-charon" {
+            if let host = sol.bodies.first(where: { $0.id == m.parentId }), host.spec.radiusKm * 1.5 > m.orbitKm! {
+                report += "Sol: \(m.spec.name) orbits inside its host\n"
+            }
+            if m.spec.population > 0 { report += "Sol: \(m.spec.name) is inhabited\n" }
+        }
+        if let titan = sol.bodies.first(where: { $0.id == "titan" }), titan.spec.fab.description != "BGA" || titan.spec.haze < 0.5 {
+            report += "Sol: Titan is not drawn as its catalogue entry\n"
+        }
+        if let triton = sol.bodies.first(where: { $0.id == "triton" }), triton.inclinationDeg <= 90 {
+            report += "Sol: Triton is not retrograde\n"
+        }
+        for host in expected.keys {
+            if let p = try? sol.orbitPeriodYears(ofId: moonsOf(host).first.map(SystemBody.slug) ?? ""), !(p.years > 0) {
+                report += "Sol: \(host)'s moons have no period\n"
+            }
+        }
+        // The Moon: about 27.3 days.
+        if let p = try? sol.orbitPeriodYears(ofId: "moon").years, abs(p * 365.25 - 27.3) > 0.5 {
+            report += String(format: "Sol: the Moon's period is %.1f days\n", p * 365.25)
+        }
+        if let r = model.renderer {
+            model.loadSample(sol)
+            r.frameSystem()
+            try r.capturePNG(to: outputDir.appendingPathComponent("system-sol.png"), width: 1280, height: 800)
+            for host in ["jupiter", "uranus", "earth"] {
+                if let i = model.system.bodies.firstIndex(where: { $0.id == host }) {
+                    // Frame the host's outermost moon orbit.
+                    let reach = model.system.bodies.filter { $0.parentId == host }
+                        .map { simd_length(SystemLayout.localOffset(ofId: $0.id, in: model.system, years: 0)) }.max() ?? 1
+                    r.focus(on: .body(i), distance: reach * 2.6)
+                    r.camera.pitch = 0.55
+                    r.advance(dt: 2)
+                    try r.capturePNG(to: outputDir.appendingPathComponent("system-moons-\(host).png"), width: 1280, height: 800)
+                }
+            }
         }
         if SystemModel().system != sol { report += "Default system is not Sol with Pluto\n" }
         let belts = SystemSample.solWithBelts.system

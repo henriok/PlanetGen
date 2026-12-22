@@ -269,6 +269,8 @@ enum PlanetSurvey {
         case .tropicalRainforest: "Tropical rainforest"
         case .alpine: "Alpine"
         case .barren: "Barren ground"
+        case .magma: "Magma sea"
+        case .lavaCrust: "Lava crust"
         }
     }
 }

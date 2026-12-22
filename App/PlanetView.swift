@@ -89,8 +89,16 @@ final class PlanetModel: ObservableObject {
             // Giants have no ground to stand on.
             if spec.fab.isGiant, standing != nil { returnToOrbit(animated: false) }
             if !restoring { noteEdit(from: oldValue) }
+            // Hand edits that no longer fit the class change it (ACA grown to
+            // 11 000 km with air is no longer "mini, airless"). Presets,
+            // catalogue bodies and undo keep the code they bring.
+            if !restoring, !applying, oldValue.fab == spec.fab, FABInference.relevantChange(from: oldValue, to: spec) {
+                let code = FABInference.inferred(from: spec)
+                if code != spec.fab { spec.fab = code }
+            }
         }
     }
+    private var applying = false
 
     @Published var bloomEnabled = true {
         didSet { renderer?.presentation.bloomEnabled = bloomEnabled }
@@ -248,7 +256,9 @@ final class PlanetModel: ObservableObject {
     /// Replaces the whole spec as one separate undo step (not merged with a slider drag).
     func apply(_ s: PlanetSpec) {
         commitEdit()
+        applying = true
         spec = s
+        applying = false
         commitEdit()
     }
 

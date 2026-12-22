@@ -160,6 +160,8 @@ final class SystemModel: ObservableObject {
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? SystemRenderer(device: $0, system: SystemSample.sol.system) }
         // The zone itself shows which planets lie in it; the bodies list marks them.
         renderer?.showsHabitableMarkers = false
+        // No rings around tiny bodies either: they read as unexplained circles (PlanetKit#107).
+        renderer?.showsSmallBodyMarkers = false
         buildMs = renderer?.buildMs ?? 0
     }
 
