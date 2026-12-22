@@ -3,6 +3,17 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.13.1</title>
+            <pubDate>Tue, 22 Dec 2026 14:27:13 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>15</sparkle:version>
+            <sparkle:shortVersionString>0.13.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Much smoother everywhere. The frame rate readout made the whole window redraw four times a second, which held back the 3D view and made the app stutter and stick. On an M1, Earth from orbit now runs at 60 fps instead of around 10–25.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.13.1/PlanetGen-0.13.1.zip" length="7564524" type="application/octet-stream" sparkle:edSignature="9Bg2zFODWeFrgnTP+D6uH9k6pohWYG3oMWDHDxlglzLKAcQvTXXAva0aL1f/3stVlVByYXBhY/R9XPgvKGsDBA=="/>
+        </item>
+        <item>
             <title>0.13.0</title>
             <pubDate>Mon, 21 Dec 2026 21:43:02 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
