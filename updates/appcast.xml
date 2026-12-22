@@ -3,6 +3,18 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.15.1</title>
+            <pubDate>Tue, 22 Dec 2026 22:20:32 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>0.15.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Time is set as simulated time per second, like in Galaxy Simulator (1 min/s to 1 year/s), instead of an unlabelled 0–0.5 slider. The system view shows the elapsed time.
+- The planet turns on its real day length (Earth 24 h, Mars 24.6 h, Jupiter 9.9 h, the Moon 27 days), with its own Time menu, so the sun crosses the sky at a known pace when you stand on the surface.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.15.1/PlanetGen-0.15.1.zip" length="7668049" type="application/octet-stream" sparkle:edSignature="21PEB06YL98KYrOKGH/yx6h1iTfLecAze8Td/erCflIxVqfHUV1P+fmqQaylU4zOZR977v+3dqopS9G2Z3yIAQ=="/>
+        </item>
+        <item>
             <title>0.15.0</title>
             <pubDate>Tue, 22 Dec 2026 21:39:28 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
