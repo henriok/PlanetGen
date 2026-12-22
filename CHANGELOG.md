@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Quick Look for star systems: Finder thumbnails and the space-bar preview
+  now work for `.planetsystem` files too, including systems from Galaxy
+  Simulator and black holes. A system is shown from above at an angle with
+  its orbits, belts and habitable zone. The preview lists the star, planets,
+  moons, pairs, belts and habitable zone, plus one row per body with moons
+  indented.
+
+### Changed
+- Quick Look images and facts now come from PlanetKit 0.19.0
+  (`DocumentSnapshot` and `PlanetFileContent`), so they match the app.
+  PlanetGen's own snapshot and fact code is gone.
+
+### Fixed
+- Thumbnails are built from the extension's drawing queue instead of
+  assuming the main thread.
+
 ## [0.13.2] (16) – 2026-12-22
 
 ### Fixed
