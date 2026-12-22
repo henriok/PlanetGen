@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Known issues
+- Moon orbits can still reach past neighbouring planets in the system view (the Moon passes Venus and Mars). The fix is in [PlanetKit#109](https://github.com/henriok/PlanetKit/pull/109) and follows in the next release.
+
+## [0.15.1] (19) – 2026-12-22
+
+### Changed
+- Time is now set as simulated time per second, like in Galaxy Simulator:
+  1 min/s to 1 year/s. In the system view the speed slider (0–0.5 "years
+  per second") is replaced by a "Time" menu, default 1 week/s, with the
+  elapsed time shown next to it. In the planet view, "Rotate planet" has its
+  own "Time" menu (default 1 h/s). The planet turns on its real day length
+  (24 h, Mars 24.6 h, Jupiter 9.9 h, the Moon 27 days...), so standing on the
+  surface the sun crosses the sky at a known pace.
+
 ## [0.15.0] (18) – 2026-12-22
 
 ### Added

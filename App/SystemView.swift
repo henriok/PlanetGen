@@ -148,7 +148,13 @@ final class SystemModel: ObservableObject {
     /// Barycentre the camera holds (e.g. "pluto-charon"); exclusive with `focused`.
     @Published var focusedBarycentre: String?
     @Published var buildMs: Double = 0
-    @Published var speed: Double = 0.05 { didSet { renderer?.yearsPerSecond = speed } }
+    /// Simulated time per second; default one week per second (Earth's year in about 52 s).
+    @Published var rate: TimeRate = .week { didSet { renderer?.yearsPerSecond = rate.yearsPerSecond } }
+    /// Old callers and saved values in years per second.
+    var speed: Double {
+        get { rate.yearsPerSecond }
+        set { rate = TimeRate.nearest(yearsPerSecond: newValue) }
+    }
     @Published var showOrbits = true { didSet { renderer?.showOrbits = showOrbits } }
     @Published var showBelts = true { didSet { renderer?.showBelts = showBelts } }
     @Published var showHabitableZone = false { didSet { renderer?.showHabitableZone = showHabitableZone } }
@@ -162,6 +168,7 @@ final class SystemModel: ObservableObject {
         renderer?.showsHabitableMarkers = false
         // No rings around tiny bodies either: they read as unexplained circles (PlanetKit#107).
         renderer?.showsSmallBodyMarkers = false
+        renderer?.yearsPerSecond = rate.yearsPerSecond
         buildMs = renderer?.buildMs ?? 0
     }
 
@@ -472,7 +479,13 @@ struct SystemInspector: View {
                 InspectorNote("Click a body in the view to follow it, double-click to edit it. Click between a pair to follow its barycentre.")
             }
             InspectorSection("Display", symbol: "eye") {
-                CompactSlider("Speed", $model.speed, 0...0.5, help: "Simulated years per second")
+                TimeRatePicker(title: "Time", rate: $model.rate,
+                               help: "Simulated time per second. Moons need slow rates (the Moon circles Earth in 27 days); outer planets need fast ones.")
+                if let r = model.renderer {
+                    TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+                        InspectorValue("Elapsed", elapsedText(seconds: r.years * 31_557_600))
+                    }
+                }
                 CompactToggle("Orbits", $model.showOrbits)
                 if !model.system.belts.isEmpty {
                     CompactToggle("Belts", $model.showBelts, help: "Asteroid belts, Kuiper belts and debris disks")

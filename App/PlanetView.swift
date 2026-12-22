@@ -86,6 +86,7 @@ final class PlanetModel: ObservableObject {
     @Published var spec: PlanetSpec {
         didSet {
             renderer?.spec = spec
+            if oldValue.name != spec.name { applySpin() }
             // Giants have no ground to stand on.
             if spec.fab.isGiant, standing != nil { returnToOrbit(animated: false) }
             if !restoring { noteEdit(from: oldValue) }
@@ -188,9 +189,18 @@ final class PlanetModel: ObservableObject {
     /// fps, patch count and altitude for the stats overlay (not published here; see `FrameStats`).
     let stats = FrameStats()
     @Published var horizonTilt: Double = 0 { didSet { renderer?.camera.horizonTilt = horizonTilt } }
+    /// Simulated time per second for the planet's rotation; one hour per
+    /// second turns an Earth-like day in 24 s (the old fixed spin took ~10 min).
+    @Published var spinRate: TimeRate = .hour { didSet { applySpin() } }
+    /// Length of the day in hours; known Sol bodies use their own, else 24 h.
+    var dayLengthHours: Double { abs(SolarDays.hours[spec.name.lowercased()] ?? 24) }   // retrograde comes from the axial tilt
+    func applySpin() {
+        // Radians per real second: 2π per day, scaled by the time rate.
+        renderer?.spinSpeed = spin ? 2 * .pi * spinRate.secondsPerSecond / (dayLengthHours * 3_600) : 0
+    }
     @Published var spin = true {
         didSet {
-            renderer?.spinSpeed = spin ? 0.01 : 0
+            applySpin()
             // Rotation moves the sun again, so a sun set on the ground no longer holds.
             if spin { surfaceSunAltitudeDeg = nil }
         }
@@ -218,6 +228,7 @@ final class PlanetModel: ObservableObject {
         spec = s
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? PlanetRenderer(device: $0, spec: s, globalLayerSynchronous: false) }
         renderer?.showGuides = showGuides
+        applySpin()
         // Global layer (rivers, climate, biomes) in the background: sliders stay responsive.
         renderer?.globalLayerSynchronous = false
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in

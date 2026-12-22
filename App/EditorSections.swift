@@ -143,6 +143,13 @@ struct CameraSection: View {
                 orbitControls
             }
             CompactToggle("Rotate planet", $model.spin)
+            if model.spin {
+                TimeRatePicker(title: "Time", rate: $model.spinRate,
+                               choices: TimeRate.allCases.filter { $0 != .paused && $0.rawValue <= TimeRate.week.rawValue },
+                               help: String(format: "Simulated time per second. A day here lasts %@; on the surface the sun crosses the sky at this pace.",
+                                            model.dayLengthHours < 48 ? String(format: "%.1f h", model.dayLengthHours)
+                                                                      : String(format: "%.1f Earth days", model.dayLengthHours / 24)))
+            }
             CompactToggle("Bloom", $model.bloomEnabled, help: "Camera glow around bright pixels; presentation only, not saved in planet files")
             if model.standing == nil {
                 CompactToggle("Equator and axis", $model.showGuides, help: "Subtle equator ring and spin axis (red north, blue south)")
