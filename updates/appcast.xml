@@ -3,6 +3,19 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.13.2</title>
+            <pubDate>Tue, 22 Dec 2026 18:14:08 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>16</sparkle:version>
+            <sparkle:shortVersionString>0.13.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Opening a star system file from the Dock or Finder no longer closes PlanetGen. Dropping a .planetsystem or .planet file on the Dock icon now opens it in the window you have, whether the app is already running or not.
+- The Star System view no longer keeps a processor core busy. Systems with moons or pairs, such as the Solar System with Pluto–Charon, used 85–95 % of a core; on an M1 they now use about 15–30 %.
+- Pluto–Charon now has its own orbit ring around the Sun.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.13.2/PlanetGen-0.13.2.zip" length="7576736" type="application/octet-stream" sparkle:edSignature="MpFgNtdqhL8x251hDvDHviwTJF0LDyBSN5/Q6XXy6KOD/CQ01pqmmtK8kSsn3WxbbR1Mr3N5VPYVPYk1Im/mAQ=="/>
+        </item>
+        <item>
             <title>0.13.1</title>
             <pubDate>Tue, 22 Dec 2026 14:27:13 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
