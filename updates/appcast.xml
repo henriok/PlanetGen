@@ -3,6 +3,20 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.15.0</title>
+            <pubDate>Tue, 22 Dec 2026 21:39:28 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>18</sparkle:version>
+            <sparkle:shortVersionString>0.15.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Sol now has the large moons of its planets: the Moon, Phobos and Deimos, the four Galilean moons, Titan, Uranus's five major moons and Triton, each drawn from its FAB class. They are in the Catalogue › Sol menu too.
+- Editing a planet updates its FAB class when the edits no longer fit it, and the expedition report follows. An ACA world grown to 11 000 km with air becomes IDA.
+- Map place labels no longer cover the place: a dot marks the spot and a short line leads to the label.
+- The unexplained rings around small bodies in the system view are gone.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.15.0/PlanetGen-0.15.0.zip" length="7660704" type="application/octet-stream" sparkle:edSignature="Jlaj+R8gNQGiQXSEp0jTScM6mkQi0W6V3xHCi5jisikX3P9RKoOhvNy+7kCcvIkaoH2ngVPBisPt4Vq8RbaXCw=="/>
+        </item>
+        <item>
             <title>0.14.0</title>
             <pubDate>Tue, 22 Dec 2026 19:38:45 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
