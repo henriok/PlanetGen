@@ -15,6 +15,14 @@ extension SelfTest {
             report += "Accessibility: \(slider.title) reads \"\(slider.spokenTitle), \(slider.spokenValue)\", expected \"\(title), \(value)\"\n"
         }
 
+        // About panel: credits and copyright come from the bundle (#52).
+        if Bundle.main.url(forResource: "Credits", withExtension: "html") == nil {
+            report += "About: Credits.html is not in the app bundle\n"
+        }
+        if (Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String)?.isEmpty ?? true {
+            report += "About: NSHumanReadableCopyright missing\n"
+        }
+
         let planet = PlanetModel(fab: "FAC")
         if !planet.accessibilityDescription.contains(planet.spec.fab.description) {
             report += "Accessibility: planet description lacks the FAB: \(planet.accessibilityDescription)\n"

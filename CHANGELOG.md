@@ -71,6 +71,9 @@ All notable changes to this project are documented here. The format follows
   star's rotation and the stellar objects' spin start paused, and standing
   on the surface cuts instead of flying.
 
+- The About window credits PlanetKit, Sparkle, AppMoverKit and UpgradeKit
+  and the astronomy sources, with the licence and copyright.
+
 ### Fixed
 - Warnings and errors in the inspector were small orange or red text, hard
   to read in light mode. They now have a coloured symbol and normal text.
@@ -80,6 +83,9 @@ All notable changes to this project are documented here. The format follows
   an alert, not only a note in the planet inspector.
 
 ### Changed
+- Every view has a golden reference image; the self-test, the release
+  script and `scripts/check.sh` fail on a visual regression. App logic has
+  unit tests (`xcodebuild test`).
 - Nothing is drawn while the window is minimised, hidden or covered, so a
   PlanetGen in the background uses no CPU or GPU.
 - "Faster from afar" is now on by default.

@@ -6,6 +6,37 @@
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>PlanetGen</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>PlanetDocument.icns</string>
+			<key>CFBundleTypeName</key>
+			<string>PlanetGen Planet</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>se.wannheden.planetgen.planet</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>PlanetDocument.icns</string>
+			<key>CFBundleTypeName</key>
+			<string>PlanetGen Star System</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>se.wannheden.planetgen.system</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -26,62 +57,31 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Henrik Wannheden. MIT licence.</string>
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
+	<key>SUAutomaticallyUpdate</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 	<key>SUFeedURL</key>
 	<string>$(PLANETGEN_FEED_URL)</string>
 	<key>SUPublicEDKey</key>
 	<string>$(PLANETGEN_PUBLIC_ED_KEY)</string>
-	<key>UpgradeKitReleaseNotesURL</key>
-	<string>https://github.com/henriok/PlanetGen/releases/tag/v{version}</string>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUAutomaticallyUpdate</key>
-	<false/>
-	<key>SUAllowsAutomaticUpdates</key>
-	<false/>
-	<key>CFBundleDocumentTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeName</key>
-			<string>PlanetGen Planet</string>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>LSHandlerRank</key>
-			<string>Owner</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>se.wannheden.planetgen.planet</string>
-			</array>
-			<key>CFBundleTypeIconFile</key>
-			<string>PlanetDocument.icns</string>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key>
-			<string>PlanetGen Star System</string>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>LSHandlerRank</key>
-			<string>Owner</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>se.wannheden.planetgen.system</string>
-			</array>
-			<key>CFBundleTypeIconFile</key>
-			<string>PlanetDocument.icns</string>
-		</dict>
-	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>se.wannheden.planetgen.system</string>
-			<key>UTTypeDescription</key>
-			<string>PlanetGen Star System</string>
-			<key>UTTypeIconFile</key>
-			<string>PlanetDocument.icns</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.json</string>
 			</array>
+			<key>UTTypeDescription</key>
+			<string>PlanetGen Star System</string>
+			<key>UTTypeIconFile</key>
+			<string>PlanetDocument.icns</string>
+			<key>UTTypeIdentifier</key>
+			<string>se.wannheden.planetgen.system</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -91,16 +91,16 @@
 			</dict>
 		</dict>
 		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>se.wannheden.planetgen.planet</string>
-			<key>UTTypeDescription</key>
-			<string>PlanetGen Planet</string>
-			<key>UTTypeIconFile</key>
-			<string>PlanetDocument.icns</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.json</string>
 			</array>
+			<key>UTTypeDescription</key>
+			<string>PlanetGen Planet</string>
+			<key>UTTypeIconFile</key>
+			<string>PlanetDocument.icns</string>
+			<key>UTTypeIdentifier</key>
+			<string>se.wannheden.planetgen.planet</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -110,5 +110,7 @@
 			</dict>
 		</dict>
 	</array>
+	<key>UpgradeKitReleaseNotesURL</key>
+	<string>https://github.com/henriok/PlanetGen/releases/tag/v{version}</string>
 </dict>
 </plist>
