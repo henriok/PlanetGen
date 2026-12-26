@@ -1,0 +1,38 @@
+# Build and unit tests on every push and pull request (#48).
+# Rendering (self-test, golden images) needs a real GPU and runs locally in
+# scripts/check.sh and scripts/build-release.sh.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcrun --show-sdk-version
+      - name: Access to the Gitea packages (AppMoverKit, UpgradeKit)
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: |
+          if [ -z "$GITEA_TOKEN" ]; then echo "::error::Repository secret GITEA_TOKEN (read access to gitea.stendahls.net/IO-IT) is missing"; exit 1; fi
+          git config --global url."https://cursor:${GITEA_TOKEN}@gitea.stendahls.net/".insteadOf "https://gitea.stendahls.net/"
+      - name: Generate project
+        run: brew install xcodegen && xcodegen generate --quiet
+      - name: Build and unit tests
+        run: |
+          xcodebuild test -project PlanetGen.xcodeproj -scheme PlanetGen \
+            -derivedDataPath build -destination 'platform=macOS' \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO \
+            -skipPackagePluginValidation 2>&1 | tee build.log | grep -E "error:|Test run|TEST (SUCCEEDED|FAILED)|recorded an issue"
+          grep -q "TEST SUCCEEDED" build.log
