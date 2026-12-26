@@ -19,6 +19,9 @@ APP="$DEST/export/PlanetGen.app"
 rm -rf "$DEST"
 mkdir -p "$DEST"
 xcodegen generate --quiet
+# Unit tests first (#48): a release never ships with failing app logic.
+xcodebuild -quiet test -project PlanetGen.xcodeproj -scheme PlanetGen \
+  -derivedDataPath "$DEST/TestData" CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:|failed|recorded an issue" && { print -u2 "Unit tests failed"; exit 1; } || true
 xcodebuild -quiet -project PlanetGen.xcodeproj -scheme PlanetGen \
   -configuration Release -destination 'generic/platform=macOS' \
   -derivedDataPath "$DEST/DerivedData" -archivePath "$ARCHIVE" \
@@ -54,7 +57,9 @@ UK="$DEST/DerivedData/SourcePackages/checkouts/UpgradeKit/scripts"
 zsh "$UK/check-sparkle-signatures.sh" "$APP" "$TEAM"
 
 # Launch check: the self-test renders through the signed binary, so dyld
-# library validation and runtime shader compilation are exercised.
+# library validation and runtime shader compilation are exercised; it also
+# compares every view with its golden image (Tests/Golden) and fails on a
+# visual regression.
 zsh scripts/app-selftest.sh "$APP" "$DEST/selftest"
 print "Signed release build: $APP"
 

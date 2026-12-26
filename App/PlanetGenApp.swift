@@ -138,8 +138,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
-        // Benchmark runs from the build folder; no move prompt, no update check.
-        guard ProcessInfo.processInfo.environment["PLANETGEN_LIVEBENCH"] == nil else { return }
+        // Benchmarks and unit tests run from the build folder; no move prompt, no update check.
+        let env = ProcessInfo.processInfo.environment
+        guard env["PLANETGEN_LIVEBENCH"] == nil, env["PLANETGEN_UNITTEST"] == nil else { return }
         Task { @MainActor in
             // 1. Relocate first. A moved copy relaunches; this process must not continue.
             let outcome = await AppMover.moveIfNecessary()

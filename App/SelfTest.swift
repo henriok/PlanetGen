@@ -311,6 +311,7 @@ enum SelfTest {
                 report += "\(fab): \(error)\n"
             }
         }
+        goldenChecks(outputDir: outputDir, report: &report)
         try? report.write(to: outputDir.appendingPathComponent("report.txt"), atomically: true, encoding: .utf8)
         if !profile.isEmpty {
             try? profile.write(to: outputDir.appendingPathComponent("profile.txt"), atomically: true, encoding: .utf8)

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Full local check, the CI equivalent: unit tests, regression shots, dev
+# Full local check: PlanetKit and app unit tests, regression shots, dev
 # build and the app self-test through the built bundle.
 # Usage: scripts/check.sh
 set -euo pipefail
@@ -11,6 +11,10 @@ KIT="${PLANETKIT_DIR:-${ROOT:h}/PlanetKit}"
 cd "$ROOT"
 print "== Unit tests"
 (cd "$KIT" && swift test 2>&1 | grep -E "error:|✘|passed|failed")
+print "== App unit tests"
+xcodegen generate --quiet
+xcodebuild -quiet test -project PlanetGen.xcodeproj -scheme PlanetGen -derivedDataPath builds/test CODE_SIGN_IDENTITY=- 2>&1 \
+  | grep -E "error:|failed|recorded an issue" && exit 1 || print "App unit tests passed"
 print "== Regression shots"
 zsh scripts/regression-shots.sh
 print "== Dev build"

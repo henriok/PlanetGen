@@ -4,7 +4,7 @@
 # 30 fps floor (33.3 ms) at the adaptive views' lowest scale (1280x800 for a
 # 2560x1600 view; full-resolution times are reported as "info" lines).
 # FPS_FLOOR_MS overrides the GPU limit per frame.
-# Usage: [FPS_FLOOR_MS=33.3] scripts/app-selftest.sh <PlanetGen.app> [output-dir]
+# Usage: [FPS_FLOOR_MS=33.3] [GOLDEN_UPDATE=1] scripts/app-selftest.sh <PlanetGen.app> [output-dir]
 set -euo pipefail
 APP="${1:?usage: app-selftest.sh <PlanetGen.app> [output-dir]}"
 OUT="${2:-${0:A:h:h}/builds/selftest}"
@@ -18,6 +18,10 @@ for kit in "${PLANETKIT_DIR:-}" "$ROOT/builds/DerivedData/SourcePackages/checkou
 done
 # Frozen files from every format version (#42); they must keep opening.
 export PLANETGEN_FIXTURES="$ROOT/Tests/Fixtures"
+# Golden images of every view (#48), compared with PlanetKit's ImageDiff.
+# GOLDEN_UPDATE=1 writes new references after an intended visual change.
+export PLANETGEN_GOLDEN="$ROOT/Tests/Golden"
+[[ "${GOLDEN_UPDATE:-0}" == 1 ]] && export PLANETGEN_GOLDEN_UPDATE=1
 PLANETGEN_SELFTEST="$OUT" "$APP/Contents/MacOS/PlanetGen" >"$OUT/stdout.log" 2>&1 || {
   print -u2 "Self-test: app exited with status $? (see $OUT/stdout.log)"; exit 1
 }

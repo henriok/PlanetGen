@@ -103,3 +103,39 @@ targets:
       - package: PlanetKit
         product: PlanetRender
       - sdk: QuickLookThumbnailing.framework
+  UnitTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: UnitTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: se.wannheden.planetgen.unittests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_STRICT_CONCURRENCY: minimal
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/PlanetGen.app/Contents/MacOS/PlanetGen"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - target: PlanetGen
+      - package: PlanetKit
+        product: PlanetCore
+schemes:
+  PlanetGen:
+    build:
+      targets:
+        PlanetGen: all
+        UnitTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [UnitTests]
+      environmentVariables:
+        PLANETGEN_UNITTEST: "1"
+    archive:
+      config: Release
+    profile:
+      config: Release
+    analyze:
+      config: Debug
