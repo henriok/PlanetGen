@@ -170,9 +170,9 @@ struct StellarObjectsInspector: View {
             }
             InspectorSection("Facts", symbol: "list.bullet") { facts }
             InspectorSection("View", symbol: "hand.draw") {
-                if model.example.kind == .nebula {
-                    CompactToggle("Fast", $model.fastNebula,
-                                  help: "Ray-march the gas at half resolution: about four times the frame rate, barely softer")
+                if model.hasFastOption {
+                    CompactToggle("Fast", $model.fast,
+                                  help: "Render at half resolution: about four times the frame rate, barely softer")
                 }
                 InspectorNote("Drag to orbit, scroll or pinch to zoom.")
                 StatsValue("Frame rate", stats: model.stats) { String(format: "%.0f fps", $0.fps) }

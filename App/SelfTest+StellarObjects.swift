@@ -54,6 +54,12 @@ extension SelfTest {
             if PlanetSystemDocument(system: s).version != 4 { report += "\(e.name) is not a version 4 file\n" }
         }
 
+        // "Fast" puts every ray-marched close-up on battery quality (#43, PlanetKit 0.31).
+        let model = StellarObjectModel()
+        if !StellarObjectExample.all.filter({ $0.kind != .closeBinary }).allSatisfy({ e in
+            model.example = e; return model.hasFastOption
+        }) { report += "Fast option missing on a ray-marched close-up\n" }
+
         // Comets and winds are drawn by the system view itself.
         let comets = SystemSample.solWithComets.system
         if comets.comets.count != 3 { report += "Sol with comets has \(comets.comets.count) comets\n" }

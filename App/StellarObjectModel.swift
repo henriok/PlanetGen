@@ -15,13 +15,17 @@ final class StellarObjectModel: ObservableObject {
     @Published private(set) var binaryCurve: [Double]?
     /// Why the current example could not be drawn; shown in the view (#51).
     @Published private(set) var renderError: String?
-    /// PlanetKit's fast nebula quality: half-resolution march, about four times faster.
-    @Published var fastNebula = UserDefaults.standard.object(forKey: "nebula.fast") as? Bool ?? true {
+    /// PlanetKit's battery quality for the ray-marched objects (nebulae, young-star
+    /// disks, neutron stars): half resolution, about four times the frame rate (#43).
+    @Published var fast = UserDefaults.standard.object(forKey: "stellar.fast") as? Bool
+        ?? UserDefaults.standard.object(forKey: "nebula.fast") as? Bool ?? true {
         didSet {
-            UserDefaults.standard.set(fastNebula, forKey: "nebula.fast")
-            nebula?.quality = fastNebula ? .battery : .high
+            UserDefaults.standard.set(fast, forKey: "stellar.fast")
+            applyQuality()
         }
     }
+    /// Close binaries are cheap rasterised meshes; the others are ray-marched.
+    var hasFastOption: Bool { example.kind != .closeBinary }
     private var curveTask: Task<Void, Never>?
     static let curveSamples = 64, curveGrid = 24
     let stats = FrameStats()
@@ -33,8 +37,8 @@ final class StellarObjectModel: ObservableObject {
     private var disk: ProtoplanetaryDiskRenderer?
     private weak var view: MTKView?
     private var timer: Timer?
-    private var frames = 0
-    private var lastSample = CACurrentMediaTime()
+    /// The renderer drawing the current example.
+    private var current: (any PlanetKitRenderer)?
 
     var available: Bool { device != nil }
 
@@ -50,16 +54,13 @@ final class StellarObjectModel: ObservableObject {
         load()
     }
 
-    /// Frame rate from the view's draw count (these renderers do not publish fps).
-    private func sampleFPS() {
-        let now = CACurrentMediaTime()
-        let fps = Double(frames) / max(now - lastSample, 1e-3)
-        frames = 0
-        lastSample = now
-        stats.update(fps: fps, [:])
-    }
+    /// Every PlanetKit renderer counts its own frames (0.31).
+    private func sampleFPS() { stats.update(fps: current?.fps ?? 0, [:]) }
 
-    func countFrame() { frames += 1 }
+    private func applyQuality() {
+        let q: RenderQuality = fast ? .battery : .high
+        for r in [neutron, nebula, disk] as [(any PlanetKitRenderer)?] { r?.quality = q }
+    }
 
     func load() {
         system = example.system
@@ -73,31 +74,31 @@ final class StellarObjectModel: ObservableObject {
                 neutron = r
                 r.apply(system)
                 r.camera = NeutronStarCamera()
-                try configure(v, with: r) { try r.configure(view: $0) }
+                try r.configure(view: v); current = r
             case .closeBinary:
                 let r = try binary ?? CloseBinaryRenderer(device: device)
                 binary = r
                 r.apply(system)
                 r.yaw = 0; r.pitch = 0.35; r.distance = 3.6
-                try configure(v, with: r) { try r.configure(view: $0) }
+                try r.configure(view: v); current = r
             case .nebula:
                 let r = try nebula ?? NebulaRenderer(device: device)
                 nebula = r
                 r.apply(system)
                 r.yaw = 0; r.pitch = 0; r.distance = 3.2; r.time = 0
-                r.quality = fastNebula ? .battery : .high
-                try configure(v, with: r) { try r.configure(view: $0) }
+                try r.configure(view: v); current = r
             case .youngStar:
                 let r = try disk ?? ProtoplanetaryDiskRenderer(device: device)
                 disk = r
                 r.apply(system)
                 r.yaw = 0; r.pitch = 0; r.distance = 2.6
-                try configure(v, with: r) { try r.configure(view: $0) }
+                try r.configure(view: v); current = r
             }
         } catch {
             NSLog("Stellar object renderer failed: \(error)")
             renderError = error.localizedDescription
         }
+        applyQuality()
         applyRunning()
     }
 
@@ -113,16 +114,6 @@ final class StellarObjectModel: ObservableObject {
             guard !Task.isCancelled, example.name == key else { return }
             binaryCurve = c
         }
-    }
-
-    private var proxy: FrameCountingDelegate?
-
-    /// Lets the renderer set up the view, then counts frames in between.
-    private func configure(_ v: MTKView, with r: MTKViewDelegate, _ setup: (MTKView) throws -> Void) throws {
-        try setup(v)
-        let p = FrameCountingDelegate(inner: r) { [weak self] in self?.countFrame() }
-        proxy = p
-        v.delegate = p
     }
 
     private func applyRunning() {
@@ -154,16 +145,4 @@ final class StellarObjectModel: ObservableObject {
     /// Live pulse (neutron stars) or orbital phase (close binaries) for the overlay.
     var pulse: Double? { example.kind == .neutronStar ? neutron?.receivedPulse : nil }
     var binaryPhase: Double? { example.kind == .closeBinary ? binary?.phase : nil }
-}
-
-/// Forwards to the renderer and counts drawn frames.
-final class FrameCountingDelegate: NSObject, MTKViewDelegate {
-    let inner: MTKViewDelegate
-    let tick: @MainActor () -> Void
-    init(inner: MTKViewDelegate, tick: @escaping @MainActor () -> Void) { self.inner = inner; self.tick = tick }
-    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { inner.mtkView(view, drawableSizeWillChange: size) }
-    func draw(in view: MTKView) {
-        inner.draw(in: view)
-        MainActor.assumeIsolated { tick() }
-    }
 }
