@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.16.0] (20) – 2026-12-26
+
 ### Added
 - Stellar Objects view (⌘6) with PlanetKit's new close-ups. Pick an example,
   drag to turn it and scroll to zoom. "Open in Star System" loads the same
@@ -93,7 +95,8 @@ All notable changes to this project are documented here. The format follows
   and no longer needs a looser limit on an M1.
 - A star system file that can't be opened now says why in plain words:
   damaged, not a PlanetGen file, or saved by a newer PlanetGen.
-- Built against PlanetKit 0.29.0, a tagged release (was a branch).
+- Built against PlanetKit 0.30.0, a tagged release (was a branch). The
+  "Fast" and "Faster from afar" options use PlanetKit's shared quality levels.
 - The close binaries' light curve is computed in the background, so the
   example opens at once.
 - Weather moves: cyclones drift, fade and form again as the planet turns.

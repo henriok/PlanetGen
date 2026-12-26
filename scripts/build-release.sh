@@ -74,6 +74,13 @@ spctl --assess --type execute --verbose=2 "$APP"
 # --norsrc keeps AppleDouble (._*) entries out; they break the signature when unpacked with unzip.
 ZIP="$DEST/PlanetGen-$VERSION.zip"
 ditto -c -k --norsrc --keepParent "$APP" "$ZIP"
-zsh ~/.cursor/skills/mac-release-zip/scripts/verify-zip.sh "$ZIP"
+# Unpack and re-check the archive exactly as a user receives it.
+CHECK="$DEST/zip-check"
+rm -rf "$CHECK" && mkdir -p "$CHECK" && ditto -x -k "$ZIP" "$CHECK"
+codesign --verify --deep --strict "$CHECK/PlanetGen.app"
+xcrun stapler validate -q "$CHECK/PlanetGen.app"
+spctl --assess --type execute "$CHECK/PlanetGen.app"
+if unzip -l "$ZIP" | grep -qE '__MACOSX|/\._'; then print -u2 "AppleDouble entries in $ZIP"; exit 1; fi
+rm -rf "$CHECK"
 shasum -a 256 "$ZIP"
 print "Notarised release archive: $ZIP"
