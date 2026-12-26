@@ -192,6 +192,18 @@ final class SystemModel: ObservableObject {
         }
     }
 
+    /// Last session's system (SessionRestore) and its file; no undo step.
+    func restoreSession(_ s: PlanetSystem, saved: PlanetSystem, url: URL?) {
+        guard let r = renderer, (try? r.setSystem(s)) != nil else { return }
+        r.frameSystem()
+        system = s
+        savedSystem = saved
+        // A file that was moved or deleted since: keep the system, as an unsaved copy.
+        documentURL = url.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
+        if documentURL == nil, url != nil { savedSystem = SystemSample.sol.system }
+        buildMs = r.buildMs
+    }
+
     func resetToSol() { loadSample(SystemSample.sol.system) }
 
     func loadSample(_ sample: PlanetSystem) {
@@ -362,6 +374,7 @@ final class SystemModel: ObservableObject {
             guard confirmDiscardChanges(), load(s) else { return false }
             documentURL = url
             savedSystem = system
+            RecentDocuments.shared.note(url)
             return true
         } catch {
             Self.openFailedAlert(url: url, error: error).runModal()
@@ -442,6 +455,7 @@ final class SystemModel: ObservableObject {
         try PlanetSystemDocument(system: system).encoded().write(to: url, options: .atomic)
         documentURL = url
         savedSystem = system
+        RecentDocuments.shared.note(url)
     }
 }
 

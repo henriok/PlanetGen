@@ -346,8 +346,20 @@ final class PlanetModel: ObservableObject {
         panel.allowedContentTypes = [.planetDocument]
         panel.nameFieldStringValue = "\(spec.name).\(PlanetDocument.fileExtension)"
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        do { try PlanetDocument(spec: spec).encoded().write(to: url, options: .atomic); fileError = nil }
+        do {
+            try PlanetDocument(spec: spec).encoded().write(to: url, options: .atomic)
+            fileError = nil
+            RecentDocuments.shared.note(url)
+        }
         catch { fileError = "Could not save: \(error.localizedDescription)" }
+    }
+
+    /// Last session's planet (SessionRestore): no undo step, no FAB re-inference.
+    func restoreSession(_ s: PlanetSpec) {
+        restoring = true
+        spec = s
+        restoring = false
+        applySpin()
     }
 
     /// Returns the loaded FAB code so the editor can show it.
@@ -369,6 +381,7 @@ final class PlanetModel: ObservableObject {
             }
             apply(doc.spec)
             fileError = nil
+            RecentDocuments.shared.note(url)
             return doc.spec.fab.description
         } catch {
             fileError = "\(url.lastPathComponent): \(error)"

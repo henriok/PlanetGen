@@ -9,6 +9,8 @@ struct ContentView: View {
     @ObservedObject var starModel: StarCloseUpModel
     @ObservedObject var blackHoleModel: BlackHoleModel
     @ObservedObject var stellarModel: StellarObjectModel
+    /// Opens a dropped file the way Finder and the Dock do.
+    var open: (URL) -> Void = { _ in }
 
     var body: some View {
         NavigationSplitView {
@@ -37,6 +39,7 @@ struct ContentView: View {
                     .help("Show or hide the inspector (⌥⌘I)")
             }
         }
+        .modifier(DocumentDropModifier(open: open))
         .background(SystemDocumentWindowGuard(model: systemModel))
         .sheet(isPresented: $systemModel.showForgeSheet) { ForgeSystemSheet(model: systemModel) }
         .sheet(isPresented: $model.showReport) { ExpeditionReportSheet(model: model) }

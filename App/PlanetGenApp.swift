@@ -15,7 +15,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Called once the main window exists; opens files Finder sent before that.
     func attach(planet: PlanetModel, system: SystemModel, nav: AppNavigation, stellar: StellarObjectModel? = nil) {
+        let first = planetModel == nil
         planetModel = planet; systemModel = system; self.nav = nav
+        if first { SessionRestore.restore(planet: planet, system: system) }
         if let out = ProcessInfo.processInfo.environment["PLANETGEN_LIVEBENCH"] {
             LiveBenchmark.run(nav: nav, stellar: stellar, output: URL(fileURLWithPath: out))
         }
@@ -29,7 +31,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func receive(_ urls: [URL]) {
-        guard planetModel != nil else { pendingURLs += urls; return }
+        guard planetModel != nil else {
+            pendingURLs += urls
+            // A launch by a file can come up without the main window; open it
+            // so the file has somewhere to go (#46).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.showMainWindowIfNeeded() }
+            return
+        }
         urls.forEach(openDocument)
     }
 
@@ -67,14 +75,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if systemModel.open(url) { nav.mode = .system }
         case .planet:
             if planetModel.openPlanet(url) != nil { nav.mode = .planet }
+            else if let error = planetModel.fileError {
+                // The editor shows it too, but the planet view may not be on screen.
+                let alert = NSAlert()
+                alert.alertStyle = .warning
+                alert.messageText = "“\(url.lastPathComponent)” can’t be opened."
+                alert.informativeText = error
+                alert.runModal()
+            }
         case nil:
-            NSSound.beep()
+            if FileManager.default.fileExists(atPath: url.path) { NSSound.beep() } else {
+                SystemModel.openFailedAlert(url: url, error: CocoaError(.fileReadNoSuchFile)).runModal()
+            }
         }
         NSApp.activate()
     }
 
+    /// Window ▸ PlanetGen, which SwiftUI adds for the `Window` scene, opens it.
+    private func showMainWindowIfNeeded() {
+        guard planetModel == nil, NSApp.windows.allSatisfy({ !$0.isVisible || $0.frame.height < 100 }) else { return }
+        if let item = NSApp.windowsMenu?.items.first(where: { $0.title == "PlanetGen" }), let action = item.action {
+            NSApp.sendAction(action, to: item.target, from: item)
+        }
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        systemModel?.confirmDiscardChanges() == false ? .terminateCancel : .terminateNow
+        guard systemModel?.confirmDiscardChanges() != false else { return .terminateCancel }
+        if let planetModel, let systemModel { SessionRestore.save(planet: planetModel, system: systemModel) }
+        return .terminateNow
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -133,12 +161,17 @@ struct PlanetGenApp: App {
     var body: some Scene {
         Window("PlanetGen", id: "main") {
             ContentView(nav: nav, model: model, systemModel: systemModel,
-                        starModel: starModel, blackHoleModel: blackHoleModel, stellarModel: stellarModel)
+                        starModel: starModel, blackHoleModel: blackHoleModel, stellarModel: stellarModel,
+                        open: { [delegate] url in delegate.openDocument(url) })
                 .environmentObject(delegate.updater)
                 .frame(minWidth: 1000, minHeight: 640)
                 .onAppear { delegate.attach(planet: model, system: systemModel, nav: nav, stellar: stellarModel) }
         }
         .defaultSize(width: 1600, height: 1000)
+        // Also when Finder or the Dock launches the app with a file: SwiftUI
+        // otherwise opens no window for an open-documents launch, and the file
+        // waits for a window that never comes (#46).
+        .defaultLaunchBehavior(.presented)
         .windowToolbarStyle(.unifiedCompact)
         .commands {
             CommandGroup(after: .appInfo) {
@@ -161,6 +194,7 @@ struct PlanetGenApp: App {
                 Button(focusedSystem == nil ? "Open Planet…" : "Open System…") {
                     if let focusedSystem { focusedSystem.open() } else { _ = model.openPlanet() }
                 }.keyboardShortcut("o")
+                OpenRecentMenu { delegate.openDocument($0) }
                 Button(focusedSystem == nil ? "Save Planet…" : "Save System") {
                     if let focusedSystem { focusedSystem.save() } else { model.savePlanet() }
                 }.keyboardShortcut("s")
@@ -236,3 +270,4 @@ struct CheckForUpdatesButton: View {
         }
     }
 }
+

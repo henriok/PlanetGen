@@ -52,6 +52,17 @@ All notable changes to this project are documented here. The format follows
 - `scripts/live-bench.sh` measures frame rate, render scale and CPU in the
   real window, view by view.
 
+- File ▸ Open Recent for planets and star systems (also in the Dock menu).
+- Drop a `.planet` or `.planetsystem` file on the window to open it.
+- PlanetGen comes back as you left it: the planet you were editing and the
+  star system with its file, besides the view and window size.
+
+### Fixed
+- Opening a file from Finder or the Dock while PlanetGen was not running
+  started the app without a window, and the file did not open.
+- A `.planet` file that can't be opened from Finder or the Dock now shows
+  an alert, not only a note in the planet inspector.
+
 ### Changed
 - Nothing is drawn while the window is minimised, hidden or covered, so a
   PlanetGen in the background uses no CPU or GPU.
