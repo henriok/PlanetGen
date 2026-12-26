@@ -41,7 +41,13 @@ All notable changes to this project are documented here. The format follows
   comets, massive stars, the time rate, moving weather, ocean glint, the
   Supergiant stage and "Faster from afar". New illustrations.
 
+- Frozen test files for every file format version (star systems 1–4,
+  planets 1); the self-test opens and re-saves all of them and feeds the
+  app damaged, truncated and future files.
+
 ### Changed
+- A star system file that can't be opened now says why in plain words:
+  damaged, not a PlanetGen file, or saved by a newer PlanetGen.
 - Built against PlanetKit 0.29.0, a tagged release (was a branch).
 - The close binaries' light curve is computed in the background, so the
   example opens at once.

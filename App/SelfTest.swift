@@ -231,6 +231,7 @@ enum SelfTest {
         do {
             try systemExtrasChecks(device: device, outputDir: outputDir, report: &report)
             try stellarObjectChecks(device: device, outputDir: outputDir, report: &report)
+            try formatChecks(outputDir: outputDir, report: &report)
         } catch {
             report += "System extras failed: \(error)\n"
         }

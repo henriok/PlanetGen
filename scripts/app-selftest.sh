@@ -16,6 +16,8 @@ for kit in "${PLANETKIT_DIR:-}" "$ROOT/builds/DerivedData/SourcePackages/checkou
   f="$kit/Tests/PlanetForgeTests/Fixtures/galaxysimulator-sol.json"
   [[ -n "$kit" && -f "$f" ]] && { export PLANETGEN_GS_LEGACY_FIXTURE="$f"; break; }
 done
+# Frozen files from every format version (#42); they must keep opening.
+export PLANETGEN_FIXTURES="$ROOT/Tests/Fixtures"
 PLANETGEN_SELFTEST="$OUT" "$APP/Contents/MacOS/PlanetGen" >"$OUT/stdout.log" 2>&1 || {
   print -u2 "Self-test: app exited with status $? (see $OUT/stdout.log)"; exit 1
 }

@@ -89,6 +89,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
+        if let out = ProcessInfo.processInfo.environment["PLANETGEN_WRITE_FIXTURES"] {
+            do { try SelfTest.writeFixtures(to: URL(fileURLWithPath: out)) } catch { NSLog("Fixtures: \(error)") }
+            NSApp.terminate(nil)
+            return
+        }
         if let out = ProcessInfo.processInfo.environment["PLANETGEN_HELPIMAGES"] {
             SelfTest.renderHelpImages(outputDir: URL(fileURLWithPath: out))
             NSApp.terminate(nil)

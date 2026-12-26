@@ -364,8 +364,37 @@ final class SystemModel: ObservableObject {
             savedSystem = system
             return true
         } catch {
-            NSAlert(error: error).runModal()
+            Self.openFailedAlert(url: url, error: error).runModal()
             return false
+        }
+    }
+
+    /// "Can't open" with what is wrong in plain words; PlanetKit's load errors are not localised errors.
+    static func openFailedAlert(url: URL, error: Error) -> NSAlert {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "“\(url.lastPathComponent)” can’t be opened."
+        alert.informativeText = openFailureReason(error)
+        return alert
+    }
+
+    nonisolated static func openFailureReason(_ error: Error) -> String {
+        switch error {
+        case PlanetDocument.LoadError.unsupportedVersion(let v):
+            "It was saved by a newer version of PlanetGen (format version \(v)). Update PlanetGen to open it."
+        case PlanetDocument.LoadError.notAPlanetFile:
+            "It is not a PlanetGen star system file."
+        case PlanetDocument.LoadError.invalid(let reason):
+            "The file is damaged or incomplete (\(reason))."
+        case is DecodingError:
+            "The file is damaged or incomplete."
+        case let e as CocoaError where e.code == .fileReadNoSuchFile:
+            "The file no longer exists."
+        case let e as CocoaError where e.code == .fileReadNoPermission:
+            "PlanetGen is not allowed to read it."
+        default:
+            // Not JSON at all (JSONSerialization) or any other read failure.
+            "The file is damaged or is not a PlanetGen file."
         }
     }
 
