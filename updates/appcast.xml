@@ -3,6 +3,25 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.16.0</title>
+            <pubDate>Sat, 26 Dec 2026 20:20:59 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>20</sparkle:version>
+            <sparkle:shortVersionString>0.16.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- A new Stellar Objects view (⌘6) with close-ups of neutron stars, close binaries, nebulae and young stars with protoplanetary disks.
+- Neutron stars are ray-traced through curved space; close binaries show Roche-shaped stars with a gas stream and a light curve that follows the orbit.
+- "Fast" mode for nebulae, young-star disks and neutron stars renders at half resolution, about four times faster.
+- Distant planet surfaces skip per-pixel details, about 10 % faster from orbit.
+- Undo and redo work in the Star System view, including star edits and loading samples.
+- The star editor includes a Supergiant stage.
+- A welcome sheet on first launch introduces the six views.
+- VoiceOver describes every view and reads sliders with their units; all views can be driven by keyboard.
+- Reduce Motion stops automatic rotation and orbital motion.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.16.0/PlanetGen-0.16.0.zip" length="8504602" type="application/octet-stream" sparkle:edSignature="u3Eyfux/4Xh4bx7FXHk/gnmTaRAQwNPiC0mC3zHwcw0TCwNwF4v+fLqU1kLMJShlbG7HMXNmbGFgu9jTXKULAg=="/>
+        </item>
+        <item>
             <title>0.15.1</title>
             <pubDate>Tue, 22 Dec 2026 22:20:32 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
