@@ -196,6 +196,8 @@ struct SurfaceControls: View {
                     set: { model.scaleEyeHeight(by: pow(10, $0) / s.heightAboveGroundM) }),
                        in: log10(PlanetModel.eyeHeightRange.lowerBound)...log10(PlanetModel.eyeHeightRange.upperBound))
                     .controlSize(.mini)
+                    .accessibilityLabel("Eye height")
+                    .accessibilityValue(heightText(s.heightAboveGroundM))
                 Text(heightText(s.heightAboveGroundM)).font(.system(size: 10, design: .monospaced))
                     .frame(width: 44, alignment: .trailing)
             }

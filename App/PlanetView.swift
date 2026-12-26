@@ -50,6 +50,19 @@ final class PlanetMTKView: AdaptiveMTKView {
         r.camera.altitude = max(2e-5, min(8, r.camera.altitude * factor))
     }
 
+    override func keyboardDrag(dx: Double, dy: Double) -> Bool {
+        guard let r = renderer else { return false }
+        r.camera.drag(dx: dx, dy: dy, k: 0.004 * min(1.0, r.camera.altitude * 2 + 0.002))
+        return true
+    }
+
+    override func keyboardZoom(_ factor: Double) -> Bool {
+        guard let r = renderer else { return false }
+        if let model, model.isStanding { model.scaleEyeHeight(by: factor); return true }
+        r.camera.altitude = max(2e-5, min(8, r.camera.altitude * factor))
+        return true
+    }
+
     override func keyDown(with event: NSEvent) {
         guard let model, model.isStanding else { super.keyDown(with: event); return }
         // WASD or arrow keys walk; Escape returns to orbit.
@@ -70,6 +83,7 @@ struct PlanetView: NSViewRepresentable {
     func makeNSView(context: Context) -> PlanetMTKView {
         let view = PlanetMTKView()
         view.model = model
+        view.describe = { [weak model] in model?.accessibilityDescription ?? "Planet" }
         if let r = model.renderer {
             try? r.configure(view: view)
             view.renderer = r
@@ -78,6 +92,15 @@ struct PlanetView: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: PlanetMTKView, context: Context) {}
+}
+
+extension PlanetModel {
+    var accessibilityDescription: String {
+        var s = "\(spec.name), a \(spec.fab.description) planet"
+        if let text = surfaceLocationText { s += ", standing on the surface at \(text)" }
+        else if spin { s += ", rotating" }
+        return s
+    }
 }
 
 /// Owns the renderer and publishes stats for the UI.
@@ -235,6 +258,7 @@ final class PlanetModel: ObservableObject {
         renderer?.showGuides = showGuides
         renderer?.surfaceDetail = lowFarDetail ? .low : .full
         applySpin()
+        ReduceMotion.observe { [weak self] in self?.spin = false }
         // Global layer (rivers, climate, biomes) in the background: sliders stay responsive.
         renderer?.globalLayerSynchronous = false
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in

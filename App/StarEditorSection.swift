@@ -122,16 +122,13 @@ struct StarEditorSection: View {
                     .padding(.top, 2)
                 InspectorNote("Temperature class: \(star.temperatureClass?.description ?? "—")")
                 ForEach(Array(star.warnings.enumerated()), id: \.offset) { _, warning in
-                    Text(warning.message).font(.system(size: 10)).foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
+                    InspectorAlert(warning.message, .warning)
                 }
             } else if let message = validationMessage ?? resolution.failureText {
-                Text(message)
-                    .font(.system(size: 10)).foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
+                InspectorAlert(message)
             }
             if let error {
-                Text(error).font(.system(size: 10)).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                InspectorAlert(error)
             }
             HStack(spacing: 4) {
                 Spacer()
@@ -156,6 +153,7 @@ struct StarEditorSection: View {
         HStack(spacing: 6) {
             Text(title).font(.system(size: 11)).lineLimit(1).frame(width: 92, alignment: .leading)
             control().labelsHidden().controlSize(.small).font(.system(size: 11))
+                .accessibilityLabel(title)
         }
     }
 
@@ -164,11 +162,22 @@ struct StarEditorSection: View {
             HStack(spacing: 4) {
                 TextField(title, text: text)
                     .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel("\(title) in \(spokenUnit(unit))")
                     .font(.system(size: 11, design: .monospaced))
                     .multilineTextAlignment(.trailing)
                     .onSubmit(apply)
                 Text(unit).font(.system(size: 10)).foregroundStyle(.secondary).frame(width: 18, alignment: .leading)
             }
+        }
+    }
+
+    private func spokenUnit(_ unit: String) -> String {
+        switch unit {
+        case "R☉": "solar radii"
+        case "M☉": "solar masses"
+        case "L☉": "solar luminosities"
+        case "K": "kelvin"
+        default: unit
         }
     }
 

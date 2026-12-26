@@ -49,7 +49,7 @@ struct TimeRatePicker: View {
         HStack {
             Text(title).font(.system(size: 11)).foregroundStyle(.secondary)
             Spacer()
-            Picker("", selection: $rate) {
+            Picker(title, selection: $rate) {
                 ForEach(choices) { Text($0.label).tag($0) }
             }
             .labelsHidden().controlSize(.small).fixedSize()

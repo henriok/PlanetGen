@@ -37,6 +37,7 @@ final class StellarObjectModel: ObservableObject {
     var available: Bool { device != nil }
 
     init() {
+        ReduceMotion.observe { [weak self] in self?.running = false }
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.sampleFPS() }
         }

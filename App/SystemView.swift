@@ -43,6 +43,9 @@ final class SystemMTKView: AdaptiveMTKView {
 
     override func magnify(with event: NSEvent) { renderer?.camera.zoom(exp(-Double(event.magnification) * 2)) }
 
+    override func keyboardDrag(dx: Double, dy: Double) -> Bool { renderer?.camera.drag(dx: dx, dy: dy); return renderer != nil }
+    override func keyboardZoom(_ factor: Double) -> Bool { renderer?.camera.zoom(factor); return renderer != nil }
+
     override func mouseUp(with event: NSEvent) {
         guard let r = renderer, event.clickCount > 0 else { return }
         let p = convert(event.locationInWindow, from: nil)
@@ -64,6 +67,7 @@ struct SystemMetalView: NSViewRepresentable {
     func makeNSView(context: Context) -> SystemMTKView {
         let v = SystemMTKView()
         if let r = model.renderer { try? r.configure(view: v); v.renderer = r }
+        v.describe = { [weak model] in model?.accessibilityDescription ?? "Star system" }
         v.onOpen = onOpen
         v.onFocus = { target in model.focus(target) }
         v.onHover = { text in if model.hoverText != text { model.hoverText = text } }
@@ -173,6 +177,7 @@ final class SystemModel: ObservableObject {
         renderer?.showsSmallBodyMarkers = false
         renderer?.yearsPerSecond = rate.yearsPerSecond
         buildMs = renderer?.buildMs ?? 0
+        ReduceMotion.observe { [weak self] in self?.rate = .paused }
     }
 
     @discardableResult
@@ -273,6 +278,14 @@ final class SystemModel: ObservableObject {
         case .alertThirdButtonReturn: return true
         default: return false
         }
+    }
+
+    var accessibilityDescription: String {
+        let planets = system.bodies.count
+        var s = "Star system \(system.name), \(system.spectralClass ?? "star") with \(planets) \(planets == 1 ? "body" : "bodies")"
+        if let i = focused, system.bodies.indices.contains(i) { s += ", focused on \(system.bodies[i].spec.name)" }
+        else if let id = focusedBarycentre { s += ", focused on the \(id) pair" }
+        return s
     }
 
     func focus(body i: Int) { focus(.body(i)) }

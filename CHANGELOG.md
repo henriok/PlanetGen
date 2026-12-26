@@ -57,7 +57,18 @@ All notable changes to this project are documented here. The format follows
 - PlanetGen comes back as you left it: the planet you were editing and the
   star system with its file, besides the view and window size.
 
+- Accessibility: VoiceOver reads every inspector slider with its name, value
+  and unit, the inspector sections as headings, and describes the picture
+  in each view (the planet and its FAB, the star system and its focus, the
+  example). Tab reaches the picture too; the arrow keys then turn the
+  camera and + and − zoom, so every view works without a mouse.
+- Reduce Motion is respected: the planet's rotation, the system's time, the
+  star's rotation and the stellar objects' spin start paused, and standing
+  on the surface cuts instead of flying.
+
 ### Fixed
+- Warnings and errors in the inspector were small orange or red text, hard
+  to read in light mode. They now have a coloured symbol and normal text.
 - Opening a file from Finder or the Dock while PlanetGen was not running
   started the app without a window, and the file did not open.
 - A `.planet` file that can't be opened from Finder or the Dock now shows

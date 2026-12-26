@@ -22,6 +22,15 @@ final class StellarObjectMTKView: AdaptiveMTKView {
     override func magnify(with event: NSEvent) {
         MainActor.assumeIsolated { model?.zoom(exp(-Double(event.magnification) * 2)) }
     }
+
+    override func keyboardDrag(dx: Double, dy: Double) -> Bool {
+        MainActor.assumeIsolated { model?.drag(dx: dx, dy: dy) }
+        return model != nil
+    }
+    override func keyboardZoom(_ factor: Double) -> Bool {
+        MainActor.assumeIsolated { model?.zoom(factor) }
+        return model != nil
+    }
 }
 
 struct StellarObjectMetalView: NSViewRepresentable {
@@ -30,6 +39,7 @@ struct StellarObjectMetalView: NSViewRepresentable {
     func makeNSView(context: Context) -> StellarObjectMTKView {
         let v = StellarObjectMTKView()
         v.model = model
+        v.describe = { [weak model] in model.map { "\($0.example.name). \($0.example.summary)" } ?? "Stellar object" }
         model.attach(v)
         return v
     }

@@ -83,6 +83,9 @@ final class BlackHoleMTKView: AdaptiveMTKView {
     }
 
     override func magnify(with event: NSEvent) { renderer?.camera.zoom(exp(-Double(event.magnification) * 2)) }
+
+    override func keyboardDrag(dx: Double, dy: Double) -> Bool { renderer?.camera.drag(dx: dx, dy: dy); return renderer != nil }
+    override func keyboardZoom(_ factor: Double) -> Bool { renderer?.camera.zoom(factor); return renderer != nil }
 }
 
 struct BlackHoleMetalView: NSViewRepresentable {
@@ -90,6 +93,7 @@ struct BlackHoleMetalView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> BlackHoleMTKView {
         let v = BlackHoleMTKView()
+        v.describe = { [weak model] in model.map { "\($0.example.rawValue). \($0.example.summary)" } ?? "Black hole" }
         if let r = model.renderer { try? r.configure(view: v); v.renderer = r }
         return v
     }
@@ -117,6 +121,7 @@ final class BlackHoleModel: ObservableObject {
     init() {
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? BlackHoleRenderer(device: $0) }
         load()
+        ReduceMotion.observe { [weak self] in self?.orbitRunning = false }
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refreshStats() }
         }

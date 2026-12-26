@@ -237,6 +237,7 @@ enum SelfTest {
         }
         do {
             try placesChecks(outputDir: outputDir, report: &report)
+            accessibilityChecks(report: &report)
         } catch {
             report += "Places failed: \(error)\n"
         }

@@ -31,5 +31,9 @@ awk -v floor="${FPS_FLOOR_MS:-33.3}" '
     if (ms > floor + 0) { print "Below fps floor (" floor " ms): " $0 > "/dev/stderr"; bad = 1 } }
   END { exit bad }
 ' "$REPORT"
+# Reduce Motion (#47): the same accessibility checks with the setting on.
+PLANETGEN_REDUCE_MOTION=1 PLANETGEN_A11YTEST="$OUT/reduce-motion.txt" "$APP/Contents/MacOS/PlanetGen" >>"$OUT/stdout.log" 2>&1 || true
+[[ -f "$OUT/reduce-motion.txt" ]] || { print -u2 "Reduce Motion check: no report"; exit 1; }
+[[ -s "$OUT/reduce-motion.txt" ]] && { print -u2 "Reduce Motion check failed:"; cat "$OUT/reduce-motion.txt" >&2; exit 1; }
 for png in "$OUT"/*.png(N); do [[ -s "$png" ]] || { print -u2 "Empty image: $png"; exit 1; }; done
 print "Self-test passed"

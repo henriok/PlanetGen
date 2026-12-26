@@ -110,6 +110,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppAppearance.apply()
         // Headless self-test used by scripts/app-selftest.sh: renders through
         // the app's renderer, writes a PNG and frame timings, then quits.
+        // Accessibility checks only, with PLANETGEN_REDUCE_MOTION=1 (scripts/app-selftest.sh).
+        if let out = ProcessInfo.processInfo.environment["PLANETGEN_A11YTEST"] {
+            var report = ""
+            SelfTest.accessibilityChecks(report: &report)
+            try? report.write(to: URL(fileURLWithPath: out), atomically: true, encoding: .utf8)
+            NSApp.terminate(nil)
+            return
+        }
         if let out = ProcessInfo.processInfo.environment["PLANETGEN_SELFTEST"] {
             SelfTest.run(outputDir: URL(fileURLWithPath: out))
             NSApp.terminate(nil)

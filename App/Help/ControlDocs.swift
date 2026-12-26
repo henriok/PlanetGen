@@ -72,6 +72,7 @@ enum ControlDocs {
     static let navigation: [(String, String)] = [
         ("Drag", "Rotate freely, also over the poles"),
         ("Scroll or pinch", "Zoom from orbit down to the ground"),
+        ("Arrow keys, + and −", "Without a mouse: Tab to the picture (it gets a focus ring), then the arrow keys turn the camera (with ⇧ in bigger steps) and + and − zoom. Works in every view"),
         ("⌘L", "Stand on the surface where the view is centred, or back to orbit. On the ground: drag to look, scroll to change eye height, W A S D or arrows to walk, Esc to leave"),
         ("⌘R", "New seed"),
         ("⇧⌘R", "Expedition report for the current planet"),

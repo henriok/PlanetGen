@@ -98,6 +98,7 @@ struct ClassificationSection: View {
                     .help("Hexadecimal seed; the same code and seed always give the same planet")
                 Button { model.newSeed() } label: { Image(systemName: "dice") }
                     .controlSize(.small).help("New random seed")
+                    .accessibilityLabel("New random seed")
             }
             HStack(spacing: 4) {
                 Button("Open…") { _ = model.openPlanet() }
@@ -110,7 +111,7 @@ struct ClassificationSection: View {
             }
             .controlSize(.small)
             if let error = model.fileError {
-                Text(error).font(.system(size: 10)).foregroundStyle(.red)
+                InspectorAlert(error)
             }
         }
         .onAppear { fabText = model.spec.fab.description }

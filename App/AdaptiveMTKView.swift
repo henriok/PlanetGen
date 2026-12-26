@@ -77,6 +77,39 @@ class AdaptiveMTKView: MTKView {
         if isPaused == visible { isPaused = !visible }
     }
 
+    /// What the view shows, read by VoiceOver (a picture of the planet, system, star or example).
+    var describe: (() -> String)?
+    override func isAccessibilityElement() -> Bool { true }
+    // Tab reaches the view (keyboard camera); a focus ring shows it has the keys.
+    override var canBecomeKeyView: Bool { true }
+    override var focusRingMaskBounds: NSRect { bounds }
+    override func drawFocusRingMask() { bounds.insetBy(dx: 2, dy: 2).fill() }
+    override func accessibilityRole() -> NSAccessibility.Role? { .image }
+    override func accessibilityLabel() -> String? { describe?() }
+
+    /// Keyboard camera (#47): arrow keys orbit as a 20-point drag, + and − zoom.
+    /// Subclasses route these to their camera; the default ignores them.
+    func keyboardDrag(dx: Double, dy: Double) -> Bool { false }
+    func keyboardZoom(_ factor: Double) -> Bool { false }
+
+    override func keyDown(with event: NSEvent) {
+        let step = event.modifierFlags.contains(.shift) ? 60.0 : 20.0
+        let handled: Bool
+        switch event.keyCode {
+        case 123: handled = keyboardDrag(dx: -step, dy: 0)
+        case 124: handled = keyboardDrag(dx: step, dy: 0)
+        case 126: handled = keyboardDrag(dx: 0, dy: -step)
+        case 125: handled = keyboardDrag(dx: 0, dy: step)
+        default:
+            switch event.charactersIgnoringModifiers {
+            case "+", "=": handled = keyboardZoom(1 / 1.2)
+            case "-", "_": handled = keyboardZoom(1.2)
+            default: handled = false
+            }
+        }
+        if !handled { super.keyDown(with: event) }
+    }
+
     override func draw() {
         super.draw()
         noteFrame()

@@ -18,7 +18,9 @@ struct InspectorSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(.snappy(duration: 0.18)) { expanded.toggle() }
+                withAnimation(ReduceMotion.isOn ? nil : .snappy(duration: 0.18)) {
+                    expanded.toggle()
+                }
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "chevron.right")
@@ -34,6 +36,10 @@ struct InspectorSection<Content: View>: View {
                 .padding(.vertical, 6)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(title)
+            .accessibilityValue(expanded ? "expanded" : "collapsed")
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityHint(expanded ? "Hides the section" : "Shows the section")
             if expanded {
                 VStack(alignment: .leading, spacing: 3) { content() }
                     .padding(.leading, 4)
@@ -60,6 +66,8 @@ struct CompactSlider: View {
                 .frame(width: 92, alignment: .leading)
             Slider(value: $value, in: range)
                 .controlSize(.mini)
+                .accessibilityLabel(spokenTitle)
+                .accessibilityValue(spokenValue)
             TextField("", value: Binding(
                 get: { value },
                 set: { value = min(max($0, range.lowerBound), range.upperBound) }),
@@ -68,8 +76,31 @@ struct CompactSlider: View {
                 .multilineTextAlignment(.trailing)
                 .textFieldStyle(.plain)
                 .frame(width: 44)
+                .accessibilityLabel("\(spokenTitle) value")
         }
         .help(help ?? title)
+    }
+
+    /// "Radius (km)" reads as "Radius" with the value "6371 km"; "Mountains km" likewise.
+    private var parts: (name: String, unit: String) {
+        if let open = title.firstIndex(of: "("), let close = title.lastIndex(of: ")"), open < close {
+            return (title[..<open].trimmingCharacters(in: .whitespaces),
+                    String(title[title.index(after: open)..<close]))
+        }
+        for unit in [" km", " K"] where title.hasSuffix(unit) {
+            return (String(title.dropLast(unit.count)), String(unit.dropFirst()))
+        }
+        return (title, "")
+    }
+    var spokenTitle: String { parts.name }
+    var spokenValue: String {
+        let number = String(format: format, value)
+        let unit = parts.unit
+        switch unit {
+        case "": return number
+        case "°": return "\(number) degrees"
+        default: return "\(number) \(unit)"
+        }
     }
 }
 
@@ -100,7 +131,7 @@ struct CompactColor: View {
         HStack {
             Text(title).font(.system(size: 11))
             Spacer()
-            ColorPicker("", selection: Binding(
+            ColorPicker(title, selection: Binding(
                 get: { Color(red: Double(value.x), green: Double(value.y), blue: Double(value.z)) },
                 set: { c in
                     let n = NSColor(c).usingColorSpace(.sRGB) ?? .gray
@@ -165,6 +196,27 @@ struct InspectorValue: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
+    }
+}
+
+/// Warning or error under a control: a coloured symbol and text in the primary
+/// colour, readable in light and dark mode (small orange or red text is not, #47).
+struct InspectorAlert: View {
+    enum Level { case warning, error }
+    let text: String
+    let level: Level
+    init(_ text: String, _ level: Level = .error) { self.text = text; self.level = level }
+
+    var body: some View {
+        Label {
+            Text(text).font(.system(size: 10)).fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: level == .warning ? "exclamationmark.triangle.fill" : "xmark.octagon.fill")
+                .font(.system(size: 10)).foregroundStyle(level == .warning ? .orange : .red)
+        }
+        .padding(.top, 2)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(level == .warning ? "Warning" : "Error"): \(text)")
     }
 }
 

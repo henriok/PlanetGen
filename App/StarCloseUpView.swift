@@ -21,12 +21,24 @@ final class StarMTKView: AdaptiveMTKView {
     }
 
     override func magnify(with event: NSEvent) { renderer?.camera.zoom(exp(-Double(event.magnification) * 2)) }
+
+    override func keyboardDrag(dx: Double, dy: Double) -> Bool {
+        guard let r = renderer else { return false }
+        r.camera.yaw -= dx * 0.005
+        r.camera.pitch = min(max(r.camera.pitch + dy * 0.005, -1.45), 1.45)
+        return true
+    }
+    override func keyboardZoom(_ factor: Double) -> Bool { renderer?.camera.zoom(factor); return renderer != nil }
 }
 
 struct StarMetalView: NSViewRepresentable {
     let model: StarCloseUpModel
     func makeNSView(context: Context) -> StarMTKView {
         let v = StarMTKView()
+        v.describe = { [weak model] in
+            guard let s = model?.system else { return "Star close-up" }
+            return "Close-up of the star of \(s.name), \(s.spectralClass ?? String(format: "%.0f K", s.starTemperatureK))"
+        }
         if let r = model.renderer { try? r.configure(view: v); v.renderer = r }
         return v
     }
@@ -53,6 +65,7 @@ final class StarCloseUpModel: ObservableObject {
     init() {
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? StarSurfaceRenderer(device: $0) }
         renderer?.style = style
+        ReduceMotion.observe { [weak self] in self?.rotating = false }
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self, let r = self.renderer else { return }

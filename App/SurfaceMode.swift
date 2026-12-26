@@ -20,7 +20,7 @@ extension PlanetModel {
         // Spinning moves the sun across the sky, which is welcome; the ground stays put.
         orbitSunDirection = r.sunDirection
         surfaceSunAltitudeDeg = nil
-        guard animated else { setStanding(end); return }
+        guard animated, !ReduceMotion.isOn else { setStanding(end); return }
         animate(from: start, to: end, duration: 3.0) { [weak self] in self?.setStanding(end) }
     }
 
