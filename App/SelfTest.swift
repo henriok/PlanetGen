@@ -279,7 +279,12 @@ enum SelfTest {
                 let name = "\(fab)-\(Int(altKm))km"
                 try r.capturePNG(to: outputDir.appendingPathComponent("\(name).png"), width: 1920, height: 1200)
                 let ms = try r.benchmark(width: 2560, height: 1600, frames: 20)
-                report += String(format: "%@ patches=%d gpu=%.1fms (%.0f fps at 2560x1600)\n", name, r.patchCount, ms, 1000 / ms)
+                // Full resolution is information; the floor applies at the adaptive
+                // view's lowest scale (AdaptiveMTKView.minScale), the worst case a user sees (#43).
+                report += String(format: "info %@ patches=%d full-res %.1fms (%.0f fps at 2560x1600)\n", name, r.patchCount, ms, 1000 / ms)
+                let w = Int(2560 * AdaptiveMTKView.minScale), h = Int(1600 * AdaptiveMTKView.minScale)
+                let floorMs = try r.benchmark(width: w, height: h, frames: 20)
+                report += String(format: "%@ adaptive gpu=%.1fms (%.0f fps at %dx%d)\n", name, floorMs, 1000 / floorMs, w, h)
                 // PLANETGEN_PROFILE=1: cost of each pass = full frame minus frame without it.
                 if ProcessInfo.processInfo.environment["PLANETGEN_PROFILE"] == "1" {
                     // Minimum over rounds filters out other GPU users (an open app window).

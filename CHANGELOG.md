@@ -45,7 +45,19 @@ All notable changes to this project are documented here. The format follows
   planets 1); the self-test opens and re-saves all of them and feeds the
   app damaged, truncated and future files.
 
+- Steadier frame rate on slower Macs: every view drops to a lower render
+  resolution (down to half) when frames run long and goes back to full
+  resolution when there is headroom. On an M1 every view now stays at or
+  above 30 fps. Frame rate is capped at 60 fps.
+- `scripts/live-bench.sh` measures frame rate, render scale and CPU in the
+  real window, view by view.
+
 ### Changed
+- Nothing is drawn while the window is minimised, hidden or covered, so a
+  PlanetGen in the background uses no CPU or GPU.
+- "Faster from afar" is now on by default.
+- The self-test's 30 fps floor applies at the lowest adaptive resolution
+  and no longer needs a looser limit on an M1.
 - A star system file that can't be opened now says why in plain words:
   damaged, not a PlanetGen file, or saved by a newer PlanetGen.
 - Built against PlanetKit 0.29.0, a tagged release (was a branch).

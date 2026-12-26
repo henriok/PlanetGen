@@ -14,8 +14,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var pendingURLs: [URL] = []
 
     /// Called once the main window exists; opens files Finder sent before that.
-    func attach(planet: PlanetModel, system: SystemModel, nav: AppNavigation) {
+    func attach(planet: PlanetModel, system: SystemModel, nav: AppNavigation, stellar: StellarObjectModel? = nil) {
         planetModel = planet; systemModel = system; self.nav = nav
+        if let out = ProcessInfo.processInfo.environment["PLANETGEN_LIVEBENCH"] {
+            LiveBenchmark.run(nav: nav, stellar: stellar, output: URL(fileURLWithPath: out))
+        }
         let urls = pendingURLs
         pendingURLs = []
         urls.forEach(openDocument)
@@ -99,6 +102,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
+        // Benchmark runs from the build folder; no move prompt, no update check.
+        guard ProcessInfo.processInfo.environment["PLANETGEN_LIVEBENCH"] == nil else { return }
         Task { @MainActor in
             // 1. Relocate first. A moved copy relaunches; this process must not continue.
             let outcome = await AppMover.moveIfNecessary()
@@ -131,7 +136,7 @@ struct PlanetGenApp: App {
                         starModel: starModel, blackHoleModel: blackHoleModel, stellarModel: stellarModel)
                 .environmentObject(delegate.updater)
                 .frame(minWidth: 1000, minHeight: 640)
-                .onAppear { delegate.attach(planet: model, system: systemModel, nav: nav) }
+                .onAppear { delegate.attach(planet: model, system: systemModel, nav: nav, stellar: stellarModel) }
         }
         .defaultSize(width: 1600, height: 1000)
         .windowToolbarStyle(.unifiedCompact)

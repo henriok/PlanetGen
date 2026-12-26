@@ -68,7 +68,7 @@ enum BlackHoleExample: String, CaseIterable, Identifiable {
 }
 
 /// Hosts the black hole renderer: drag orbits, scroll or pinch zooms.
-final class BlackHoleMTKView: MTKView {
+final class BlackHoleMTKView: AdaptiveMTKView {
     var renderer: BlackHoleRenderer?
 
     override var acceptsFirstResponder: Bool { true }

@@ -12,7 +12,7 @@ struct HelpPlanetViewPage: View {
         HelpScience(title: "How the planet is built",
                     text: "Tectonic plates decide where continents and mountain belts lie. A coarse global layer then erodes the terrain, routes water downhill into rivers and lakes, and works out a climate from latitude, axial tilt, altitude and the star's light. Biomes follow from temperature and rainfall in a Whittaker diagram: hot and wet gives rainforest, cold and dry tundra. Fine detail is fractal noise added on demand as you zoom, so the same seed always gives the same world at every scale.")
 
-        HelpParagraph(text: "Rotate planet turns the globe on its real day length; Time sets how fast (1 h/s by default), and the clouds and storms move with it. Faster from afar in the View section skips roads and city lights on distant parts of the surface, which helps on slower Macs; close views are unchanged.")
+        HelpParagraph(text: "Rotate planet turns the globe on its real day length; Time sets how fast (1 h/s by default), and the clouds and storms move with it. Faster from afar in the View section skips roads and city lights on distant parts of the surface, which helps on slower Macs; close views are unchanged. It is on by default. Every view also lowers its render resolution by itself when frames run long, and restores it when there is headroom.")
         HelpScience(title: "Weather and glint",
                     text: "Cyclones form, drift west in the tropics and east and polewards beyond, and fade after about twelve days. Sunlight glints off the oceans: a tight, bright spot where the sea is calm and a broad, soft one where the wind roughens it (the Cox–Munk wave-slope model).")
 

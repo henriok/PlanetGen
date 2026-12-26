@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 
 /// Hosts the system renderer: drag orbits, scroll zooms, click focuses a
 /// planet, double-click opens it in the planet editor.
-final class SystemMTKView: MTKView {
+final class SystemMTKView: AdaptiveMTKView {
     var renderer: SystemRenderer?
     var onOpen: ((Int) -> Void)?
     var onFocus: ((SystemFocus?) -> Void)?

@@ -6,7 +6,7 @@ import SwiftUI
 
 /// Hosts whichever close-up renderer the Stellar Objects view shows.
 /// Drag orbits the camera, scroll or pinch zooms.
-final class StellarObjectMTKView: MTKView {
+final class StellarObjectMTKView: AdaptiveMTKView {
     weak var model: StellarObjectModel?
     override var acceptsFirstResponder: Bool { true }
 

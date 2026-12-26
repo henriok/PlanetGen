@@ -6,7 +6,7 @@ import SwiftUI
 
 /// Star close-up (PlanetKit `StarSurfaceRenderer`): the Star System view's star
 /// with granulation, spots, flares, prominences, chromosphere and corona.
-final class StarMTKView: MTKView {
+final class StarMTKView: AdaptiveMTKView {
     var renderer: StarSurfaceRenderer?
     override var acceptsFirstResponder: Bool { true }
 

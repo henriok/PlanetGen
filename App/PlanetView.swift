@@ -11,7 +11,7 @@ extension UTType {
 
 /// Hosts the Metal view and translates mouse/trackpad input into orbit camera moves,
 /// or into look, height and walking when standing on the surface.
-final class PlanetMTKView: MTKView {
+final class PlanetMTKView: AdaptiveMTKView {
     var renderer: PlanetRenderer?
     weak var model: PlanetModel?
 
@@ -206,7 +206,8 @@ final class PlanetModel: ObservableObject {
         }
     }
     /// PlanetKit's low surface detail for far patches: no per-pixel roads or city lights there, ~10 % faster from orbit.
-    @Published var lowFarDetail = UserDefaults.standard.bool(forKey: "planet.lowFarDetail") {
+    /// On by default since 1.0 (#43): far patches lose only the per-pixel roads and city lights.
+    @Published var lowFarDetail = UserDefaults.standard.object(forKey: "planet.lowFarDetail") as? Bool ?? true {
         didSet { renderer?.surfaceDetail = lowFarDetail ? .low : .full; UserDefaults.standard.set(lowFarDetail, forKey: "planet.lowFarDetail") }
     }
     @Published var showGuides = UserDefaults.standard.bool(forKey: "showGuides") {
