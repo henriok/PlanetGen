@@ -114,6 +114,7 @@ struct PlanetGenApp: App {
     @StateObject private var systemModel = SystemModel()
     @StateObject private var blackHoleModel = BlackHoleModel()
     @StateObject private var starModel = StarCloseUpModel()
+    @StateObject private var stellarModel = StellarObjectModel()
     @StateObject private var nav = AppNavigation()
 
     /// The system document when the star system view is showing.
@@ -122,7 +123,7 @@ struct PlanetGenApp: App {
     var body: some Scene {
         Window("PlanetGen", id: "main") {
             ContentView(nav: nav, model: model, systemModel: systemModel,
-                        starModel: starModel, blackHoleModel: blackHoleModel)
+                        starModel: starModel, blackHoleModel: blackHoleModel, stellarModel: stellarModel)
                 .environmentObject(delegate.updater)
                 .frame(minWidth: 1000, minHeight: 640)
                 .onAppear { delegate.attach(planet: model, system: systemModel, nav: nav) }
@@ -139,7 +140,7 @@ struct PlanetGenApp: App {
                     Button("Release Notes") { delegate.updater.showReleaseNotes() }
                 }
             }
-            CommandGroup(replacing: .undoRedo) { UndoCommands(model: model) }
+            CommandGroup(replacing: .undoRedo) { UndoCommands(model: model, systemModel: systemModel, nav: nav) }
             CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .newItem) {
                 Button("New System from Star…") {
@@ -189,16 +190,29 @@ struct HelpWindowButton: View {
     }
 }
 
-/// Edit ▸ Undo / Redo bound to the planet's undo stack, with action names.
+/// Edit ▸ Undo / Redo bound to the active view's undo stack, with action names:
+/// the star system (Star System and Star Close-up, where the star is edited) or the planet.
 struct UndoCommands: View {
     @ObservedObject var model: PlanetModel
+    @ObservedObject var systemModel: SystemModel
+    @ObservedObject var nav: AppNavigation
 
     var body: some View {
-        let _ = model.undoRevision
-        Button(model.undoManager.canUndo ? model.undoManager.undoMenuItemTitle : "Undo") { model.undo() }
-            .keyboardShortcut("z").disabled(!model.undoManager.canUndo)
-        Button(model.undoManager.canRedo ? model.undoManager.redoMenuItemTitle : "Redo") { model.redo() }
-            .keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!model.undoManager.canRedo)
+        let _ = (model.undoRevision, systemModel.undoRevision)
+        let scope = nav.mode.undoScope
+        let um: UndoManager? = switch scope {
+        case .planet: model.undoManager
+        case .system: systemModel.undoManager
+        case .none: nil
+        }
+        Button(um?.canUndo == true ? um!.undoMenuItemTitle : "Undo") {
+            scope == .system ? systemModel.undo() : model.undo()
+        }
+        .keyboardShortcut("z").disabled(um?.canUndo != true)
+        Button(um?.canRedo == true ? um!.redoMenuItemTitle : "Redo") {
+            scope == .system ? systemModel.redo() : model.redo()
+        }
+        .keyboardShortcut("z", modifiers: [.command, .shift]).disabled(um?.canRedo != true)
     }
 }
 

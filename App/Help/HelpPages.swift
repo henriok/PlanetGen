@@ -167,7 +167,7 @@ struct HelpNavigationPage: View {
             }
         }
         HelpHeading(text: "Views")
-        HelpParagraph(text: "PlanetGen has one window. The sidebar on the left switches between five views, also with ⌘1 – ⌘5: Planet and Map show the planet you are editing; Star System, Star Close-up and Black Holes show what lies beyond it. The inspector on the right (⌥⌘I) holds the controls for the current view, and the toolbar its most used commands. Each view has its own page in this Help.")
+        HelpParagraph(text: "PlanetGen has one window. The sidebar on the left switches between six views, also with ⌘1 – ⌘6: Planet and Map show the planet you are editing; Star System, Star Close-up, Black Holes and Stellar Objects show what lies beyond it. The inspector on the right (⌥⌘I) holds the controls for the current view, and the toolbar its most used commands. Each view has its own page in this Help.")
         HelpParagraph(text: "The camera follows the ground as you zoom in: close to the surface it tilts towards the horizon and never goes below the terrain. Detail is generated on demand, so a new view may sharpen for a moment.")
     }
 }

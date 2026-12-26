@@ -66,7 +66,7 @@ final class StarCloseUpModel: ObservableObject {
         guard let r = renderer, s != system else { return }
         // Only the star matters here: skip rebuilds when planets change.
         if let old = system, old.starTemperatureK == s.starTemperatureK, old.starRadiusSolar == s.starRadiusSolar,
-           old.variability == s.variability, old.starId == s.starId { system = s; return }
+           old.variability == s.variability, old.starId == s.starId, old.starWind == s.starWind { system = s; return }
         r.camera = StarCamera()
         r.apply(s)
         system = s

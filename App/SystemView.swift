@@ -126,7 +126,10 @@ private final class SystemWindowCloseGuard: NSObject, NSWindowDelegate {
         guard model.confirmDiscardChanges() else { return false }
         guard original?.windowShouldClose?(sender) ?? true else { return false }
         // A reopened window must not resurrect changes explicitly discarded here.
-        return !model.isDirty || model.load(model.savedSystem)
+        guard !model.isDirty else { return true }
+        let restored = model.load(model.savedSystem)
+        if restored { model.clearUndo() }
+        return restored
     }
 
     override func responds(to selector: Selector!) -> Bool {
@@ -192,10 +195,58 @@ final class SystemModel: ObservableObject {
     func resetToSol() { loadSample(SystemSample.sol.system) }
 
     func loadSample(_ sample: PlanetSystem) {
+        let before = snapshot
         guard confirmDiscardChanges(), load(sample) else { return }
         documentURL = nil
         savedSystem = system
+        registerUndo(restoring: before, name: "Load \(sample.name)")
     }
+
+    // MARK: Undo
+
+    /// System, file and saved baseline, so undoing a sample load also gives back the file it replaced.
+    private struct Snapshot { var system: PlanetSystem; var documentURL: URL?; var savedSystem: PlanetSystem }
+    private var snapshot: Snapshot { Snapshot(system: system, documentURL: documentURL, savedSystem: savedSystem) }
+
+    let undoManager: UndoManager = {
+        let um = UndoManager()
+        um.groupsByEvent = false
+        um.levelsOfUndo = 100
+        return um
+    }()
+    @Published private(set) var undoRevision = 0
+
+    private func registerUndo(restoring old: Snapshot, name: String) {
+        let um = undoManager
+        um.beginUndoGrouping()
+        um.registerUndo(withTarget: self) { model in
+            MainActor.assumeIsolated { model.restore(old, name: name) }
+        }
+        um.setActionName(name)
+        um.endUndoGrouping()
+        undoRevision += 1
+    }
+
+    private func restore(_ s: Snapshot, name: String) {
+        let current = snapshot
+        guard let r = renderer, (try? r.setSystem(s.system)) != nil else { return }
+        // Same bodies: keep the camera and focus. Different system: frame it afresh.
+        if s.system.bodies.count == current.system.bodies.count { refocus() } else {
+            r.frameSystem(); focused = nil; focusedBarycentre = nil
+        }
+        system = s.system
+        documentURL = s.documentURL
+        savedSystem = s.savedSystem
+        buildMs = r.buildMs
+        // Registered while undoing, so it becomes the redo step (and vice versa).
+        registerUndo(restoring: current, name: name)
+    }
+
+    func undo() { if undoManager.canUndo { undoManager.undo() }; undoRevision += 1 }
+    func redo() { if undoManager.canRedo { undoManager.redo() }; undoRevision += 1 }
+
+    /// After discarding changes on close: the history refers to a state that is gone.
+    func clearUndo() { undoManager.removeAllActions(); undoRevision += 1 }
 
     func confirmDiscardChanges() -> Bool {
         guard isDirty else { return true }
@@ -240,8 +291,10 @@ final class SystemModel: ObservableObject {
         guard let renderer else { throw StarEditError.rendererUnavailable }
         var updated = system.applying(star, input: input)
         updated.spectralClass = spectralClass.isEmpty ? nil : spectralClass
+        let before = snapshot
         try renderer.setSystem(updated)
         system = updated
+        if before.system != updated { registerUndo(restoring: before, name: "Edit Star") }
         buildMs = renderer.buildMs
         refocus()
     }
@@ -266,8 +319,10 @@ final class SystemModel: ObservableObject {
         updated.starLuminositySolar = luminosity
         updated.spectralClass = spectralClass.isEmpty ? nil : spectralClass
         updated.starProvenance = nil
+        let before = snapshot
         try renderer.setSystem(updated)
         system = updated
+        if before.system != updated { registerUndo(restoring: before, name: "Edit Star") }
         buildMs = renderer.buildMs
         refocus()
     }
@@ -276,6 +331,8 @@ final class SystemModel: ObservableObject {
     /// focused body, or appended outside the outermost orbit).
     func insert(_ spec: PlanetSpec) {
         var s = system
+        let before = snapshot
+        let replacing = focused.map { $0 < s.bodies.count } ?? false
         if let i = focused, i < s.bodies.count {
             s.bodies[i].spec = spec
         } else {
@@ -283,8 +340,9 @@ final class SystemModel: ObservableObject {
             s.bodies.append(SystemBody(spec: spec, orbitAU: outer * 1.6 + 0.4, phase: Double.random(in: 0..<(2 * .pi))))
         }
         let keep = focused
-        load(s)
+        guard load(s) else { return }
         if let keep { focus(body: keep) }
+        registerUndo(restoring: before, name: replacing ? "Replace \(spec.name)" : "Add \(spec.name)")
     }
 
     func open() {
@@ -404,6 +462,13 @@ struct SystemToolbarButtons: View {
     @ObservedObject var model: SystemModel
 
     var body: some View {
+        let _ = model.undoRevision
+        Button { model.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+            .help(model.undoManager.canUndo ? "\(model.undoManager.undoMenuItemTitle) (⌘Z)" : "Nothing to undo")
+            .disabled(!model.undoManager.canUndo)
+        Button { model.redo() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
+            .help(model.undoManager.canRedo ? "\(model.undoManager.redoMenuItemTitle) (⇧⌘Z)" : "Nothing to redo")
+            .disabled(!model.undoManager.canRedo)
         Menu {
             ForEach(Array(SystemSample.groups.enumerated()), id: \.offset) { i, group in
                 if i > 0 { Divider() }
@@ -448,6 +513,13 @@ struct SystemInspector: View {
                 InspectorValue("Mass", String(format: "%.3g M☉", model.system.starMassSolar))
                 if let v = model.system.variability {
                     InspectorValue("Variability", "\(v.kind.label), \(LightCurveView.period(v.periodDays)), \(String(format: "%.1f", v.amplitudeMag)) mag")
+                }
+                if let w = model.system.starWind { InspectorValue("Wind", w.kind.label) }
+                if let ns = model.system.neutronStar {
+                    InspectorValue("Centre", ns.kind.label + String(format: ", %.3g s spin", ns.spinPeriodSeconds))
+                }
+                if model.system.nebula != nil || model.system.closeBinary != nil || model.system.protoplanetaryDisk != nil {
+                    InspectorNote("This system's nebula, close pair or disk has its own close-up in Stellar Objects (⌘6).")
                 }
                 HStack(spacing: 4) {
                     Button("Edit in Close-up") { onShowStar() }
@@ -502,6 +574,7 @@ struct SystemInspector: View {
     private var contents: String {
         var parts = ["\(model.system.bodies.count) bodies"]
         if !model.system.belts.isEmpty { parts.append("\(model.system.belts.count) belt\(model.system.belts.count == 1 ? "" : "s")") }
+        if !model.system.comets.isEmpty { parts.append("\(model.system.comets.count) comet\(model.system.comets.count == 1 ? "" : "s")") }
         return parts.joined(separator: ", ")
     }
 

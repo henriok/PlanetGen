@@ -205,6 +205,10 @@ final class PlanetModel: ObservableObject {
             if spin { surfaceSunAltitudeDeg = nil }
         }
     }
+    /// PlanetKit's low surface detail for far patches: no per-pixel roads or city lights there, ~10 % faster from orbit.
+    @Published var lowFarDetail = UserDefaults.standard.bool(forKey: "planet.lowFarDetail") {
+        didSet { renderer?.surfaceDetail = lowFarDetail ? .low : .full; UserDefaults.standard.set(lowFarDetail, forKey: "planet.lowFarDetail") }
+    }
     @Published var showGuides = UserDefaults.standard.bool(forKey: "showGuides") {
         didSet { renderer?.showGuides = showGuides; UserDefaults.standard.set(showGuides, forKey: "showGuides") }
     }
@@ -228,6 +232,7 @@ final class PlanetModel: ObservableObject {
         spec = s
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? PlanetRenderer(device: $0, spec: s, globalLayerSynchronous: false) }
         renderer?.showGuides = showGuides
+        renderer?.surfaceDetail = lowFarDetail ? .low : .full
         applySpin()
         // Global layer (rivers, climate, biomes) in the background: sliders stay responsive.
         renderer?.globalLayerSynchronous = false

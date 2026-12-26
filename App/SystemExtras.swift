@@ -16,6 +16,14 @@ enum SystemSample: String, CaseIterable, Identifiable {
     case mira = "Mira (long-period variable)"
     case betelgeuse = "Betelgeuse (semi-regular)"
     case algol = "Algol (eclipsing binary)"
+    case solWithComets = "Sol with comets"
+    case betelgeuseSupergiant = "Betelgeuse (red supergiant)"
+    case antares = "Antares (red supergiant)"
+    case rigel = "Rigel (blue supergiant)"
+    case wr124 = "WR 124 (Wolf-Rayet, M1-67)"
+    case wr104 = "WR 104 (dust pinwheel)"
+    case etaCarinae = "Eta Carinae (LBV)"
+    case psrB1257 = "PSR B1257+12 (pulsar planets)"
 
     var id: String { rawValue }
 
@@ -33,6 +41,14 @@ enum SystemSample: String, CaseIterable, Identifiable {
         case .mira: .mira
         case .betelgeuse: .betelgeuse
         case .algol: .algol
+        case .solWithComets: Self.withComets(Self.withPluto(.sol))
+        case .betelgeuseSupergiant: .betelgeuseSupergiant
+        case .antares: .antares
+        case .rigel: .rigel
+        case .wr124: .wr124
+        case .wr104: .wr104
+        case .etaCarinae: .etaCarinae
+        case .psrB1257: .psrB1257
         }
     }
 
@@ -48,11 +64,21 @@ enum SystemSample: String, CaseIterable, Identifiable {
         return SolMoons.adding(to: system)
     }
 
-    /// Menu groups: planetary systems, disks, variable stars.
+    /// Sol with PlanetKit's comets (Halley, Hale–Bopp, a Kreutz sungrazer).
+    static func withComets(_ base: PlanetSystem) -> PlanetSystem {
+        var system = base
+        system.comets = PlanetSystem.solWithComets.comets
+        return system
+    }
+
+    /// Menu groups: planetary systems, disks, variable stars, massive stars.
+    /// Neutron stars, close binaries, nebulae and young disks have their own
+    /// close-ups in the Stellar Objects view.
     static let groups: [[SystemSample]] = [
-        [.sol, .solWithBelts, .plutoCharon],
+        [.sol, .solWithBelts, .solWithComets, .plutoCharon, .psrB1257],
         [.fomalhaut, .vega, .betaPictoris, .epsilonEridani],
-        [.deltaCephei, .rrLyrae, .mira, .betelgeuse, .algol]
+        [.deltaCephei, .rrLyrae, .mira, .betelgeuse, .algol],
+        [.betelgeuseSupergiant, .antares, .rigel, .wr124, .wr104, .etaCarinae]
     ]
 }
 

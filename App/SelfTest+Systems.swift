@@ -151,10 +151,12 @@ extension SelfTest {
         let nav = AppNavigation()
         let saved = nav.mode
         let planet = PlanetModel()
+        let stellar = StellarObjectModel()
         for mode in AppMode.allCases {
             nav.mode = mode
             if AppNavigation().mode != mode { report += "View \(mode.title) not remembered\n" }
-            let view = ContentView(nav: nav, model: planet, systemModel: model, starModel: star, blackHoleModel: bh)
+            let view = ContentView(nav: nav, model: planet, systemModel: model, starModel: star, blackHoleModel: bh,
+                                   stellarModel: stellar)
                 .environmentObject(Updater())
                 .frame(width: 1400, height: 900)
             let host = NSHostingView(rootView: view)
@@ -264,6 +266,32 @@ extension SelfTest {
         model.loadSample(forged)
         if model.system != forged || model.isDirty || model.documentURL != nil { report += "Forged system did not load as a new document\n" }
 
+        // Undo and redo: add a body, edit the star, load a sample over the edit.
+        model.clearUndo()
+        model.focus(nil)
+        let added = PlanetSpec.preset(FABCode("FAC")!, seed: 0xBEEF)
+        model.insert(added)
+        if model.system.bodies.count != forged.bodies.count + 1 || !model.isDirty { report += "Insert did not add a body\n" }
+        try model.updateStar(temperature: 4800, radius: 0.8, mass: 0.85, luminosity: 0.3, spectralClass: "K2V")
+        let edited = model.system
+        if model.undoManager.undoActionName != "Edit Star" { report += "Star edit undo is named '\(model.undoManager.undoActionName)'\n" }
+        model.undo()
+        if model.system.starTemperatureK != forged.starTemperatureK || model.system.bodies.count != forged.bodies.count + 1 {
+            report += "Undo star edit did not restore the star\n"
+        }
+        model.undo()
+        if model.system != forged || model.isDirty { report += "Undo insert did not restore the system\n" }
+        model.redo(); model.redo()
+        if model.system != edited { report += "Redo did not reapply the edits\n" }
+        // Saved first, so the sample load does not ask to discard the edit.
+        let undoURL = outputDir.appendingPathComponent("undo.\(PlanetSystemDocument.fileExtension)")
+        try model.write(to: undoURL)
+        model.loadSample(sol)
+        model.undo()
+        if model.system != edited || model.documentURL != undoURL || model.isDirty {
+            report += "Undo sample load did not bring back the edited file\n"
+        }
+        model.loadSample(forged)
         // Opening a file by URL (Finder, Dock) through the delegate's path.
         let url = outputDir.appendingPathComponent("forged.\(PlanetSystemDocument.fileExtension)")
         try PlanetSystemDocument(system: forged).write(to: url)

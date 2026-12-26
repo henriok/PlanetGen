@@ -6,8 +6,56 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Known issues
-- Moon orbits can still reach past neighbouring planets in the system view (the Moon passes Venus and Mars). The fix is in [PlanetKit#109](https://github.com/henriok/PlanetKit/pull/109) and follows in the next release.
+### Added
+- Stellar Objects view (⌘6) with PlanetKit's new close-ups. Pick an example,
+  drag to turn it and scroll to zoom. "Open in Star System" loads the same
+  system in the system view.
+  - Neutron stars: the Vela pulsar, magnetar SGR 1806−20, millisecond pulsar
+    PSR J0437−4715, and PSR B1257+12 with its three planets. They are
+    ray-traced through curved space, with sweeping beams and a meter
+    showing how much of the pulse reaches the camera.
+  - Close binaries: W Ursae Majoris, AW UMa, Algol, β Lyrae and Spica, drawn
+    as Roche-shaped stars with a gas stream and disk. The light curve, worked
+    out from the shapes, shows a marker that follows the orbit.
+  - Nebulae: the Ring, Helix, Cat's Eye and Butterfly nebulae, Cassiopeia A,
+    the Veil, the Crab with its pulsar, M1-67 round WR 124, and the
+    Homunculus round Eta Carinae.
+  - Young stars with protoplanetary disks: HL Tauri, TW Hydrae and a
+    transition disk.
+- New Star System samples: Sol with comets (Halley, Hale–Bopp and a Kreutz
+  sungrazer, with ion and dust tails that grow towards perihelion),
+  supergiants and Wolf-Rayet stars (Betelgeuse, Antares, Rigel, WR 124,
+  WR 104 with its dust pinwheel, Eta Carinae), and PSR B1257+12. The star
+  close-up shows the supergiant's lumpy limb or the star wind.
+- Nebulae have a "Fast" option, on by default. It uses PlanetKit's
+  half-resolution quality, about four times faster than full quality.
+- "Faster from afar" in the planet view: distant patches skip the per-pixel
+  roads and city lights, about 10 % faster from orbit.
+- The star editor has a Supergiant stage.
+- Quick Look names the new kinds of object (pulsar, close binary, nebula,
+  young star, massive star).
+- Undo and redo in the Star System view: adding or replacing a body, editing
+  the star (also from Star Close-up) and loading a sample or new system.
+  ⌘Z, ⇧⌘Z and the toolbar buttons follow the view you are in.
+- Help: a Stellar Objects page, and the system, planet and star pages cover
+  comets, massive stars, the time rate, moving weather, ocean glint, the
+  Supergiant stage and "Faster from afar". New illustrations.
+
+### Changed
+- Built against PlanetKit 0.29.0, a tagged release (was a branch).
+- The close binaries' light curve is computed in the background, so the
+  example opens at once.
+- Weather moves: cyclones drift, fade and form again as the planet turns.
+  Sun glint on oceans follows the wind (PlanetKit 0.29).
+- Uses PlanetKit 0.29. Files with the new objects are `.planetsystem`
+  version 4. Other files keep their earlier version.
+
+### Fixed
+- Close binaries: the star field no longer turns with the orbit, AW UMa has
+  no loose fragments, and in β Lyrae the stream ends in a hot spot on the
+  disk rim ([PlanetKit#123](https://github.com/henriok/PlanetKit/issues/123)).
+- Moon orbits no longer reach past neighbouring planets in the system view
+  ([PlanetKit#109](https://github.com/henriok/PlanetKit/pull/109)).
 
 ## [0.15.1] (19) – 2026-12-22
 

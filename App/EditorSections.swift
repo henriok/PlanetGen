@@ -151,6 +151,8 @@ struct CameraSection: View {
                                                                       : String(format: "%.1f Earth days", model.dayLengthHours / 24)))
             }
             CompactToggle("Bloom", $model.bloomEnabled, help: "Camera glow around bright pixels; presentation only, not saved in planet files")
+            CompactToggle("Faster from afar", $model.lowFarDetail,
+                          help: "Skip per-pixel roads and city lights on distant patches: about 10 % faster from orbit, close views unchanged")
             if model.standing == nil {
                 CompactToggle("Equator and axis", $model.showGuides, help: "Subtle equator ring and spin axis (red north, blue south)")
             }

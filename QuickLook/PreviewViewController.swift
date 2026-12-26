@@ -74,6 +74,17 @@ struct DocumentPreview: View {
         }
     }
 
+    static func kind(of s: PlanetSystem) -> String {
+        if s.blackHole != nil { return "Black hole system" }
+        if s.nebula != nil { return s.neutronStar != nil ? "Supernova remnant" : "Nebula" }
+        if let ns = s.neutronStar { return ns.kind == .magnetar ? "Magnetar" : "Pulsar" + (s.bodies.isEmpty ? "" : " with planets") }
+        if s.closeBinary != nil { return "Close binary" }
+        if s.protoplanetaryDisk != nil { return "Young star with a protoplanetary disk" }
+        if s.starWind != nil { return "Massive star" }
+        if !s.comets.isEmpty { return "Star system with comets" }
+        return "Star system"
+    }
+
     @ViewBuilder private var header: some View {
         Text(content.name).font(.title2.bold())
         switch content {
@@ -82,7 +93,7 @@ struct DocumentPreview: View {
             Text(spec.fab.explanation.split(separator: "\n").dropFirst().joined(separator: "\n"))
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
         case .system(let s):
-            Text(s.blackHole != nil ? "Black hole system" : "Star system").font(.title3).foregroundStyle(.secondary)
+            Text(Self.kind(of: s)).font(.title3).foregroundStyle(.secondary)
         }
     }
 }

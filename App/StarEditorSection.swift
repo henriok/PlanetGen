@@ -89,6 +89,7 @@ struct StarEditorSection: View {
                 Picker("Stage", selection: $stage) {
                     Text("Main sequence").tag(StellarStage.mainSequence)
                     Text("Giant").tag(StellarStage.giant)
+                    Text("Supergiant").tag(StellarStage.supergiant)
                     Text("White dwarf").tag(StellarStage.whiteDwarf)
                 }
             }
@@ -235,7 +236,7 @@ enum StarLimits {
             return stage == .whiteDwarf
                 ? String(format: "Temperature: %.0f K is beyond the hottest white dwarfs (maximum %.0f K).", t, r.upperBound)
                 : String(format: "Temperature: %.0f K is hotter than any %@ (maximum %.0f K). Only stellar remnants such as neutron stars get hotter.",
-                         t, stage == .giant ? "giant" : "main-sequence star", r.upperBound)
+                         t, stage == .giant ? "giant" : stage == .supergiant ? "supergiant" : "main-sequence star", r.upperBound)
         }
         return nil
     }

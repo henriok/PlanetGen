@@ -77,7 +77,7 @@ enum ControlDocs {
         ("⇧⌘R", "Expedition report for the current planet"),
         ("⌘O / ⌘S", "Open or save a planet"),
         ("⌘Z / ⇧⌘Z", "Undo and redo slider changes"),
-        ("⌘1 – ⌘5", "Switch view: Planet, Map, Star System, Star Close-up, Black Holes (also in the sidebar and the View menu)"),
+        ("⌘1 – ⌘6", "Switch view: Planet, Map, Star System, Star Close-up, Black Holes, Stellar Objects (also in the sidebar and the View menu)"),
         ("⌥⌘I", "Show or hide the inspector on the right; it holds the controls for the current view"),
         ("⇧⌘E", "Export the flat map as a PNG"),
         ("⇧⌘3", "Save screenshot"),

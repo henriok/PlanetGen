@@ -8,6 +8,7 @@ struct ContentView: View {
     @ObservedObject var systemModel: SystemModel
     @ObservedObject var starModel: StarCloseUpModel
     @ObservedObject var blackHoleModel: BlackHoleModel
+    @ObservedObject var stellarModel: StellarObjectModel
 
     var body: some View {
         NavigationSplitView {
@@ -59,6 +60,7 @@ struct ContentView: View {
                 SystemView(planet: model, model: systemModel) { nav.mode = .planet }
             case .star: StarCloseUpView(systemModel: systemModel, model: starModel)
             case .blackHoles: BlackHoleView(model: blackHoleModel)
+            case .stellarObjects: StellarObjectsView(model: stellarModel)
             }
         }
     }
@@ -70,6 +72,11 @@ struct ContentView: View {
         case .system: SystemInspector(planet: model, model: systemModel) { nav.mode = .star }
         case .star: StarInspector(model: starModel, systemModel: systemModel) { nav.mode = .system }
         case .blackHoles: BlackHoleInspector(model: blackHoleModel)
+        case .stellarObjects:
+            StellarObjectsInspector(model: stellarModel) { s in
+                systemModel.loadSample(s)
+                nav.mode = .system
+            }
         }
     }
 
@@ -86,6 +93,9 @@ struct ContentView: View {
         case .blackHoles:
             Button { blackHoleModel.load() } label: { Label("Reset View", systemImage: "scope") }
                 .help("Back to the example's camera")
+        case .stellarObjects:
+            Button { stellarModel.load() } label: { Label("Reset View", systemImage: "scope") }
+                .help("Back to the example's camera")
         }
     }
 
@@ -95,6 +105,7 @@ struct ContentView: View {
         case .system: systemModel.system.name + (systemModel.isDirty ? " · edited" : "")
         case .star: starModel.system?.name ?? systemModel.system.name
         case .blackHoles: blackHoleModel.example.rawValue
+        case .stellarObjects: stellarModel.example.name
         }
     }
 }

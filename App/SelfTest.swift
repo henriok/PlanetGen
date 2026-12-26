@@ -230,6 +230,7 @@ enum SelfTest {
         }
         do {
             try systemExtrasChecks(device: device, outputDir: outputDir, report: &report)
+            try stellarObjectChecks(device: device, outputDir: outputDir, report: &report)
         } catch {
             report += "System extras failed: \(error)\n"
         }
@@ -390,6 +391,27 @@ enum SelfTest {
                     bh.example = example
                     write(try br.capture(width: width, height: height).image, "bh-\(example)")
                 }
+            }
+            // Stellar objects: one of each kind.
+            let ns = try NeutronStarRenderer(device: device)
+            ns.apply(.velaPulsar)
+            write(try ns.capture(width: width, height: height), "so-pulsar")
+            let cb = try CloseBinaryRenderer(device: device)
+            cb.apply(.betaLyrae)
+            write(try cb.capture(width: width, height: height), "so-binary")
+            let neb = try NebulaRenderer(device: device)
+            neb.apply(.ringNebula)
+            write(try neb.capture(width: width, height: height), "so-nebula")
+            let disk = try ProtoplanetaryDiskRenderer(device: device)
+            disk.apply(.hlTauri)
+            write(try disk.capture(width: width, height: height), "so-disk")
+            // Comets in the inner system.
+            system.loadSample(SystemSample.solWithComets.system)
+            system.showHabitableZone = false
+            if let r = system.renderer {
+                r.camera.pitch = 0.9
+                r.years = 0
+                write(try r.capture(width: width, height: height, frames: 4).image, "comets")
             }
             // Planet: standing on the surface at sunset, the map and a visited place.
             let planet = PlanetModel(fab: "FAC")

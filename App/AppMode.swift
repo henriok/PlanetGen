@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The views of the main window, chosen in the sidebar or with ⌘1–⌘5.
+/// The views of the main window, chosen in the sidebar or with ⌘1–⌘6.
 enum AppMode: String, CaseIterable, Identifiable {
-    case planet, map, system, star, blackHoles
+    case planet, map, system, star, blackHoles, stellarObjects
     var id: String { rawValue }
 
     var title: String {
@@ -12,6 +12,7 @@ enum AppMode: String, CaseIterable, Identifiable {
         case .system: "Star System"
         case .star: "Star Close-up"
         case .blackHoles: "Black Holes"
+        case .stellarObjects: "Stellar Objects"
         }
     }
 
@@ -22,6 +23,7 @@ enum AppMode: String, CaseIterable, Identifiable {
         case .system: "circle.circle"
         case .star: "sun.max"
         case .blackHoles: "circle.dashed.inset.filled"
+        case .stellarObjects: "sparkle"
         }
     }
 
@@ -32,11 +34,23 @@ enum AppMode: String, CaseIterable, Identifiable {
         case .system: "3"
         case .star: "4"
         case .blackHoles: "5"
+        case .stellarObjects: "6"
+        }
+    }
+
+    /// Whose history Edit ▸ Undo follows: the planet (Planet, Map), the star system
+    /// (Star System, Star Close-up, where the star is edited) or none (examples only).
+    enum UndoScope { case planet, system, none }
+    var undoScope: UndoScope {
+        switch self {
+        case .planet, .map: .planet
+        case .system, .star: .system
+        case .blackHoles, .stellarObjects: .none
         }
     }
 
     /// Sidebar groups: the edited planet, then what lies beyond it.
-    static let groups: [(String, [AppMode])] = [("Planet", [.planet, .map]), ("Space", [.system, .star, .blackHoles])]
+    static let groups: [(String, [AppMode])] = [("Planet", [.planet, .map]), ("Space", [.system, .star, .blackHoles, .stellarObjects])]
 }
 
 /// Which view the main window shows and whether its inspector is open; shared with the menus.
@@ -55,7 +69,7 @@ final class AppNavigation: ObservableObject {
     }
 }
 
-/// View ▸ Planet … Black Holes, and View ▸ Show/Hide Inspector.
+/// View ▸ Planet … Stellar Objects, and View ▸ Show/Hide Inspector.
 struct ModeCommands: View {
     @ObservedObject var nav: AppNavigation
 

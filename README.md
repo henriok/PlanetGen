@@ -14,14 +14,22 @@ documents the `.planet` file format.
 
 ## Features
 
-- Planet window: orbit to ~20 m above the ground, editor with every
+- One window with a sidebar of six views (⌘1–⌘6), each with its controls in
+  the inspector.
+- Planet: from orbit down to standing on the surface, an editor with every
   parameter, presets for every FAB class and the named-body catalogue, undo.
-- One window with a sidebar of views (⌘1–⌘5): Planet, Map, Star System,
-  Star Close-up and Black Holes, each with its controls in the inspector.
-- Map: equirectangular colour map, PNG export.
-- Star System: a star and its planets on their orbits.
+  Moving weather, places worth visiting and an expedition report.
+- Map: equirectangular colour map with places, PNG export.
+- Star System: a star with its planets, moons, belts and comets on their
+  orbits, the habitable zone, variable and massive stars, and systems forged
+  from any star. Opens Galaxy Simulator's `.planetsystem` files.
+- Star Close-up: the star's surface, with an editor for the star.
+- Black Holes: ray-traced black holes with disks and companion stars.
+- Stellar Objects: neutron stars and pulsars, close binaries, nebulae and
+  young stars in their protoplanetary disks.
 - Help window with the full FAB system, illustrated, and every control.
-- Quick Look previews and Finder thumbnails for `.planet` files.
+- Quick Look previews and Finder thumbnails for `.planet` and
+  `.planetsystem` files.
 
 ## Build
 
@@ -53,8 +61,9 @@ Credentials come from 1Password through `op run` (see `*.env.example`).
 
 ### Checks
 
-- `app-selftest.sh` launches the built app headless, renders four views
-  through the bundled shaders and fails below the 30 fps floor at 2560×1600.
+- `app-selftest.sh` launches the built app headless, renders every view
+  through the bundled shaders and fails below the fps floor at 2560×1600
+  (33 ms per frame; `FPS_FLOOR_MS` overrides it, e.g. 85 on an M1).
 - `regression-shots.sh` renders the review shots at 640×400 and compares them
   with `Tests/Baselines`. Rendering is deterministic per seed.
 

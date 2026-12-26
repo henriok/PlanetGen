@@ -14,6 +14,7 @@ struct HelpView: View {
         case systemView = "Star systems"
         case starView = "Star close-up"
         case blackHoleView = "Black holes"
+        case stellarObjects = "Stellar objects"
         var id: String { rawValue }
 
         var symbol: String {
@@ -29,6 +30,7 @@ struct HelpView: View {
             case .systemView: "circle.circle"
             case .starView: "sun.max"
             case .blackHoleView: "circle.fill"
+            case .stellarObjects: "sparkle"
             }
         }
     }
@@ -44,7 +46,7 @@ struct HelpView: View {
                     }
                 }
                 Section("Views and the science") {
-                    ForEach([Page.planetView, .systemView, .starView, .blackHoleView]) { p in
+                    ForEach([Page.planetView, .systemView, .starView, .blackHoleView, .stellarObjects]) { p in
                         Label(p.rawValue, systemImage: p.symbol).tag(p)
                     }
                 }
@@ -85,6 +87,7 @@ struct HelpView: View {
         case .systemView: HelpSystemViewPage()
         case .starView: HelpStarViewPage()
         case .blackHoleView: HelpBlackHoleViewPage()
+        case .stellarObjects: HelpStellarObjectsPage()
         }
     }
 }
