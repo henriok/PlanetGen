@@ -13,6 +13,8 @@ final class StellarObjectModel: ObservableObject {
     /// Close binary light curve, computed once per example off the main thread
     /// (PlanetKit integrates the Roche surfaces: up to seconds per curve).
     @Published private(set) var binaryCurve: [Double]?
+    /// Why the current example could not be drawn; shown in the view (#51).
+    @Published private(set) var renderError: String?
     /// PlanetKit's fast nebula quality: half-resolution march, about four times faster.
     @Published var fastNebula = UserDefaults.standard.object(forKey: "nebula.fast") as? Bool ?? true {
         didSet {
@@ -63,6 +65,7 @@ final class StellarObjectModel: ObservableObject {
         system = example.system
         loadCurve()
         guard let device, let v = view else { return }
+        renderError = nil
         do {
             switch example.kind {
             case .neutronStar:
@@ -93,6 +96,7 @@ final class StellarObjectModel: ObservableObject {
             }
         } catch {
             NSLog("Stellar object renderer failed: \(error)")
+            renderError = error.localizedDescription
         }
         applyRunning()
     }

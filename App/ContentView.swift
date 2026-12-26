@@ -43,14 +43,19 @@ struct ContentView: View {
         .background(SystemDocumentWindowGuard(model: systemModel))
         .sheet(isPresented: $systemModel.showForgeSheet) { ForgeSystemSheet(model: systemModel) }
         .sheet(isPresented: $model.showReport) { ExpeditionReportSheet(model: model) }
+        .sheet(isPresented: $nav.showWelcome) { WelcomeSheet(nav: nav) }
         .navigationTitle(nav.mode.title)
         .navigationSubtitle(subtitle)
     }
 
     @ViewBuilder private var detail: some View {
-        if model.renderer == nil {
-            Text("Metal is not available on this Mac.").frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
+        switch nav.mode {
+        case .planet where model.renderer == nil, .map where model.renderer == nil: ViewUnavailable.noMetal("The planet")
+        case .system where systemModel.renderer == nil: ViewUnavailable.noMetal("The star system")
+        case .star where starModel.renderer == nil: ViewUnavailable.noMetal("The star")
+        case .blackHoles where blackHoleModel.renderer == nil: ViewUnavailable.noMetal("The black hole")
+        case .stellarObjects where !stellarModel.available: ViewUnavailable.noMetal("The stellar object")
+        default:
             switch nav.mode {
             case .planet:
                 ZStack(alignment: .topLeading) {

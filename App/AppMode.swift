@@ -62,6 +62,7 @@ final class AppNavigation: ObservableObject {
     @Published var inspectorVisible: Bool {
         didSet { UserDefaults.standard.set(inspectorVisible, forKey: "inspector.visible") }
     }
+    @Published var showWelcome = WelcomeSheet.shouldShowOnLaunch
 
     init() {
         mode = UserDefaults.standard.string(forKey: "app.mode").flatMap(AppMode.init(rawValue:)) ?? .planet

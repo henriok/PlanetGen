@@ -333,6 +333,22 @@ enum SelfTest {
             CGImageDestinationAddImage(dest, img, nil)
             CGImageDestinationFinalize(dest)
         }
+        // The first-run sheet and an empty state, light and dark (#51).
+        for (name, scheme) in [("light", ColorScheme.light), ("dark", .dark)] {
+            let views: [(String, AnyView)] = [
+                ("welcome", AnyView(WelcomeSheet(nav: AppNavigation()))),
+                ("no-metal", AnyView(ViewUnavailable.noMetal("The planet").frame(width: 600, height: 360)))]
+            for (kind, v) in views {
+                let r = ImageRenderer(content: v.background(scheme == .dark ? Color(white: 0.15) : .white)
+                    .environment(\.colorScheme, scheme))
+                r.scale = 1
+                guard let img = r.cgImage,
+                      let dest = CGImageDestinationCreateWithURL(outputDir.appendingPathComponent("\(kind)-\(name).png") as CFURL,
+                                                                 "public.png" as CFString, 1, nil) else { continue }
+                CGImageDestinationAddImage(dest, img, nil)
+                CGImageDestinationFinalize(dest)
+            }
+        }
     }
 
     /// Renders the Help window illustrations (scripts/help-images.sh):

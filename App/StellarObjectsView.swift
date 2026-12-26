@@ -54,6 +54,11 @@ struct StellarObjectsView: View {
         StellarObjectMetalView(model: model)
             .frame(minWidth: 500, minHeight: 360)
             .background(.black)
+            .overlay {
+                if let e = model.renderError {
+                    ViewUnavailable(title: "\(model.example.name) can't be drawn", reason: e)
+                }
+            }
             .overlay(alignment: .topLeading) {
                 StatsLabel(stats: model.stats) { String(format: "%.0f fps", $0.fps) }
             }

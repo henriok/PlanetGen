@@ -187,6 +187,7 @@ struct PlanetGenApp: App {
             }
             CommandGroup(replacing: .help) {
                 HelpWindowButton()
+                Button("Welcome to PlanetGen") { nav.showWelcome = true }
                 if delegate.updater.releaseNotesURL != nil {
                     Button("Release Notes") { delegate.updater.showReleaseNotes() }
                 }

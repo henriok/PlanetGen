@@ -57,6 +57,11 @@ All notable changes to this project are documented here. The format follows
 - PlanetGen comes back as you left it: the planet you were editing and the
   star system with its file, besides the view and window size.
 
+- A welcome sheet on first launch introduces the six views; click one to
+  go there. Help ▸ Welcome to PlanetGen shows it again.
+- A view that cannot draw says so in the view: no Metal device, or a
+  stellar object whose renderer failed, instead of a black area and a log
+  line.
 - Accessibility: VoiceOver reads every inspector slider with its name, value
   and unit, the inspector sections as headings, and describes the picture
   in each view (the planet and its FAB, the star system and its focus, the
