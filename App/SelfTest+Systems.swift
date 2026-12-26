@@ -75,9 +75,9 @@ extension SelfTest {
         if let v = model.system.variability {
             let curve = v.lightCurve(samples: 64)
             if (curve.max() ?? 0) / max(curve.min() ?? 1, 1e-9) < 1.3 { report += "δ Cephei light curve too flat\n" }
-            r.variabilityTime = 0
+            r.time = 0
             let a = r.starState?.luminosity
-            r.variabilityTime = v.displayCycleSeconds * 0.5
+            r.time = v.displayCycleSeconds * 0.5
             if a == r.starState?.luminosity { report += "Variable star state does not follow its clock\n" }
         } else { report += "δ Cephei has no variability\n" }
 
@@ -140,9 +140,9 @@ extension SelfTest {
         }
         if br.system.streamPath().isEmpty { report += "Roche-lobe overflow example has no stream\n" }
         bh.fastQuality = true
-        if br.quality != .fast { report += "Fast black hole quality not applied\n" }
+        if br.quality != .battery { report += "Fast black hole quality not applied\n" }
         bh.example = .accretionDisk
-        if br.quality != .fast { report += "Black hole quality lost on preset change\n" }
+        if br.quality != .battery { report += "Black hole quality lost on preset change\n" }
         bh.fastQuality = false
 
         try documentChecks(model: model, outputDir: outputDir, report: &report)

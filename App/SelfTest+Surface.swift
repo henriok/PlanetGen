@@ -60,7 +60,7 @@ extension SelfTest {
             if let sky = r.skyState(), abs(sky.sunAltitudeDeg - alt) > 0.5 {
                 report += String(format: "Surface view: sun at %.1f° instead of %.1f°\n", sky.sunAltitudeDeg, alt)
             }
-            let image = try r.captureImage(width: 640, height: 400, maxFrames: 120)
+            let image = try r.capture(width: 640, height: 400, maxFrames: 120)
             lum[name] = upperMean(image)
             try r.capturePNG(to: outputDir.appendingPathComponent("surface-\(name).png"), width: 1280, height: 800, maxFrames: 120)
         }

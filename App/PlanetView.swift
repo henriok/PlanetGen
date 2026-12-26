@@ -231,7 +231,7 @@ final class PlanetModel: ObservableObject {
     /// PlanetKit's low surface detail for far patches: no per-pixel roads or city lights there, ~10 % faster from orbit.
     /// On by default since 1.0 (#43): far patches lose only the per-pixel roads and city lights.
     @Published var lowFarDetail = UserDefaults.standard.object(forKey: "planet.lowFarDetail") as? Bool ?? true {
-        didSet { renderer?.surfaceDetail = lowFarDetail ? .low : .full; UserDefaults.standard.set(lowFarDetail, forKey: "planet.lowFarDetail") }
+        didSet { renderer?.quality = lowFarDetail ? .balanced : .high; UserDefaults.standard.set(lowFarDetail, forKey: "planet.lowFarDetail") }
     }
     @Published var showGuides = UserDefaults.standard.bool(forKey: "showGuides") {
         didSet { renderer?.showGuides = showGuides; UserDefaults.standard.set(showGuides, forKey: "showGuides") }
@@ -256,7 +256,7 @@ final class PlanetModel: ObservableObject {
         spec = s
         renderer = MTLCreateSystemDefaultDevice().flatMap { try? PlanetRenderer(device: $0, spec: s, globalLayerSynchronous: false) }
         renderer?.showGuides = showGuides
-        renderer?.surfaceDetail = lowFarDetail ? .low : .full
+        renderer?.quality = lowFarDetail ? .balanced : .high
         applySpin()
         ReduceMotion.observe { [weak self] in self?.spin = false }
         // Global layer (rivers, climate, biomes) in the background: sliders stay responsive.

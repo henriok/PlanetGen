@@ -3,7 +3,7 @@ import ImageIO
 import Metal
 import SwiftUI
 import PlanetCore
-import PlanetRender
+@_spi(Diagnostics) import PlanetRender
 import simd
 
 /// Renders a few reference views through the bundled renderer and shaders.
@@ -176,7 +176,7 @@ enum SelfTest {
             for example in BlackHoleExample.allCases {
                 example.apply(to: bh)
                 bh.presentation = .off
-                let image = try bh.capture(width: 640, height: 400).image
+                let image = try bh.capture(width: 640, height: 400)
                 let (centre, mean) = centreAndMean(image)
                 means[example] = mean
                 if example == .isolated && centre > 3 { report += "Black hole shadow is not dark (\(centre))\n" }
@@ -191,9 +191,9 @@ enum SelfTest {
             }
             BlackHoleExample.companion.apply(to: bh)
             bh.presentation = .off
-            let with = try bh.capture(width: 320, height: 200).image
+            let with = try bh.capture(width: 320, height: 200)
             bh.companion?.enabled = false
-            let without = try bh.capture(width: 320, height: 200).image
+            let without = try bh.capture(width: 320, height: 200)
             // Same measure as PlanetKit's own test: pixels that only the companion lights up.
             let newlyBright = zip(luminance(with), luminance(without)).filter { $0 > 140 && $1 < 90 }.count
             if newlyBright <= 50 {
@@ -369,7 +369,7 @@ enum SelfTest {
                 r.camera.altitude = spec.hasRings ? Double(spec.ringOuterRadii) * 1.8 : 1.8
                 r.camera.yaw = 0.75
                 r.camera.pitch = spec.hasRings ? 0.35 : 0.2
-                let image = try r.captureImage(width: size, height: size, maxFrames: 120)
+                let image = try r.capture(width: size, height: size, maxFrames: 120)
                 let url = outputDir.appendingPathComponent("help-\(item.id).jpg")
                 guard let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.jpeg" as CFString, 1, nil) else { continue }
                 CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.82] as CFDictionary)
@@ -397,7 +397,7 @@ enum SelfTest {
             system.showHabitableZone = true
             if let r = system.renderer {
                 r.camera.pitch = 1.0
-                write(try r.capture(width: width, height: height, frames: 4).image, "system")
+                write(try r.captureTimed(width: width, height: height, frames: 4).image, "system")
             }
             // Star close-up in all three styles.
             let star = StarCloseUpModel()
@@ -413,7 +413,7 @@ enum SelfTest {
             if let br = bh.renderer {
                 for example in [BlackHoleExample.accretionDisk, .companion, .rocheOverflow] {
                     bh.example = example
-                    write(try br.capture(width: width, height: height).image, "bh-\(example)")
+                    write(try br.capture(width: width, height: height), "bh-\(example)")
                 }
             }
             // Stellar objects: one of each kind.
@@ -435,7 +435,7 @@ enum SelfTest {
             if let r = system.renderer {
                 r.camera.pitch = 0.9
                 r.years = 0
-                write(try r.capture(width: width, height: height, frames: 4).image, "comets")
+                write(try r.captureTimed(width: width, height: height, frames: 4).image, "comets")
             }
             // Planet: standing on the surface at sunset, the map and a visited place.
             let planet = PlanetModel(fab: "FAC")
@@ -448,12 +448,12 @@ enum SelfTest {
                 if let place = planet.pointsOfInterest.first(where: { $0.kind == .summit }) {
                     planet.visit(place)
                     r.camera.altitude = 0.35
-                    write(try r.captureImage(width: width, height: height, maxFrames: 120), "places")
+                    write(try r.capture(width: width, height: height, maxFrames: 120), "places")
                 }
                 planet.land(animated: false)
                 var c = planet.standing!; c.pitchDeg = 4; planet.setStandingCamera(c)
                 planet.setSurfaceSun(altitudeDeg: 4)
-                write(try r.captureImage(width: width, height: height, maxFrames: 120), "surface")
+                write(try r.capture(width: width, height: height, maxFrames: 120), "surface")
                 planet.returnToOrbit(animated: false)
                 if let map = planet.albedoMapImage(width: width) { write(map, "map") }
             }

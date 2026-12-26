@@ -503,7 +503,7 @@ struct SystemView: View {
                     Text("\(v.kind.label) · \(LightCurveView.period(v.periodDays))")
                         .font(.system(size: 10, design: .monospaced)).foregroundStyle(.white.opacity(0.8))
                     LightCurveView(variability: v, primaryTemperatureK: Double(model.system.starTemperatureK),
-                                   time: { r.variabilityTime }, viewDirection: { r.camera.position })
+                                   time: { r.time }, viewDirection: { r.camera.position })
                 }
                 .padding(8)
                 .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))

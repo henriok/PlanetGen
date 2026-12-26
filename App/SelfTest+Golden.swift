@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import PlanetRender
+@_spi(Diagnostics) import PlanetRender
 
 /// Golden images (#48): every PNG the self-test renders is compared with its
 /// reference in `Tests/Golden` using PlanetKit's perceptual `ImageDiff`.

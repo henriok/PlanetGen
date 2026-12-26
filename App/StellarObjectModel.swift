@@ -19,7 +19,7 @@ final class StellarObjectModel: ObservableObject {
     @Published var fastNebula = UserDefaults.standard.object(forKey: "nebula.fast") as? Bool ?? true {
         didSet {
             UserDefaults.standard.set(fastNebula, forKey: "nebula.fast")
-            nebula?.quality = fastNebula ? .fast : .full
+            nebula?.quality = fastNebula ? .battery : .high
         }
     }
     private var curveTask: Task<Void, Never>?
@@ -85,7 +85,7 @@ final class StellarObjectModel: ObservableObject {
                 nebula = r
                 r.apply(system)
                 r.yaw = 0; r.pitch = 0; r.distance = 3.2; r.time = 0
-                r.quality = fastNebula ? .fast : .full
+                r.quality = fastNebula ? .battery : .high
                 try configure(v, with: r) { try r.configure(view: $0) }
             case .youngStar:
                 let r = try disk ?? ProtoplanetaryDiskRenderer(device: device)

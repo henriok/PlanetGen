@@ -41,8 +41,10 @@ struct WelcomeSheet: View {
                             Image(systemName: m.symbol).font(.title2).foregroundStyle(Color.accentColor)
                                 .frame(width: 32)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(m.title)  ").font(.headline) +
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    Text(m.title).font(.headline)
                                     Text("⌘\(String(m.shortcut.character))").font(.callout.monospaced()).foregroundStyle(.secondary)
+                                }
                                 Text(Self.blurb(m)).font(.callout).foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

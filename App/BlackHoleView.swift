@@ -109,7 +109,7 @@ final class BlackHoleModel: ObservableObject {
     /// Fast quality halves the ray-marching resolution (PlanetKit 0.10+); useful on smaller GPUs.
     @Published var fastQuality = UserDefaults.standard.bool(forKey: "blackHole.fastQuality") {
         didSet {
-            renderer?.quality = fastQuality ? .fast : .full
+            renderer?.quality = fastQuality ? .battery : .high
             UserDefaults.standard.set(fastQuality, forKey: "blackHole.fastQuality")
         }
     }
@@ -135,7 +135,7 @@ final class BlackHoleModel: ObservableObject {
     func load() {
         guard let r = renderer else { return }
         example.apply(to: r)
-        r.quality = fastQuality ? .fast : .full
+        r.quality = fastQuality ? .battery : .high
         orbitRunning = example.orbitsByDefault
         r.orbitTimeScale = orbitRunning ? 1 : 0
         refreshStats()

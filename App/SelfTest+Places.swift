@@ -14,7 +14,7 @@ extension SelfTest {
         r.globalLayerSynchronous = true
         model.apply(PlanetSpec.preset(FABCode("FAC")!, seed: 0xA71A5))
         try r.prepareOffscreen()
-        _ = try r.captureImage(width: 64, height: 64, maxFrames: 4)
+        _ = try r.capture(width: 64, height: 64, maxFrames: 4)
         guard let fields = r.globalFields else { report += "Places: global layer never became ready\n"; return }
 
         let points = model.pointsOfInterest
@@ -175,7 +175,7 @@ extension SelfTest {
                                                       atomically: true, encoding: .utf8)
         }
         model.apply(PlanetSpec.preset(FABCode("ACA")!))
-        _ = try r.captureImage(width: 64, height: 64, maxFrames: 4)
+        _ = try r.capture(width: 64, height: 64, maxFrames: 4)
         let moon = model.pointsOfInterest
         if moon.isEmpty || moon.contains(where: { $0.kind == .trench || $0.kind == .river }) {
             report += "Places: airless world places wrong (\(moon.map(\.title)))\n"
@@ -184,7 +184,7 @@ extension SelfTest {
 
         // Magma ocean (F:N): no deserts or Earth-like temperatures; hot spots sit on the glow.
         model.apply(PlanetSpec.preset(FABCode("NEA")!, seed: 0x3a074dbcac2212f7))
-        _ = try r.captureImage(width: 64, height: 64, maxFrames: 4)
+        _ = try r.capture(width: 64, height: 64, maxFrames: 4)
         let magma = model.pointsOfInterest
         print("Places on NEA: " + magma.map { "\($0.title) (\($0.detail))" }.joined(separator: "; "))
         if magma.contains(where: { [.desert, .forest, .ice, .lake, .river, .trench].contains($0.kind) }) {
@@ -201,7 +201,7 @@ extension SelfTest {
 
         // Map with place labels, for a look (FAC again).
         model.apply(PlanetSpec.preset(FABCode("FAC")!, seed: 0xA71A5))
-        _ = try r.captureImage(width: 64, height: 64, maxFrames: 4)
+        _ = try r.capture(width: 64, height: 64, maxFrames: 4)
         if let map = model.albedoMapImage(width: 1600) {
             let view = ZStack {
                 Image(decorative: map, scale: 1).resizable()
