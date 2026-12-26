@@ -13,9 +13,19 @@ enum LiveBenchmark {
             try? await Task.sleep(for: .seconds(3)) // window, first frames, shaders
             // Every view, then one example of each stellar-object kind.
             var steps: [(String, () -> Void)] = AppMode.allCases.map { m in (m.rawValue, { nav.mode = m }) }
-            for kind in StellarObjectKind.allCases {
-                guard let stellar, let e = StellarObjectExample.examples(of: kind).first else { continue }
-                steps.append(("stellar: \(e.name)", { nav.mode = .stellarObjects; stellar.example = e }))
+            for kind in StellarObjectKind.allCases where ProcessInfo.processInfo.environment["PLANETGEN_LIVEBENCH_KIND"].map({ $0 == "\(kind)" }) ?? true {
+                guard let stellar else { continue }
+                // PLANETGEN_LIVEBENCH_ALL=1: every example, with Fast off and on.
+                let all = ProcessInfo.processInfo.environment["PLANETGEN_LIVEBENCH_ALL"] == "1"
+                let examples = StellarObjectExample.examples(of: kind)
+                for e in all ? examples : Array(examples.prefix(1)) {
+                    for fast in all ? [false, true] : [stellar.fast] {
+                        let label = all ? (fast ? " [fast]" : " [slow]") : ""
+                        steps.append(("stellar: \(e.name)\(label)", {
+                            nav.mode = .stellarObjects; stellar.fast = fast; stellar.example = e
+                        }))
+                    }
+                }
             }
             for (name, show) in steps {
                 show()

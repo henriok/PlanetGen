@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Betelgeuse is listed once in the Star System samples, as a red
+  supergiant with its semi-regular pulsation. The plain variable-star
+  version looked different in the cinematic close-up.
+- "Fast" in the Stellar Objects view now also covers close binaries.
+- The Stellar Objects frame rate counts the frames that are actually
+  shown. Neutron stars on full quality used to read too high.
+
 ## [0.16.0] (20) – 2026-12-26
 
 ### Performance

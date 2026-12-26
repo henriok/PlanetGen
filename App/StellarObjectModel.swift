@@ -24,8 +24,8 @@ final class StellarObjectModel: ObservableObject {
             applyQuality()
         }
     }
-    /// Close binaries are cheap rasterised meshes; the others are ray-marched.
-    var hasFastOption: Bool { example.kind != .closeBinary }
+    /// Every close-up has PlanetKit's quality levels (close binaries march their gas stream).
+    var hasFastOption: Bool { true }
     private var curveTask: Task<Void, Never>?
     static let curveSamples = 64, curveGrid = 24
     let stats = FrameStats()
@@ -54,12 +54,14 @@ final class StellarObjectModel: ObservableObject {
         load()
     }
 
-    /// Every PlanetKit renderer counts its own frames (0.31).
-    private func sampleFPS() { stats.update(fps: current?.fps ?? 0, [:]) }
+    /// Frames actually presented, counted by the view (the same measure the
+    /// adaptive resolution uses). PlanetKit's NeutronStarRenderer.fps averages
+    /// 1/dt and reads high when frame times jitter.
+    private func sampleFPS() { stats.update(fps: (view as? AdaptiveMTKView)?.measuredFPS ?? current?.fps ?? 0, [:]) }
 
     private func applyQuality() {
         let q: RenderQuality = fast ? .battery : .high
-        for r in [neutron, nebula, disk] as [(any PlanetKitRenderer)?] { r?.quality = q }
+        for r in [neutron, binary, nebula, disk] as [(any PlanetKitRenderer)?] { r?.quality = q }
     }
 
     func load() {

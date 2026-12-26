@@ -423,6 +423,16 @@ enum SelfTest {
             let cb = try CloseBinaryRenderer(device: device)
             cb.apply(.betaLyrae)
             write(try cb.capture(width: width, height: height), "so-binary")
+            // PLANETGEN_BINARY_SHOTS=1: every close binary, close up and at two phases (issue reports).
+            if ProcessInfo.processInfo.environment["PLANETGEN_BINARY_SHOTS"] == "1" {
+                for e in StellarObjectExample.examples(of: .closeBinary) {
+                    let safe = e.name.filter { $0.isLetter || $0.isNumber }
+                    for (pitch, distance, tag) in [(0.35, 3.6, "app"), (0.0, 2.2, "edge")] {
+                        cb.apply(e.system); cb.yaw = 0; cb.pitch = pitch; cb.distance = distance
+                        write(try cb.capture(width: 1425, height: 845), "cb-\(safe)-\(tag)")
+                    }
+                }
+            }
             let neb = try NebulaRenderer(device: device)
             neb.apply(.ringNebula)
             write(try neb.capture(width: width, height: height), "so-nebula")

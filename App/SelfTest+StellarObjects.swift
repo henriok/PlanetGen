@@ -56,9 +56,9 @@ extension SelfTest {
 
         // "Fast" puts every ray-marched close-up on battery quality (#43, PlanetKit 0.31).
         let model = StellarObjectModel()
-        if !StellarObjectExample.all.filter({ $0.kind != .closeBinary }).allSatisfy({ e in
+        if !StellarObjectExample.all.allSatisfy({ e in
             model.example = e; return model.hasFastOption
-        }) { report += "Fast option missing on a ray-marched close-up\n" }
+        }) { report += "Fast option missing on a close-up\n" }
 
         // Comets and winds are drawn by the system view itself.
         let comets = SystemSample.solWithComets.system

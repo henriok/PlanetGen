@@ -14,10 +14,9 @@ enum SystemSample: String, CaseIterable, Identifiable {
     case deltaCephei = "δ Cephei (Cepheid)"
     case rrLyrae = "RR Lyrae"
     case mira = "Mira (long-period variable)"
-    case betelgeuse = "Betelgeuse (semi-regular)"
     case algol = "Algol (eclipsing binary)"
     case solWithComets = "Sol with comets"
-    case betelgeuseSupergiant = "Betelgeuse (red supergiant)"
+    case betelgeuseSupergiant = "Betelgeuse (red supergiant, semi-regular)"
     case antares = "Antares (red supergiant)"
     case rigel = "Rigel (blue supergiant)"
     case wr124 = "WR 124 (Wolf-Rayet, M1-67)"
@@ -39,7 +38,6 @@ enum SystemSample: String, CaseIterable, Identifiable {
         case .deltaCephei: .deltaCephei
         case .rrLyrae: .rrLyrae
         case .mira: .mira
-        case .betelgeuse: .betelgeuse
         case .algol: .algol
         case .solWithComets: Self.withComets(Self.withPluto(.sol))
         case .betelgeuseSupergiant: .betelgeuseSupergiant
@@ -77,7 +75,7 @@ enum SystemSample: String, CaseIterable, Identifiable {
     static let groups: [[SystemSample]] = [
         [.sol, .solWithBelts, .solWithComets, .plutoCharon, .psrB1257],
         [.fomalhaut, .vega, .betaPictoris, .epsilonEridani],
-        [.deltaCephei, .rrLyrae, .mira, .betelgeuse, .algol],
+        [.deltaCephei, .rrLyrae, .mira, .algol],
         [.betelgeuseSupergiant, .antares, .rigel, .wr124, .wr104, .etaCarinae]
     ]
 }
