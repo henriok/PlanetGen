@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.16.1] (21) – 2026-12-27
+
+Second 1.0 beta, built against PlanetKit 1.0.0-rc.1.
+
+### Fixed
+- Close binaries: Algol and β Lyrae are sharp and run at 60 fps on an M1
+  (they used to drop to half resolution). AW UMa has no loose fragments
+  past its companion (PlanetKit 1.0.0-rc.1).
+- Nebulae on full quality are about twice as fast: Cassiopeia A, Veil and
+  Crab went from 16–20 to 37–40 fps on an M1. "Fast" keeps them at 60.
+
 ### Changed
 - Betelgeuse is listed once in the Star System samples, as a red
   supergiant with its semi-regular pulsation. The plain variable-star
