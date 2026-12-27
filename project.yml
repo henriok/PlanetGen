@@ -18,7 +18,7 @@ settings:
 packages:
   PlanetKit:
     url: https://github.com/henriok/PlanetKit.git
-    exactVersion: 1.0.0-rc.2
+    majorVersion: 1.0.0
   AppMoverKit:
     url: https://gitea.stendahls.net/IO-IT/AppMoverKit.git
     minorVersion: 0.3.0

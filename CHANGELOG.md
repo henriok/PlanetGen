@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Built against PlanetKit 1.0.0 (`from: 1.0.0`, Semantic Versioning: no
+  source break before 2.0). Same code as the 1.0.0-rc.2 used by beta 0.16.1.
+
 ## [0.16.1] (21) – 2026-12-27
 
 Second 1.0 beta, built against PlanetKit 1.0.0-rc.2.
