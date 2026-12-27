@@ -3,6 +3,23 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>0.16.1</title>
+            <pubDate>Mon, 28 Dec 2026 00:11:49 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>21</sparkle:version>
+            <sparkle:shortVersionString>0.16.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Algol and β Lyrae are sharp again and run at 60 fps on an M1.
+- AW UMa no longer shows loose fragments past its small companion.
+- Nebulae are about twice as fast at full quality; Cassiopeia A, Veil and Crab are no longer sluggish.
+- Neutron stars show their real frame rate.
+- "Fast" now covers every Stellar Objects example, including close binaries.
+- Betelgeuse appears once in the Star System samples, as a red supergiant.
+- Built on PlanetKit 1.0.0-rc.2.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v0.16.1/PlanetGen-0.16.1.zip" length="8508913" type="application/octet-stream" sparkle:edSignature="12GRxqJO0+exod4VZ3qAceFCFyHcXL9mxqihMAWZIaf1o2KwyQp72eE6YrEZdFtiDqexQTzoKBJvTEavtuY8BQ=="/>
+        </item>
+        <item>
             <title>0.16.0</title>
             <pubDate>Sat, 26 Dec 2026 20:20:59 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
