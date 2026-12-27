@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [0.16.1] (21) – 2026-12-27
 
-Second 1.0 beta, built against PlanetKit 1.0.0-rc.1.
+Second 1.0 beta, built against PlanetKit 1.0.0-rc.2.
 
 ### Fixed
 - Close binaries: Algol and β Lyrae are sharp and run at 60 fps on an M1
