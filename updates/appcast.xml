@@ -3,6 +3,24 @@
     <channel>
         <title>PlanetGen</title>
         <item>
+            <title>1.0.0</title>
+            <pubDate>Tue, 29 Dec 2026 23:02:18 +0100</pubDate>
+            <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>22</sparkle:version>
+            <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- PlanetGen 1.0: stable, complete and tested on an M1.
+- Six views: Planet (with surface view and Places), Map, Star System, Star close-up, Black Holes and Stellar Objects.
+- Stellar Objects: neutron stars, close binaries, nebulae and young stars with protoplanetary disks, all at 60 fps on an M1 with "Fast".
+- Planet and star system files use frozen formats that 1.x will always open.
+- Undo and redo, document handling like a Mac app, and a welcome sheet on first launch.
+- VoiceOver describes every view; every view can be driven by keyboard; Reduce Motion is respected.
+- Built on PlanetKit 1.0.0.
+- Known issue: the light curve marker for β Lyrae and AW UMa does not follow the view yet; a fix is planned for 1.0.1.
+]]></description>
+            <enclosure url="https://github.com/henriok/PlanetGen/releases/download/v1.0.0/PlanetGen-1.0.0.zip" length="8508880" type="application/octet-stream" sparkle:edSignature="nl4Ij9KxAOmksZZaOEvsdhrVTJXhseSjJ2q9sHuslsqEjsLGqq9+BJgmCfpIFGUMjRhg6cq51+4PV7Es+v+CCg=="/>
+        </item>
+        <item>
             <title>0.16.1</title>
             <pubDate>Mon, 28 Dec 2026 00:11:49 +0100</pubDate>
             <sparkle:fullReleaseNotesLink>https://github.com/henriok/PlanetGen/releases</sparkle:fullReleaseNotesLink>
