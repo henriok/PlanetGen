@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] (22) – 2026-12-29
+
+PlanetGen 1.0: stable, complete and tested on an M1. Six views (Planet,
+Map, Star System, Star, Black Holes, Stellar Objects), `.planet` and
+`.planetsystem` documents with frozen formats, VoiceOver and keyboard
+control, Reduce Motion, and automatic updates. Requires macOS 27.
+
+### Known issues
+- The light curve marker of β Lyrae and AW UMa does not follow the view
+  (#55, henriok/PlanetKit#157).
+
 ### Changed
 - Built against PlanetKit 1.0.0 (`from: 1.0.0`, Semantic Versioning: no
   source break before 2.0). Same code as the 1.0.0-rc.2 used by beta 0.16.1.
